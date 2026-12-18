@@ -10,6 +10,7 @@ import pytest
 from conformance.condenser_water_protocol import MANIFEST, RULES, SOURCE
 from conformance.tests.cw_primary_history_support import custody_paths, preceding_cards
 from scripts.cw_primary.custody import before_primary_cw_roles
+from scripts.utility_si_roles import before_utility_si_roles
 
 ROOT = Path(__file__).resolve().parents[2]
 REFUSALS: tuple[type[Exception], ...] = (ValueError, OSError, KeyError, jsonschema.ValidationError)
@@ -74,7 +75,10 @@ def test_partial_card_list_is_not_projected(context):
 def test_cw_role_inverse_accepts_only_exact_reviewed_full_document():
     current = json.loads((ROOT / "spec/roles/oba-roles.json").read_bytes())
     original = before_primary_cw_roles(current)
-    assert len(current["roles"]) == 132 and len(original["roles"]) == 103
+    previous = before_utility_si_roles(current)
+    assert len(current["roles"]) == 134 and len(previous["roles"]) == 132
+    assert len(original["roles"]) == 103
+    assert before_primary_cw_roles(previous) == original
     assert current["roles"][:103] == original["roles"]
     assert before_primary_cw_roles(original) == original
     changed = json.loads(json.dumps(current))

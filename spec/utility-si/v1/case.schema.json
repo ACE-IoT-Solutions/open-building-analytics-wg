@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "ruleId",
+    "kind",
+    "profileId",
+    "basis",
+    "tolerance",
+    "coverage",
+    "title"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "ruleId": {
+      "enum": [
+        "openfdd.util-interval",
+        "openfdd.util-monthly"
+      ]
+    },
+    "kind": {
+      "enum": [
+        "healthy",
+        "fault",
+        "boundary",
+        "missing",
+        "gap",
+        "gate_off",
+        "irregular"
+      ]
+    },
+    "profileId": {
+      "const": "oba-utility-si-pg17.12-v1"
+    },
+    "basis": {
+      "type": "object"
+    },
+    "tolerance": {
+      "const": {
+        "absolute": 0,
+        "relative": 0
+      }
+    },
+    "coverage": {
+      "const": "whole-typed-aggregate Level1; no fabricated series"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

@@ -39,6 +39,7 @@ def build_agent_assets(root: Path, catalog, site):
         "minimum-oa",
         "chw-low-delta",
         "cw-primary",
+        "utility-si",
     ):
         for path in sorted((root / "spec" / directory).rglob("*")):
             if path.is_file() and path.suffix in {".json", ".md"}:
@@ -120,6 +121,7 @@ def build_agent_assets(root: Path, catalog, site):
                     "equipment",
                     "category",
                     "requiredRoles",
+                    "optionalRoles",
                     "status",
                     "verifiedLanguages",
                     "faultIdeas",
@@ -127,7 +129,7 @@ def build_agent_assets(root: Path, catalog, site):
             },
             "columnChecklist": {
                 "supported": True,
-                "scope": "Declared required column names only; no qualified bindings, units, proof, state, window completeness or assessment is established.",
+                "scope": "Declared history column names only; multi-relation utility inputs are excluded from header-ready matches. Qualified bindings, utility relations, scope, units, temporal support, proof and assessment require separate review.",
             },
             "authoredBrowserExamples": {
                 "supported": bool(examples),

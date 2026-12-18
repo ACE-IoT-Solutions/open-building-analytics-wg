@@ -61,6 +61,7 @@ class CustomBuildHook(BuildHookInterface):
                 else f"open_building_analytics/data/{relative}"
             )
             includes[str(card)] = destination
+        self.bundle_utility_si(package, repository, source_layout, includes)
         for module, (bundled, slug, pinned) in PROFILES.items():
             self.bundle_profile(
                 package, repository, source_layout, rules, includes, module, bundled, slug, pinned
@@ -140,6 +141,24 @@ class CustomBuildHook(BuildHookInterface):
             include_source.parent.mkdir(parents=True, exist_ok=True)
             include_source.write_bytes(body)
             includes[str(include_source)] = destination
+
+    def bundle_utility_si(self, package, repository, source_layout, includes):
+        # Data-only source assembly; no import of the SDK or scientific kernels.
+        import runpy
+
+        builder = package / "src/open_building_analytics/utility_si/build_resources.py"
+        assemble = runpy.run_path(str(builder))["assemble"]
+        files = assemble(package, repository, source_layout)
+        for relative, raw in files.items():
+            staged = Path(self._oa_resource_stage.name) / "utility-si" / relative
+            staged.parent.mkdir(parents=True, exist_ok=True)
+            staged.write_bytes(raw)
+            prefix = (
+                "src/open_building_analytics/utility_si/"
+                if self.target_name == "sdist"
+                else "open_building_analytics/utility_si/"
+            )
+            includes[str(staged)] = prefix + relative
 
     def finalize(self, version: str, build_data: dict, artifact_path: str) -> None:
         self._oa_resource_stage.cleanup()

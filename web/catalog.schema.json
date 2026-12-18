@@ -17,24 +17,55 @@
   ],
   "additionalProperties": false,
   "properties": {
-    "schemaVersion": { "const": "1.0.0" },
-    "specVersion": { "type": "string" },
-    "title": { "type": "string" },
-    "links": { "$ref": "#/$defs/links" },
-    "provenance": { "type": "object" },
-    "languages": { "$ref": "#/$defs/strings" },
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "specVersion": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "links": {
+      "$ref": "#/$defs/links"
+    },
+    "provenance": {
+      "type": "object"
+    },
+    "languages": {
+      "$ref": "#/$defs/strings"
+    },
     "families": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "title", "scope", "limits", "ruleIds", "sourceIds"],
+        "required": [
+          "id",
+          "title",
+          "scope",
+          "limits",
+          "ruleIds",
+          "sourceIds"
+        ],
         "properties": {
-          "id": { "type": "string" },
-          "title": { "type": "string" },
-          "scope": { "type": "string" },
-          "limits": { "$ref": "#/$defs/strings" },
-          "ruleIds": { "$ref": "#/$defs/strings" },
-          "sourceIds": { "$ref": "#/$defs/strings" }
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "limits": {
+            "$ref": "#/$defs/strings"
+          },
+          "ruleIds": {
+            "$ref": "#/$defs/strings"
+          },
+          "sourceIds": {
+            "$ref": "#/$defs/strings"
+          }
         },
         "additionalProperties": false
       }
@@ -43,28 +74,57 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["name", "unit", "quantityKind"],
+        "required": [
+          "name",
+          "unit",
+          "quantityKind"
+        ],
         "properties": {
-          "name": { "type": "string" },
-          "unit": { "type": "string" },
-          "quantityKind": { "type": "string" }
+          "name": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "quantityKind": {
+            "type": "string"
+          }
         },
         "additionalProperties": false
       }
     },
     "sources": {
       "type": "array",
-      "items": { "type": "object", "required": ["id", "citation", "url"] }
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "citation",
+          "url"
+        ]
+      }
     },
-    "rules": { "type": "array", "items": { "$ref": "#/$defs/rule" } }
+    "rules": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rule"
+      }
+    }
   },
   "$defs": {
     "strings": {
       "type": "array",
-      "items": { "type": "string" },
+      "items": {
+        "type": "string"
+      },
       "uniqueItems": true
     },
-    "links": { "type": "object", "additionalProperties": { "type": "string" } },
+    "links": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
     "cell": {
       "type": "object",
       "required": [
@@ -75,22 +135,54 @@
         "reports"
       ],
       "properties": {
-        "status": { "type": "string" },
-        "reason": { "type": ["string", "null"] },
-        "casesPassed": { "type": "integer", "minimum": 0 },
-        "casesRequired": { "type": "integer", "minimum": 0 },
-        "reports": { "$ref": "#/$defs/strings" }
+        "status": {
+          "type": "string"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "casesPassed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "casesRequired": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reports": {
+          "$ref": "#/$defs/strings"
+        }
       },
       "additionalProperties": false
     },
     "source": {
       "type": "object",
-      "required": ["path", "sha256", "commit", "url"],
+      "required": [
+        "path",
+        "sha256",
+        "commit",
+        "url"
+      ],
       "properties": {
-        "path": { "type": "string" },
-        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
-        "commit": { "type": ["string", "null"] },
-        "url": { "type": "string" }
+        "path": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "commit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "url": {
+          "type": "string"
+        }
       },
       "additionalProperties": false
     },
@@ -116,25 +208,91 @@
       ],
       "additionalProperties": false,
       "properties": {
-        "id": { "type": "string" },
-        "title": { "type": "string" },
-        "family": { "type": "string" },
-        "category": { "type": "string" },
-        "equipment": { "$ref": "#/$defs/strings" },
-        "summary": { "type": "string" },
-        "revision": { "type": "integer", "minimum": 1 },
-        "status": { "enum": ["draft", "reviewed", "verified"] },
-        "requiredRoles": { "$ref": "#/$defs/strings" },
-        "faultIdeas": { "$ref": "#/$defs/strings" },
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "family": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "equipment": {
+          "$ref": "#/$defs/strings"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "status": {
+          "enum": [
+            "draft",
+            "reviewed",
+            "verified"
+          ]
+        },
+        "requiredRoles": {
+          "$ref": "#/$defs/strings"
+        },
+        "faultIdeas": {
+          "$ref": "#/$defs/strings"
+        },
         "verification": {
           "type": "object",
-          "additionalProperties": { "$ref": "#/$defs/cell" }
+          "additionalProperties": {
+            "$ref": "#/$defs/cell"
+          }
         },
-        "verifiedLanguages": { "$ref": "#/$defs/strings" },
-        "browserExampleDeclared": { "type": "boolean" },
-        "vectorCount": { "type": "integer", "minimum": 0 },
-        "source": { "$ref": "#/$defs/source" },
-        "links": { "$ref": "#/$defs/links" }
+        "verifiedLanguages": {
+          "$ref": "#/$defs/strings"
+        },
+        "browserExampleDeclared": {
+          "type": "boolean"
+        },
+        "vectorCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "links": {
+          "$ref": "#/$defs/links"
+        },
+        "optionalRoles": {
+          "$ref": "#/$defs/strings"
+        },
+        "relatedInputs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "headerMatchSufficient",
+            "relations",
+            "note"
+          ],
+          "properties": {
+            "kind": {
+              "const": "multi-relation"
+            },
+            "headerMatchSufficient": {
+              "const": false
+            },
+            "relations": {
+              "$ref": "#/$defs/strings"
+            },
+            "note": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
       }
     }
   }

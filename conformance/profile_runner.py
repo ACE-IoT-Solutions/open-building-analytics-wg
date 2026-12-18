@@ -21,8 +21,25 @@ from conformance.unitary_szvav import native_cases, compare
 
 
 def run(
-    root, profile_id, language, *, rust_cli=None, evaluator=None
+    root,
+    profile_id,
+    language,
+    *,
+    rust_cli=None,
+    evaluator=None,
+    sql_socket=None,
+    sql_port=5432,
+    sql_user=None,
+    raw_out=None,
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    if profile_id == "oba-utility-si-pg17.12-v1":
+        if evaluator is not None:
+            raise ValueError("Utility requires its actual installed PG-backed public API")
+        from conformance.utility_si import run as run_utility_si
+
+        return run_utility_si(
+            root, language, socket=sql_socket, port=sql_port, user=sql_user, raw_out=raw_out
+        )
     if profile_id == CONDENSER_WATER:
         if evaluator is not None:
             raise ValueError("CW primary requires its actual native public API")
@@ -156,16 +173,24 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
     parser.add_argument("--profile", required=True)
-    parser.add_argument("--language", choices=("python", "rust"), required=True)
+    parser.add_argument("--language", choices=("python", "rust", "sql"), required=True)
     parser.add_argument("--rust-cli", type=Path)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--diagnostics-out", type=Path)
+    parser.add_argument("--sql-socket", type=Path)
+    parser.add_argument("--sql-port", type=int, default=5432)
+    parser.add_argument("--sql-user")
+    parser.add_argument("--raw-out", type=Path)
     args = parser.parse_args()
     report, diagnostics = run(
         args.root,
         args.profile,
         args.language,
         rust_cli=args.rust_cli,
+        sql_socket=args.sql_socket,
+        sql_port=args.sql_port,
+        sql_user=args.sql_user,
+        raw_out=args.raw_out,
     )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=2) + "\n")

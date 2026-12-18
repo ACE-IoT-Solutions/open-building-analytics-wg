@@ -50,6 +50,10 @@ def preservation(root, reference):
 
 
 def membership(root, profile_id):
+    if profile_id == "oba-utility-si-pg17.12-v1":
+        from conformance.utility_si import membership as utility_membership
+
+        return utility_membership(root)
     if profile_id == CONDENSER_WATER:
         from conformance.condenser_water_protocol import membership as cw_membership
 
@@ -93,6 +97,10 @@ def membership(root, profile_id):
 
 
 def profile_digest(root, language, profile_id):
+    if profile_id == "oba-utility-si-pg17.12-v1":
+        from conformance.utility_si import profile_digest as utility_digest
+
+        return utility_digest(root, language)
     """Domain-separated profile provenance; a global digest cannot substitute."""
     if profile_id == CONDENSER_WATER:
         from conformance.condenser_water import profile_digest as cw_digest
@@ -147,6 +155,10 @@ def profile_digest(root, language, profile_id):
 
 
 def capability(card, language, profile_id, reference, root):
+    if profile_id == "oba-utility-si-pg17.12-v1":
+        from conformance.utility_si import capability as utility_capability
+
+        return utility_capability(card, language, reference, root)
     if profile_id == CONDENSER_WATER:
         from conformance.condenser_water_protocol import capability as cw_capability
 
@@ -214,7 +226,7 @@ def validate_report(report, root):
     required = {(r["ruleId"], r["caseId"]) for r in manifest["cases"]}
     if len(keys) != len(set(keys)) or set(keys) != required:
         raise ValueError("Duplicate, missing, unknown or cross-profile result membership")
-    expected_level = 1 if profile in {MINIMUM_OA, CHILLED_WATER} else 2
+    expected_level = 1 if profile in {MINIMUM_OA, CHILLED_WATER, "oba-utility-si-pg17.12-v1"} else 2
     if any(
         type(row["level"]) is not int or row["level"] != expected_level for row in report["results"]
     ):
@@ -233,6 +245,10 @@ def validate_report(report, root):
     if profile == MINIMUM_OA:
         card = loads((root / "rules/openfdd/oa-1/card.yaml").read_bytes())
         capability(card, report["language"], profile, reference, root)
+    if profile == "oba-utility-si-pg17.12-v1":
+        for identity in ("util-interval", "util-monthly"):
+            card = loads((root / ("rules/openfdd/" + identity + "/card.yaml")).read_bytes())
+            capability(card, report["language"], profile, reference, root)
     if any(r["pass"] and r["differences"] for r in report["results"]):
         raise ValueError("Passing profile result contains differences")
     return report["corpusDigest"] == profile_digest(root, report["language"], profile)

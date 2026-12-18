@@ -14,16 +14,16 @@
     "provenance": "./catalog-provenance.json"
   },
   "provenance": {
-    "buildCommit": "0ceb327f759e71f9240c1eca239a09e70086f226",
+    "buildCommit": "1fc3e074848f26fb347c038ce76b8e4b13374266",
     "worktreeDirty": true,
-    "corpusDigest": "70913bed19811c97229b828db50ec75c0fa68de0d01147092e29ef932b072581",
+    "corpusDigest": "998e03220dd53ee7e7a775fb125ec298999b90f0d0018ba8b028845e6eab6f50",
     "implementationDigests": {
-      "python": "2ac0ccb58afd7cf4556d52f954508593990c576f5eb5e50c3cb2d99bd49434e9",
-      "rust": "80e6c2463baa07703032ae156059ad9841a05e1b5c337b5b05695aa9c0eeb342",
-      "sql": "3be65191ee13f0a68250335d04541b089b021b9165474c39e72925e47aadb2dc",
-      "r": "d4d0de36d4c5064d8a86e634663e9e172eea6955e1261f6a9fdee6bde1cbc194",
-      "axon": "5f48c5d246e6acca44b8b988e018307e4a7b2b5b9ea8da6e854e758484fc8fb0",
-      "cdl": "89c0591b21e49af65821d5c050bcd56d2fa8a3b5817cc7fe4974f9036ac3fce4"
+      "python": "9fe5b1914694f2c754752718d4ab692a993e310bbc6623dc4e8aad8588c18d54",
+      "rust": "508eeabbb6873bcd5bbcc8bd249a813811d1fa638f5f2a2f6c6fe0435ea2ab3c",
+      "sql": "7153bb05190a856d9ce0d732ad869ebee91b848866a23436920229d20e8ad993",
+      "r": "9ec8a4e8dcdc5f10f2ebe77058a56be9c8f4eae4db334b1432b3098c3a77fe63",
+      "axon": "ec5e406fb386857ddb60c0e510461836a93e152c3a453e4b62609ba86c675f96",
+      "cdl": "430cdd8c21cc58eabf16dd310918bb658a92a66d20f74d93fa573505d6600ed0"
     },
     "upstream": {
       "repository": "https://github.com/bbartling/open-fdd.git",
@@ -267,6 +267,8 @@
         "openfdd.sched-motor-offhrs",
         "openfdd.short-cycle",
         "openfdd.trim-1",
+        "openfdd.util-interval",
+        "openfdd.util-monthly",
         "openfdd.vlv-1"
       ],
       "sourceIds": [
@@ -324,7 +326,17 @@
       "quantityKind": "pressure"
     },
     {
+      "name": "aircx_duct_pressure_target_cohort",
+      "unit": "Pa",
+      "quantityKind": "pressure"
+    },
+    {
       "name": "aircx_hot_water_pressure_cohort",
+      "unit": "Pa",
+      "quantityKind": "pressure"
+    },
+    {
+      "name": "aircx_hot_water_pressure_target_cohort",
       "unit": "Pa",
       "quantityKind": "pressure"
     },
@@ -369,7 +381,17 @@
       "quantityKind": "temperature"
     },
     {
+      "name": "aircx_supply_air_temperature_target_cohort",
+      "unit": "°C",
+      "quantityKind": "temperature"
+    },
+    {
       "name": "aircx_supply_water_temperature_cohort",
+      "unit": "°C",
+      "quantityKind": "temperature"
+    },
+    {
+      "name": "aircx_supply_water_temperature_target_cohort",
       "unit": "°C",
       "quantityKind": "temperature"
     },
@@ -394,7 +416,177 @@
       "quantityKind": "dimensionless"
     },
     {
+      "name": "chilled_water_screening_chiller_operating_status",
+      "unit": "1",
+      "quantityKind": "dimensionless"
+    },
+    {
+      "name": "chilled_water_screening_pump_command",
+      "unit": "1",
+      "quantityKind": "dimensionless"
+    },
+    {
+      "name": "chilled_water_screening_pump_operating_status",
+      "unit": "1",
+      "quantityKind": "dimensionless"
+    },
+    {
+      "name": "chilled_water_screening_resolved_operating_status",
+      "unit": "1",
+      "quantityKind": "dimensionless"
+    },
+    {
+      "name": "chilled_water_volume_flow_rate",
+      "unit": "m3/s",
+      "quantityKind": "volumeFlowRate"
+    },
+    {
+      "name": "chiller_electric_current",
+      "unit": "A",
+      "quantityKind": "electricCurrent"
+    },
+    {
+      "name": "chiller_electric_power",
+      "unit": "W",
+      "quantityKind": "power"
+    },
+    {
+      "name": "condenser_water_primary_chilled_water_pump_command",
+      "unit": "1",
+      "quantityKind": "dimensionless"
+    },
+    {
+      "name": "condenser_water_primary_chilled_water_pump_operating_status",
+      "unit": "1",
+      "quantityKind": "dimensionless"
+    },
+    {
+      "name": "condenser_water_primary_chilled_water_volume_flow_rate",
+      "unit": "m3/s",
+      "quantityKind": "volumeFlowRate"
+    },
+    {
+      "name": "condenser_water_primary_chiller_electric_current",
+      "unit": "A",
+      "quantityKind": "electricCurrent"
+    },
+    {
+      "name": "condenser_water_primary_chiller_electric_power",
+      "unit": "W",
+      "quantityKind": "power"
+    },
+    {
+      "name": "condenser_water_primary_chiller_operating_status",
+      "unit": "1",
+      "quantityKind": "dimensionless"
+    },
+    {
+      "name": "condenser_water_primary_compressor_operating_status",
+      "unit": "1",
+      "quantityKind": "dimensionless"
+    },
+    {
+      "name": "condenser_water_primary_condenser_water_pump_command",
+      "unit": "1",
+      "quantityKind": "dimensionless"
+    },
+    {
+      "name": "condenser_water_primary_cooling_tower_fan_command",
+      "unit": "1",
+      "quantityKind": "dimensionless"
+    },
+    {
+      "name": "condenser_water_primary_equipment_enable",
+      "unit": "1",
+      "quantityKind": "dimensionless"
+    },
+    {
+      "name": "condenser_water_primary_fan_current",
+      "unit": "A",
+      "quantityKind": "electricCurrent"
+    },
+    {
+      "name": "condenser_water_primary_fan_power",
+      "unit": "W",
+      "quantityKind": "power"
+    },
+    {
+      "name": "condenser_water_primary_fan_speed_feedback",
+      "unit": "1",
+      "quantityKind": "dimensionless"
+    },
+    {
+      "name": "condenser_water_primary_hw_pump_cmd",
+      "unit": "1",
+      "quantityKind": "dimensionless"
+    },
+    {
+      "name": "condenser_water_primary_hw_pump_status",
+      "unit": "1",
+      "quantityKind": "dimensionless"
+    },
+    {
+      "name": "condenser_water_primary_operating_status",
+      "unit": "1",
+      "quantityKind": "dimensionless"
+    },
+    {
+      "name": "condenser_water_primary_pump_cmd",
+      "unit": "1",
+      "quantityKind": "dimensionless"
+    },
+    {
+      "name": "condenser_water_primary_pump_current",
+      "unit": "A",
+      "quantityKind": "electricCurrent"
+    },
+    {
+      "name": "condenser_water_primary_pump_operating_status",
+      "unit": "1",
+      "quantityKind": "dimensionless"
+    },
+    {
+      "name": "condenser_water_primary_pump_power",
+      "unit": "W",
+      "quantityKind": "power"
+    },
+    {
+      "name": "condenser_water_primary_pump_speed_feedback",
+      "unit": "1",
+      "quantityKind": "dimensionless"
+    },
+    {
       "name": "condenser_water_primary_supply_condenser_water_temperature",
+      "unit": "K",
+      "quantityKind": "temperature"
+    },
+    {
+      "name": "condenser_water_primary_supply_fan_command",
+      "unit": "1",
+      "quantityKind": "dimensionless"
+    },
+    {
+      "name": "condenser_water_primary_supply_fan_operating_status",
+      "unit": "1",
+      "quantityKind": "dimensionless"
+    },
+    {
+      "name": "condenser_water_primary_water_flow",
+      "unit": "m3/s",
+      "quantityKind": "volumeFlowRate"
+    },
+    {
+      "name": "condenser_water_primary_weather_service_air_dew_point_temperature",
+      "unit": "K",
+      "quantityKind": "temperature"
+    },
+    {
+      "name": "condenser_water_primary_weather_service_air_relative_humidity",
+      "unit": "1",
+      "quantityKind": "dimensionless"
+    },
+    {
+      "name": "condenser_water_primary_weather_service_air_temperature",
       "unit": "K",
       "quantityKind": "temperature"
     },
@@ -459,6 +651,11 @@
       "quantityKind": "dimensionless"
     },
     {
+      "name": "fan_coil_cooling_valve_position_command",
+      "unit": "%",
+      "quantityKind": "dimensionless"
+    },
+    {
       "name": "fan_coil_discharge_air_temperature",
       "unit": "°C",
       "quantityKind": "temperature"
@@ -467,6 +664,11 @@
       "name": "fan_coil_discharge_air_temperature_setpoint",
       "unit": "°C",
       "quantityKind": "temperature"
+    },
+    {
+      "name": "fan_coil_heating_valve_position_command",
+      "unit": "%",
+      "quantityKind": "dimensionless"
     },
     {
       "name": "fan_coil_return_air_temperature",
@@ -504,12 +706,27 @@
       "quantityKind": "temperature"
     },
     {
+      "name": "operating_mode_status",
+      "unit": "1",
+      "quantityKind": "dimensionless"
+    },
+    {
       "name": "operating_state",
       "unit": "1",
       "quantityKind": "dimensionless"
     },
     {
+      "name": "operating_status",
+      "unit": "1",
+      "quantityKind": "dimensionless"
+    },
+    {
       "name": "outdoor_air_intake_damper_position_command",
+      "unit": "%",
+      "quantityKind": "dimensionless"
+    },
+    {
+      "name": "outdoor_air_intake_minimum",
       "unit": "%",
       "quantityKind": "dimensionless"
     },
@@ -522,6 +739,11 @@
       "name": "outdoor_air_temperature_reference",
       "unit": "°C",
       "quantityKind": "temperature"
+    },
+    {
+      "name": "outdoor_air_volume_flow_rate",
+      "unit": "m³/s",
+      "quantityKind": "volumeFlowRate"
     },
     {
       "name": "preheat_heating_coil_outlet_air_temperature",
@@ -549,8 +771,68 @@
       "quantityKind": "dimensionless"
     },
     {
+      "name": "schedule_runtime_chilled_water_pump_operating_status",
+      "unit": "1",
+      "quantityKind": "dimensionless"
+    },
+    {
+      "name": "schedule_runtime_chiller_electric_current",
+      "unit": "A",
+      "quantityKind": "electricCurrent"
+    },
+    {
+      "name": "schedule_runtime_chiller_electric_power",
+      "unit": "W",
+      "quantityKind": "power"
+    },
+    {
+      "name": "schedule_runtime_chiller_operating_status",
+      "unit": "1",
+      "quantityKind": "dimensionless"
+    },
+    {
+      "name": "schedule_runtime_compressor_operating_status",
+      "unit": "1",
+      "quantityKind": "dimensionless"
+    },
+    {
+      "name": "schedule_runtime_condenser_water_pump_command",
+      "unit": "1",
+      "quantityKind": "dimensionless"
+    },
+    {
+      "name": "schedule_runtime_cooling_tower_fan_command",
+      "unit": "1",
+      "quantityKind": "dimensionless"
+    },
+    {
       "name": "schedule_runtime_occupancy_status",
       "unit": "1",
+      "quantityKind": "dimensionless"
+    },
+    {
+      "name": "schedule_runtime_pump_operating_status",
+      "unit": "1",
+      "quantityKind": "dimensionless"
+    },
+    {
+      "name": "schedule_runtime_supply_fan_command",
+      "unit": "1",
+      "quantityKind": "dimensionless"
+    },
+    {
+      "name": "schedule_runtime_supply_fan_operating_status",
+      "unit": "1",
+      "quantityKind": "dimensionless"
+    },
+    {
+      "name": "schedule_runtime_zone_air_temperature",
+      "unit": "°C",
+      "quantityKind": "temperature"
+    },
+    {
+      "name": "schedule_runtime_zone_satisfied_fraction",
+      "unit": "%",
       "quantityKind": "dimensionless"
     },
     {
@@ -569,9 +851,19 @@
       "quantityKind": "temperature"
     },
     {
+      "name": "single_zone_maximum_cooling_fan_speed_command",
+      "unit": "%",
+      "quantityKind": "dimensionless"
+    },
+    {
       "name": "single_zone_minimum_outdoor_air_damper_position_command",
       "unit": "%",
       "quantityKind": "dimensionless"
+    },
+    {
+      "name": "single_zone_total_supply_air_volume_flow_rate",
+      "unit": "m³/s",
+      "quantityKind": "volumeFlowRate"
     },
     {
       "name": "supply_chilled_water_temperature",
@@ -637,6 +929,26 @@
       "name": "unitary_equipment_operating_status",
       "unit": "1",
       "quantityKind": "dimensionless"
+    },
+    {
+      "name": "utility_si_forward_power",
+      "unit": "W",
+      "quantityKind": "power"
+    },
+    {
+      "name": "utility_si_provided_energy",
+      "unit": "J",
+      "quantityKind": "energy"
+    },
+    {
+      "name": "weather_service_air_dew_point_temperature",
+      "unit": "°C",
+      "quantityKind": "temperature"
+    },
+    {
+      "name": "weather_service_air_temperature",
+      "unit": "°C",
+      "quantityKind": "temperature"
     },
     {
       "name": "zone_air_temperature",
@@ -847,6 +1159,10 @@
         "aircx_zone_damper_command_cohort",
         "aircx_zone_reheat_command_cohort"
       ],
+      "optionalRoles": [
+        "aircx_supply_air_temperature_target_cohort",
+        "aircx_duct_pressure_target_cohort"
+      ],
       "faultIdeas": [],
       "verification": {
         "python": {
@@ -934,6 +1250,10 @@
         "aircx_duct_pressure_cohort",
         "aircx_zone_damper_command_cohort",
         "aircx_zone_reheat_command_cohort"
+      ],
+      "optionalRoles": [
+        "aircx_supply_air_temperature_target_cohort",
+        "aircx_duct_pressure_target_cohort"
       ],
       "faultIdeas": [],
       "verification": {
@@ -1023,6 +1343,10 @@
         "aircx_zone_damper_command_cohort",
         "aircx_zone_reheat_command_cohort"
       ],
+      "optionalRoles": [
+        "aircx_supply_air_temperature_target_cohort",
+        "aircx_duct_pressure_target_cohort"
+      ],
       "faultIdeas": [],
       "verification": {
         "python": {
@@ -1110,6 +1434,10 @@
         "aircx_duct_pressure_cohort",
         "aircx_zone_damper_command_cohort",
         "aircx_zone_reheat_command_cohort"
+      ],
+      "optionalRoles": [
+        "aircx_supply_air_temperature_target_cohort",
+        "aircx_duct_pressure_target_cohort"
       ],
       "faultIdeas": [],
       "verification": {
@@ -1199,6 +1527,10 @@
         "aircx_zone_damper_command_cohort",
         "aircx_zone_reheat_command_cohort"
       ],
+      "optionalRoles": [
+        "aircx_supply_air_temperature_target_cohort",
+        "aircx_duct_pressure_target_cohort"
+      ],
       "faultIdeas": [],
       "verification": {
         "python": {
@@ -1287,6 +1619,10 @@
         "aircx_zone_damper_command_cohort",
         "aircx_zone_reheat_command_cohort"
       ],
+      "optionalRoles": [
+        "aircx_supply_air_temperature_target_cohort",
+        "aircx_duct_pressure_target_cohort"
+      ],
       "faultIdeas": [],
       "verification": {
         "python": {
@@ -1374,6 +1710,10 @@
         "aircx_duct_pressure_cohort",
         "aircx_zone_damper_command_cohort",
         "aircx_zone_reheat_command_cohort"
+      ],
+      "optionalRoles": [
+        "aircx_supply_air_temperature_target_cohort",
+        "aircx_duct_pressure_target_cohort"
       ],
       "faultIdeas": [],
       "verification": {
@@ -1464,6 +1804,7 @@
         "aircx_cooling_command_cohort",
         "aircx_outdoor_damper_command_cohort"
       ],
+      "optionalRoles": [],
       "faultIdeas": [],
       "verification": {
         "python": {
@@ -1553,6 +1894,7 @@
         "aircx_cooling_command_cohort",
         "aircx_outdoor_damper_command_cohort"
       ],
+      "optionalRoles": [],
       "faultIdeas": [],
       "verification": {
         "python": {
@@ -1642,6 +1984,7 @@
         "aircx_cooling_command_cohort",
         "aircx_outdoor_damper_command_cohort"
       ],
+      "optionalRoles": [],
       "faultIdeas": [],
       "verification": {
         "python": {
@@ -1731,6 +2074,7 @@
         "aircx_cooling_command_cohort",
         "aircx_outdoor_damper_command_cohort"
       ],
+      "optionalRoles": [],
       "faultIdeas": [],
       "verification": {
         "python": {
@@ -1820,6 +2164,7 @@
         "aircx_cooling_command_cohort",
         "aircx_outdoor_damper_command_cohort"
       ],
+      "optionalRoles": [],
       "faultIdeas": [],
       "verification": {
         "python": {
@@ -1909,6 +2254,10 @@
         "aircx_pump_command_cohort",
         "aircx_outdoor_air_temperature_cohort"
       ],
+      "optionalRoles": [
+        "aircx_supply_water_temperature_target_cohort",
+        "aircx_hot_water_pressure_target_cohort"
+      ],
       "faultIdeas": [],
       "verification": {
         "python": {
@@ -1996,6 +2345,10 @@
         "aircx_supply_water_temperature_cohort",
         "aircx_return_water_temperature_cohort",
         "aircx_pump_command_cohort"
+      ],
+      "optionalRoles": [
+        "aircx_supply_water_temperature_target_cohort",
+        "aircx_hot_water_pressure_target_cohort"
       ],
       "faultIdeas": [],
       "verification": {
@@ -2085,6 +2438,10 @@
         "aircx_return_water_temperature_cohort",
         "aircx_pump_command_cohort"
       ],
+      "optionalRoles": [
+        "aircx_supply_water_temperature_target_cohort",
+        "aircx_hot_water_pressure_target_cohort"
+      ],
       "faultIdeas": [],
       "verification": {
         "python": {
@@ -2172,6 +2529,10 @@
         "aircx_supply_water_temperature_cohort",
         "aircx_return_water_temperature_cohort",
         "aircx_pump_command_cohort"
+      ],
+      "optionalRoles": [
+        "aircx_supply_water_temperature_target_cohort",
+        "aircx_hot_water_pressure_target_cohort"
       ],
       "faultIdeas": [],
       "verification": {
@@ -2261,6 +2622,10 @@
         "aircx_return_water_temperature_cohort",
         "aircx_pump_command_cohort"
       ],
+      "optionalRoles": [
+        "aircx_supply_water_temperature_target_cohort",
+        "aircx_hot_water_pressure_target_cohort"
+      ],
       "faultIdeas": [],
       "verification": {
         "python": {
@@ -2348,6 +2713,7 @@
         "discharge_air_temperature",
         "mixed_air_temperature"
       ],
+      "optionalRoles": [],
       "faultIdeas": [
         "APAR r1: Supply air too cool during heating"
       ],
@@ -2440,6 +2806,7 @@
         "outdoor_air_intake_temperature",
         "return_air_temperature"
       ],
+      "optionalRoles": [],
       "faultIdeas": [
         "APAR r2: Outdoor fraction differs from its heating minimum"
       ],
@@ -2532,6 +2899,7 @@
         "discharge_air_temperature_setpoint",
         "heating_valve_position_command"
       ],
+      "optionalRoles": [],
       "faultIdeas": [
         "APAR r3: Heating capacity does not meet its target"
       ],
@@ -2622,6 +2990,7 @@
         "apar_operating_mode",
         "heating_valve_position_command"
       ],
+      "optionalRoles": [],
       "faultIdeas": [
         "APAR r4: Heating command remains near full capacity"
       ],
@@ -2713,6 +3082,7 @@
         "discharge_air_temperature_setpoint",
         "outdoor_air_intake_temperature"
       ],
+      "optionalRoles": [],
       "faultIdeas": [
         "APAR r5: Outdoor air too warm for economizing"
       ],
@@ -2804,6 +3174,7 @@
         "discharge_air_temperature",
         "return_air_temperature"
       ],
+      "optionalRoles": [],
       "faultIdeas": [
         "APAR r6: Supply air exceeds the return-fan reference in economizing"
       ],
@@ -2895,6 +3266,7 @@
         "discharge_air_temperature",
         "mixed_air_temperature"
       ],
+      "optionalRoles": [],
       "faultIdeas": [
         "APAR r7: Economizing supply and mixed temperatures disagree"
       ],
@@ -2986,6 +3358,7 @@
         "discharge_air_temperature_setpoint",
         "outdoor_air_intake_temperature"
       ],
+      "optionalRoles": [],
       "faultIdeas": [
         "APAR r8: Outdoor air too cool for combined cooling"
       ],
@@ -3077,6 +3450,7 @@
         "apar_operating_mode",
         "outdoor_air_intake_temperature"
       ],
+      "optionalRoles": [],
       "faultIdeas": [
         "APAR r9: Economizer enabled above its changeover threshold"
       ],
@@ -3168,6 +3542,7 @@
         "mixed_air_temperature",
         "outdoor_air_intake_temperature"
       ],
+      "optionalRoles": [],
       "faultIdeas": [
         "APAR r10: Mixed and outdoor air disagree at full outdoor command"
       ],
@@ -3259,6 +3634,7 @@
         "discharge_air_temperature",
         "mixed_air_temperature"
       ],
+      "optionalRoles": [],
       "faultIdeas": [
         "APAR r11: Unexpected supply heating during combined cooling"
       ],
@@ -3350,6 +3726,7 @@
         "discharge_air_temperature",
         "return_air_temperature"
       ],
+      "optionalRoles": [],
       "faultIdeas": [
         "APAR r12: Supply air exceeds the return reference during combined cooling"
       ],
@@ -3442,6 +3819,7 @@
         "discharge_air_temperature",
         "discharge_air_temperature_setpoint"
       ],
+      "optionalRoles": [],
       "faultIdeas": [
         "APAR r13: Full cooling does not meet the supply target"
       ],
@@ -3532,6 +3910,7 @@
         "apar_operating_mode",
         "cooling_valve_position_command"
       ],
+      "optionalRoles": [],
       "faultIdeas": [
         "APAR r14: Cooling command remains near full capacity"
       ],
@@ -3623,6 +4002,7 @@
         "apar_operating_mode",
         "outdoor_air_intake_temperature"
       ],
+      "optionalRoles": [],
       "faultIdeas": [
         "APAR r15: Economizer disabled below its changeover threshold"
       ],
@@ -3714,6 +4094,7 @@
         "discharge_air_temperature",
         "mixed_air_temperature"
       ],
+      "optionalRoles": [],
       "faultIdeas": [
         "APAR r16: Unexpected supply heating during mechanical cooling"
       ],
@@ -3805,6 +4186,7 @@
         "discharge_air_temperature",
         "return_air_temperature"
       ],
+      "optionalRoles": [],
       "faultIdeas": [
         "APAR r17: Supply air exceeds return reference during mechanical cooling"
       ],
@@ -3897,6 +4279,7 @@
         "outdoor_air_intake_temperature",
         "return_air_temperature"
       ],
+      "optionalRoles": [],
       "faultIdeas": [
         "APAR r18: Outdoor fraction differs from its mechanical-cooling minimum"
       ],
@@ -3989,6 +4372,7 @@
         "discharge_air_temperature",
         "discharge_air_temperature_setpoint"
       ],
+      "optionalRoles": [],
       "faultIdeas": [
         "APAR r19: Mechanical-cooling capacity does not meet its target"
       ],
@@ -4079,6 +4463,7 @@
         "apar_operating_mode",
         "cooling_valve_position_command"
       ],
+      "optionalRoles": [],
       "faultIdeas": [
         "APAR r20: Mechanical-cooling command remains near full capacity"
       ],
@@ -4172,6 +4557,7 @@
         "heating_valve_position_command",
         "outdoor_air_intake_damper_position_command"
       ],
+      "optionalRoles": [],
       "faultIdeas": [
         "APAR r21: Both coils and intermediate mixing are commanded"
       ],
@@ -4263,6 +4649,7 @@
         "cooling_valve_position_command",
         "heating_valve_position_command"
       ],
+      "optionalRoles": [],
       "faultIdeas": [
         "APAR r22: Heating and cooling are commanded together"
       ],
@@ -4355,6 +4742,7 @@
         "heating_valve_position_command",
         "outdoor_air_intake_damper_position_command"
       ],
+      "optionalRoles": [],
       "faultIdeas": [
         "APAR r23: Heating accompanies increased outdoor mixing"
       ],
@@ -4447,6 +4835,7 @@
         "effective_minimum_mixing_command_position",
         "outdoor_air_intake_damper_position_command"
       ],
+      "optionalRoles": [],
       "faultIdeas": [
         "APAR r24: Cooling accompanies intermediate outdoor mixing"
       ],
@@ -4538,6 +4927,7 @@
         "discharge_air_temperature",
         "discharge_air_temperature_setpoint"
       ],
+      "optionalRoles": [],
       "faultIdeas": [
         "APAR r25: Supply air misses its active target"
       ],
@@ -4630,6 +5020,7 @@
         "outdoor_air_intake_temperature",
         "return_air_temperature"
       ],
+      "optionalRoles": [],
       "faultIdeas": [
         "APAR r26: Mixed air is below both entering airstreams"
       ],
@@ -4722,6 +5113,7 @@
         "outdoor_air_intake_temperature",
         "return_air_temperature"
       ],
+      "optionalRoles": [],
       "faultIdeas": [
         "APAR r27: Mixed air is above both entering airstreams"
       ],
@@ -4811,6 +5203,7 @@
         "ahu_occupied_operation_status",
         "apar_operating_mode"
       ],
+      "optionalRoles": [],
       "faultIdeas": [
         "APAR r28: Operating context changes too often"
       ],
@@ -4901,6 +5294,10 @@
         "unitary_equipment_operating_status",
         "unitary_alarm_suppression_status"
       ],
+      "optionalRoles": [
+        "fan_coil_cooling_valve_position_command",
+        "fan_coil_heating_valve_position_command"
+      ],
       "faultIdeas": [],
       "verification": {
         "python": {
@@ -4979,6 +5376,10 @@
         "zone_group_mode_last_changed_at",
         "unitary_equipment_operating_status",
         "unitary_alarm_suppression_status"
+      ],
+      "optionalRoles": [
+        "fan_coil_cooling_valve_position_command",
+        "fan_coil_heating_valve_position_command"
       ],
       "faultIdeas": [],
       "verification": {
@@ -5059,6 +5460,10 @@
         "unitary_equipment_operating_status",
         "unitary_alarm_suppression_status"
       ],
+      "optionalRoles": [
+        "fan_coil_cooling_valve_position_command",
+        "fan_coil_heating_valve_position_command"
+      ],
       "faultIdeas": [],
       "verification": {
         "python": {
@@ -5137,6 +5542,10 @@
         "zone_group_mode_last_changed_at",
         "unitary_equipment_operating_status",
         "unitary_alarm_suppression_status"
+      ],
+      "optionalRoles": [
+        "fan_coil_cooling_valve_position_command",
+        "fan_coil_heating_valve_position_command"
       ],
       "faultIdeas": [],
       "verification": {
@@ -5217,6 +5626,10 @@
         "unitary_equipment_operating_status",
         "unitary_alarm_suppression_status"
       ],
+      "optionalRoles": [
+        "fan_coil_cooling_valve_position_command",
+        "fan_coil_heating_valve_position_command"
+      ],
       "faultIdeas": [],
       "verification": {
         "python": {
@@ -5296,6 +5709,7 @@
         "supply_fan_operating_status",
         "zone_group_mode_last_changed_at"
       ],
+      "optionalRoles": [],
       "faultIdeas": [
         "Duct pressure below target at full fan command"
       ],
@@ -5390,6 +5804,7 @@
         "supply_fan_operating_status",
         "zone_group_mode_last_changed_at"
       ],
+      "optionalRoles": [],
       "faultIdeas": [
         "Mixed-air temperature below its possible mixing range",
         "APAR r26: Mixed air is below both entering airstreams"
@@ -5485,6 +5900,7 @@
         "supply_fan_operating_status",
         "zone_group_mode_last_changed_at"
       ],
+      "optionalRoles": [],
       "faultIdeas": [
         "Mixed-air temperature above its possible mixing range",
         "APAR r27: Mixed air is above both entering airstreams"
@@ -5578,6 +5994,7 @@
         "supply_fan_operating_status",
         "zone_group_mode_last_changed_at"
       ],
+      "optionalRoles": [],
       "faultIdeas": [
         "Frequent AHU operating-state transitions",
         "APAR r28: Operating context changes too often"
@@ -5673,6 +6090,7 @@
         "supply_fan_operating_status",
         "zone_group_mode_last_changed_at"
       ],
+      "optionalRoles": [],
       "faultIdeas": [
         "APAR r1: Supply air too cool during heating"
       ],
@@ -5770,6 +6188,7 @@
         "supply_fan_operating_status",
         "zone_group_mode_last_changed_at"
       ],
+      "optionalRoles": [],
       "faultIdeas": [
         "APAR r2: Outdoor fraction differs from its heating minimum",
         "APAR r18: Outdoor fraction differs from its mechanical-cooling minimum"
@@ -5866,6 +6285,7 @@
         "supply_fan_operating_status",
         "zone_group_mode_last_changed_at"
       ],
+      "optionalRoles": [],
       "faultIdeas": [
         "APAR r3: Heating capacity does not meet its target",
         "APAR r4: Heating command remains near full capacity",
@@ -5962,6 +6382,7 @@
         "supply_fan_operating_status",
         "zone_group_mode_last_changed_at"
       ],
+      "optionalRoles": [],
       "faultIdeas": [
         "APAR r7: Economizing supply and mixed temperatures disagree"
       ],
@@ -6056,6 +6477,7 @@
         "supply_fan_operating_status",
         "zone_group_mode_last_changed_at"
       ],
+      "optionalRoles": [],
       "faultIdeas": [
         "APAR r5: Outdoor air too warm for economizing"
       ],
@@ -6150,6 +6572,7 @@
         "supply_fan_operating_status",
         "zone_group_mode_last_changed_at"
       ],
+      "optionalRoles": [],
       "faultIdeas": [
         "APAR r10: Mixed and outdoor air disagree at full outdoor command"
       ],
@@ -6244,6 +6667,7 @@
         "supply_fan_operating_status",
         "zone_group_mode_last_changed_at"
       ],
+      "optionalRoles": [],
       "faultIdeas": [
         "APAR r8: Outdoor air too cool for combined cooling"
       ],
@@ -6338,6 +6762,7 @@
         "supply_fan_operating_status",
         "zone_group_mode_last_changed_at"
       ],
+      "optionalRoles": [],
       "faultIdeas": [
         "APAR r11: Unexpected supply heating during combined cooling",
         "APAR r16: Unexpected supply heating during mechanical cooling"
@@ -6434,6 +6859,7 @@
         "supply_fan_operating_status",
         "zone_group_mode_last_changed_at"
       ],
+      "optionalRoles": [],
       "faultIdeas": [
         "APAR r13: Full cooling does not meet the supply target",
         "APAR r14: Cooling command remains near full capacity",
@@ -6532,6 +6958,7 @@
         "supply_fan_operating_status",
         "zone_group_mode_last_changed_at"
       ],
+      "optionalRoles": [],
       "faultIdeas": [
         "Temperature drop across an inactive cooling coil"
       ],
@@ -6626,6 +7053,7 @@
         "supply_fan_operating_status",
         "zone_group_mode_last_changed_at"
       ],
+      "optionalRoles": [],
       "faultIdeas": [
         "Temperature rise across an inactive heating coil"
       ],
@@ -6723,6 +7151,10 @@
         "unitary_equipment_operating_status",
         "unitary_alarm_suppression_status"
       ],
+      "optionalRoles": [
+        "cooling_valve_position_command",
+        "heating_valve_position_command"
+      ],
       "faultIdeas": [],
       "verification": {
         "python": {
@@ -6805,6 +7237,10 @@
         "unitary_equipment_operating_status",
         "unitary_alarm_suppression_status"
       ],
+      "optionalRoles": [
+        "cooling_valve_position_command",
+        "heating_valve_position_command"
+      ],
       "faultIdeas": [],
       "verification": {
         "python": {
@@ -6883,6 +7319,10 @@
         "zone_group_mode_last_changed_at",
         "unitary_equipment_operating_status",
         "unitary_alarm_suppression_status"
+      ],
+      "optionalRoles": [
+        "cooling_valve_position_command",
+        "heating_valve_position_command"
       ],
       "faultIdeas": [],
       "verification": {
@@ -6964,6 +7404,10 @@
         "zone_group_mode_last_changed_at",
         "unitary_equipment_operating_status",
         "unitary_alarm_suppression_status"
+      ],
+      "optionalRoles": [
+        "cooling_valve_position_command",
+        "heating_valve_position_command"
       ],
       "faultIdeas": [],
       "verification": {
@@ -7047,6 +7491,15 @@
         "unitary_equipment_operating_status",
         "unitary_alarm_suppression_status"
       ],
+      "optionalRoles": [
+        "supply_fan_speed_command",
+        "single_zone_maximum_cooling_fan_speed_command",
+        "active_minimum_outdoor_air_volume_flow_rate_setpoint",
+        "outdoor_air_volume_flow_rate",
+        "single_zone_total_supply_air_volume_flow_rate",
+        "cooling_valve_position_command",
+        "heating_valve_position_command"
+      ],
       "faultIdeas": [],
       "verification": {
         "python": {
@@ -7127,6 +7580,10 @@
         "zone_group_mode_last_changed_at",
         "unitary_equipment_operating_status",
         "unitary_alarm_suppression_status"
+      ],
+      "optionalRoles": [
+        "cooling_valve_position_command",
+        "heating_valve_position_command"
       ],
       "faultIdeas": [],
       "verification": {
@@ -7209,6 +7666,10 @@
         "unitary_equipment_operating_status",
         "unitary_alarm_suppression_status"
       ],
+      "optionalRoles": [
+        "cooling_valve_position_command",
+        "heating_valve_position_command"
+      ],
       "faultIdeas": [],
       "verification": {
         "python": {
@@ -7289,6 +7750,10 @@
         "zone_group_mode_last_changed_at",
         "unitary_equipment_operating_status",
         "unitary_alarm_suppression_status"
+      ],
+      "optionalRoles": [
+        "cooling_valve_position_command",
+        "heating_valve_position_command"
       ],
       "faultIdeas": [],
       "verification": {
@@ -7371,6 +7836,10 @@
         "unitary_equipment_operating_status",
         "unitary_alarm_suppression_status"
       ],
+      "optionalRoles": [
+        "cooling_valve_position_command",
+        "heating_valve_position_command"
+      ],
       "faultIdeas": [],
       "verification": {
         "python": {
@@ -7451,6 +7920,10 @@
         "zone_group_mode_last_changed_at",
         "unitary_equipment_operating_status",
         "unitary_alarm_suppression_status"
+      ],
+      "optionalRoles": [
+        "cooling_valve_position_command",
+        "heating_valve_position_command"
       ],
       "faultIdeas": [],
       "verification": {
@@ -7533,6 +8006,10 @@
         "unitary_equipment_operating_status",
         "unitary_alarm_suppression_status"
       ],
+      "optionalRoles": [
+        "cooling_valve_position_command",
+        "heating_valve_position_command"
+      ],
       "faultIdeas": [],
       "verification": {
         "python": {
@@ -7613,6 +8090,10 @@
         "zone_group_mode_last_changed_at",
         "unitary_equipment_operating_status",
         "unitary_alarm_suppression_status"
+      ],
+      "optionalRoles": [
+        "cooling_valve_position_command",
+        "heating_valve_position_command"
       ],
       "faultIdeas": [],
       "verification": {
@@ -7695,6 +8176,10 @@
         "unitary_equipment_operating_status",
         "unitary_alarm_suppression_status"
       ],
+      "optionalRoles": [
+        "cooling_valve_position_command",
+        "heating_valve_position_command"
+      ],
       "faultIdeas": [],
       "verification": {
         "python": {
@@ -7776,6 +8261,10 @@
         "unitary_equipment_operating_status",
         "unitary_alarm_suppression_status"
       ],
+      "optionalRoles": [
+        "cooling_valve_position_command",
+        "heating_valve_position_command"
+      ],
       "faultIdeas": [],
       "verification": {
         "python": {
@@ -7852,6 +8341,7 @@
         "sensor_value",
         "supply_fan_operating_status"
       ],
+      "optionalRoles": [],
       "faultIdeas": [
         "Sensor value remains unchanged"
       ],
@@ -7944,6 +8434,9 @@
         "discharge_air_static_pressure_setpoint",
         "supply_fan_command"
       ],
+      "optionalRoles": [
+        "supply_fan_operating_status"
+      ],
       "faultIdeas": [],
       "verification": {
         "python": {
@@ -8028,6 +8521,11 @@
         "discharge_air_temperature",
         "discharge_air_temperature_setpoint"
       ],
+      "optionalRoles": [
+        "supply_fan_operating_status",
+        "supply_fan_command",
+        "operating_status"
+      ],
       "faultIdeas": [],
       "verification": {
         "python": {
@@ -8111,6 +8609,11 @@
       "requiredRoles": [
         "heating_valve_position_command",
         "cooling_valve_position_command"
+      ],
+      "optionalRoles": [
+        "supply_fan_operating_status",
+        "supply_fan_command",
+        "operating_status"
       ],
       "faultIdeas": [],
       "verification": {
@@ -8197,6 +8700,15 @@
         "supply_chilled_water_temperature",
         "return_chilled_water_temperature"
       ],
+      "optionalRoles": [
+        "chilled_water_screening_pump_command",
+        "chilled_water_screening_pump_operating_status",
+        "chilled_water_screening_chiller_operating_status",
+        "chiller_electric_current",
+        "chiller_electric_power",
+        "chilled_water_volume_flow_rate",
+        "chilled_water_screening_resolved_operating_status"
+      ],
       "faultIdeas": [],
       "verification": {
         "python": {
@@ -8273,6 +8785,7 @@
         "supply_fan_command",
         "supply_fan_operating_status"
       ],
+      "optionalRoles": [],
       "faultIdeas": [],
       "verification": {
         "python": {
@@ -8359,6 +8872,35 @@
         "condenser_water_primary_supply_condenser_water_temperature",
         "condenser_water_primary_weather_service_air_wet_bulb_temperature"
       ],
+      "optionalRoles": [
+        "condenser_water_primary_weather_service_air_temperature",
+        "condenser_water_primary_weather_service_air_relative_humidity",
+        "condenser_water_primary_weather_service_air_dew_point_temperature",
+        "condenser_water_primary_cooling_tower_fan_command",
+        "condenser_water_primary_supply_fan_command",
+        "condenser_water_primary_supply_fan_operating_status",
+        "condenser_water_primary_fan_speed_feedback",
+        "condenser_water_primary_fan_current",
+        "condenser_water_primary_fan_power",
+        "condenser_water_primary_pump_operating_status",
+        "condenser_water_primary_chilled_water_pump_operating_status",
+        "condenser_water_primary_hw_pump_status",
+        "condenser_water_primary_chiller_operating_status",
+        "condenser_water_primary_compressor_operating_status",
+        "condenser_water_primary_pump_speed_feedback",
+        "condenser_water_primary_pump_current",
+        "condenser_water_primary_chiller_electric_current",
+        "condenser_water_primary_pump_power",
+        "condenser_water_primary_chiller_electric_power",
+        "condenser_water_primary_chilled_water_volume_flow_rate",
+        "condenser_water_primary_water_flow",
+        "condenser_water_primary_pump_cmd",
+        "condenser_water_primary_chilled_water_pump_command",
+        "condenser_water_primary_hw_pump_cmd",
+        "condenser_water_primary_equipment_enable",
+        "condenser_water_primary_operating_status",
+        "condenser_water_primary_condenser_water_pump_command"
+      ],
       "faultIdeas": [],
       "verification": {
         "python": {
@@ -8436,6 +8978,35 @@
       "requiredRoles": [
         "condenser_water_primary_supply_condenser_water_temperature",
         "condenser_water_primary_weather_service_air_wet_bulb_temperature"
+      ],
+      "optionalRoles": [
+        "condenser_water_primary_weather_service_air_temperature",
+        "condenser_water_primary_weather_service_air_relative_humidity",
+        "condenser_water_primary_weather_service_air_dew_point_temperature",
+        "condenser_water_primary_cooling_tower_fan_command",
+        "condenser_water_primary_supply_fan_command",
+        "condenser_water_primary_supply_fan_operating_status",
+        "condenser_water_primary_fan_speed_feedback",
+        "condenser_water_primary_fan_current",
+        "condenser_water_primary_fan_power",
+        "condenser_water_primary_pump_operating_status",
+        "condenser_water_primary_chilled_water_pump_operating_status",
+        "condenser_water_primary_hw_pump_status",
+        "condenser_water_primary_chiller_operating_status",
+        "condenser_water_primary_compressor_operating_status",
+        "condenser_water_primary_pump_speed_feedback",
+        "condenser_water_primary_pump_current",
+        "condenser_water_primary_chiller_electric_current",
+        "condenser_water_primary_pump_power",
+        "condenser_water_primary_chiller_electric_power",
+        "condenser_water_primary_chilled_water_volume_flow_rate",
+        "condenser_water_primary_water_flow",
+        "condenser_water_primary_pump_cmd",
+        "condenser_water_primary_chilled_water_pump_command",
+        "condenser_water_primary_hw_pump_cmd",
+        "condenser_water_primary_equipment_enable",
+        "condenser_water_primary_operating_status",
+        "condenser_water_primary_condenser_water_pump_command"
       ],
       "faultIdeas": [],
       "verification": {
@@ -8515,6 +9086,35 @@
         "condenser_water_primary_supply_condenser_water_temperature",
         "condenser_water_primary_weather_service_air_wet_bulb_temperature"
       ],
+      "optionalRoles": [
+        "condenser_water_primary_weather_service_air_temperature",
+        "condenser_water_primary_weather_service_air_relative_humidity",
+        "condenser_water_primary_weather_service_air_dew_point_temperature",
+        "condenser_water_primary_cooling_tower_fan_command",
+        "condenser_water_primary_supply_fan_command",
+        "condenser_water_primary_supply_fan_operating_status",
+        "condenser_water_primary_fan_speed_feedback",
+        "condenser_water_primary_fan_current",
+        "condenser_water_primary_fan_power",
+        "condenser_water_primary_pump_operating_status",
+        "condenser_water_primary_chilled_water_pump_operating_status",
+        "condenser_water_primary_hw_pump_status",
+        "condenser_water_primary_chiller_operating_status",
+        "condenser_water_primary_compressor_operating_status",
+        "condenser_water_primary_pump_speed_feedback",
+        "condenser_water_primary_pump_current",
+        "condenser_water_primary_chiller_electric_current",
+        "condenser_water_primary_pump_power",
+        "condenser_water_primary_chiller_electric_power",
+        "condenser_water_primary_chilled_water_volume_flow_rate",
+        "condenser_water_primary_water_flow",
+        "condenser_water_primary_pump_cmd",
+        "condenser_water_primary_chilled_water_pump_command",
+        "condenser_water_primary_hw_pump_cmd",
+        "condenser_water_primary_equipment_enable",
+        "condenser_water_primary_operating_status",
+        "condenser_water_primary_condenser_water_pump_command"
+      ],
       "faultIdeas": [],
       "verification": {
         "python": {
@@ -8591,6 +9191,11 @@
         "outdoor_air_intake_damper_position_command",
         "outdoor_air_intake_temperature",
         "mixed_air_temperature"
+      ],
+      "optionalRoles": [
+        "supply_fan_operating_status",
+        "supply_fan_command",
+        "operating_status"
       ],
       "faultIdeas": [],
       "verification": {
@@ -8677,6 +9282,10 @@
         "outdoor_air_intake_damper_position_command",
         "outdoor_air_intake_temperature"
       ],
+      "optionalRoles": [
+        "supply_fan_operating_status",
+        "operating_status"
+      ],
       "faultIdeas": [],
       "verification": {
         "python": {
@@ -8758,6 +9367,11 @@
       "requiredRoles": [
         "outdoor_air_intake_temperature",
         "outdoor_air_intake_damper_position_command"
+      ],
+      "optionalRoles": [
+        "supply_fan_operating_status",
+        "supply_fan_command",
+        "operating_status"
       ],
       "faultIdeas": [],
       "verification": {
@@ -8841,6 +9455,13 @@
         "outdoor_air_intake_damper_position_command",
         "cooling_valve_position_command"
       ],
+      "optionalRoles": [
+        "weather_service_air_temperature",
+        "weather_service_air_dew_point_temperature",
+        "supply_fan_operating_status",
+        "supply_fan_command",
+        "operating_status"
+      ],
       "faultIdeas": [],
       "verification": {
         "python": {
@@ -8923,6 +9544,12 @@
         "mixed_air_temperature",
         "return_air_temperature",
         "outdoor_air_intake_temperature"
+      ],
+      "optionalRoles": [
+        "supply_fan_operating_status",
+        "supply_fan_command",
+        "operating_status",
+        "outdoor_air_intake_minimum"
       ],
       "faultIdeas": [],
       "verification": {
@@ -9008,6 +9635,11 @@
         "outdoor_air_intake_temperature",
         "heating_valve_position_command"
       ],
+      "optionalRoles": [
+        "supply_fan_operating_status",
+        "supply_fan_command",
+        "operating_status"
+      ],
       "faultIdeas": [],
       "verification": {
         "python": {
@@ -9088,6 +9720,12 @@
       "status": "draft",
       "requiredRoles": [
         "outdoor_air_intake_damper_position_command"
+      ],
+      "optionalRoles": [
+        "weather_service_air_temperature",
+        "supply_fan_operating_status",
+        "supply_fan_command",
+        "operating_status"
       ],
       "faultIdeas": [],
       "verification": {
@@ -9171,6 +9809,11 @@
         "discharge_air_static_pressure",
         "discharge_air_static_pressure_setpoint",
         "supply_fan_speed_command"
+      ],
+      "optionalRoles": [
+        "supply_fan_operating_status",
+        "supply_fan_command",
+        "operating_status"
       ],
       "faultIdeas": [
         "Duct pressure below target at full fan command"
@@ -9262,6 +9905,11 @@
         "outdoor_air_intake_damper_position_command",
         "cooling_valve_position_command"
       ],
+      "optionalRoles": [
+        "supply_fan_operating_status",
+        "supply_fan_command",
+        "operating_status"
+      ],
       "faultIdeas": [],
       "verification": {
         "python": {
@@ -9349,6 +9997,11 @@
         "discharge_air_temperature_setpoint",
         "outdoor_air_intake_damper_position_command",
         "cooling_valve_position_command"
+      ],
+      "optionalRoles": [
+        "supply_fan_operating_status",
+        "supply_fan_command",
+        "operating_status"
       ],
       "faultIdeas": [],
       "verification": {
@@ -9438,6 +10091,11 @@
         "outdoor_air_intake_damper_position_command",
         "cooling_valve_position_command"
       ],
+      "optionalRoles": [
+        "supply_fan_operating_status",
+        "supply_fan_command",
+        "operating_status"
+      ],
       "faultIdeas": [],
       "verification": {
         "python": {
@@ -9526,6 +10184,11 @@
         "cooling_valve_position_command",
         "outdoor_air_intake_damper_position_command"
       ],
+      "optionalRoles": [
+        "supply_fan_operating_status",
+        "supply_fan_command",
+        "operating_status"
+      ],
       "faultIdeas": [],
       "verification": {
         "python": {
@@ -9612,6 +10275,13 @@
         "cooling_valve_position_command",
         "cooling_coil_inlet_air_temperature",
         "cooling_coil_outlet_air_temperature"
+      ],
+      "optionalRoles": [
+        "outdoor_air_intake_damper_position_command",
+        "heating_valve_position_command",
+        "supply_fan_operating_status",
+        "supply_fan_command",
+        "operating_status"
       ],
       "faultIdeas": [],
       "verification": {
@@ -9702,6 +10372,11 @@
         "cooling_valve_position_command",
         "heating_valve_position_command"
       ],
+      "optionalRoles": [
+        "supply_fan_operating_status",
+        "supply_fan_command",
+        "operating_status"
+      ],
       "faultIdeas": [],
       "verification": {
         "python": {
@@ -9789,6 +10464,10 @@
         "outdoor_air_intake_temperature",
         "return_air_temperature",
         "supply_fan_command"
+      ],
+      "optionalRoles": [
+        "supply_fan_operating_status",
+        "operating_status"
       ],
       "faultIdeas": [
         "Mixed-air temperature below its possible mixing range"
@@ -9880,6 +10559,10 @@
         "return_air_temperature",
         "supply_fan_command"
       ],
+      "optionalRoles": [
+        "supply_fan_operating_status",
+        "operating_status"
+      ],
       "faultIdeas": [
         "Mixed-air temperature above its possible mixing range"
       ],
@@ -9968,6 +10651,12 @@
         "outdoor_air_intake_damper_position_command",
         "cooling_valve_position_command",
         "supply_fan_command"
+      ],
+      "optionalRoles": [
+        "heating_valve_position_command",
+        "operating_mode_status",
+        "supply_fan_operating_status",
+        "operating_status"
       ],
       "faultIdeas": [
         "Frequent AHU operating-state transitions"
@@ -10059,6 +10748,10 @@
         "heating_valve_position_command",
         "supply_fan_command"
       ],
+      "optionalRoles": [
+        "supply_fan_operating_status",
+        "operating_status"
+      ],
       "faultIdeas": [],
       "verification": {
         "python": {
@@ -10148,6 +10841,10 @@
         "supply_fan_command",
         "terminal_unit_discharge_air_total_volume_flow_rate"
       ],
+      "optionalRoles": [
+        "supply_fan_operating_status",
+        "operating_status"
+      ],
       "faultIdeas": [],
       "verification": {
         "python": {
@@ -10234,6 +10931,11 @@
         "discharge_air_temperature",
         "discharge_air_temperature_setpoint",
         "heating_valve_position_command"
+      ],
+      "optionalRoles": [
+        "supply_fan_command",
+        "supply_fan_operating_status",
+        "operating_status"
       ],
       "faultIdeas": [],
       "verification": {
@@ -10323,6 +11025,11 @@
         "outdoor_air_intake_damper_position_command",
         "cooling_valve_position_command"
       ],
+      "optionalRoles": [
+        "supply_fan_operating_status",
+        "supply_fan_command",
+        "operating_status"
+      ],
       "faultIdeas": [],
       "verification": {
         "python": {
@@ -10411,6 +11118,11 @@
         "outdoor_air_intake_damper_position_command",
         "cooling_valve_position_command"
       ],
+      "optionalRoles": [
+        "supply_fan_operating_status",
+        "supply_fan_command",
+        "operating_status"
+      ],
       "faultIdeas": [],
       "verification": {
         "python": {
@@ -10498,6 +11210,12 @@
         "return_air_temperature",
         "outdoor_air_intake_temperature"
       ],
+      "optionalRoles": [
+        "outdoor_air_intake_minimum",
+        "supply_fan_operating_status",
+        "supply_fan_command",
+        "operating_status"
+      ],
       "faultIdeas": [],
       "verification": {
         "python": {
@@ -10573,6 +11291,11 @@
       "requiredRoles": [
         "discharge_air_temperature_setpoint",
         "outdoor_air_intake_temperature"
+      ],
+      "optionalRoles": [
+        "operating_status",
+        "supply_fan_operating_status",
+        "supply_fan_command"
       ],
       "faultIdeas": [],
       "verification": {
@@ -10655,6 +11378,10 @@
       "status": "draft",
       "requiredRoles": [
         "schedule_runtime_occupancy_status"
+      ],
+      "optionalRoles": [
+        "schedule_runtime_supply_fan_operating_status",
+        "schedule_runtime_zone_air_temperature"
       ],
       "faultIdeas": [],
       "verification": {
@@ -10742,6 +11469,16 @@
       "requiredRoles": [
         "schedule_runtime_chilled_water_pump_command"
       ],
+      "optionalRoles": [
+        "schedule_runtime_chilled_water_pump_operating_status",
+        "schedule_runtime_chiller_electric_current",
+        "schedule_runtime_chiller_operating_status",
+        "schedule_runtime_compressor_operating_status",
+        "schedule_runtime_cooling_tower_fan_command",
+        "schedule_runtime_pump_operating_status",
+        "schedule_runtime_supply_fan_command",
+        "schedule_runtime_supply_fan_operating_status"
+      ],
       "faultIdeas": [],
       "verification": {
         "python": {
@@ -10823,6 +11560,18 @@
       "status": "draft",
       "requiredRoles": [
         "schedule_runtime_chilled_water_pump_command"
+      ],
+      "optionalRoles": [
+        "schedule_runtime_chilled_water_pump_operating_status",
+        "schedule_runtime_chiller_operating_status",
+        "schedule_runtime_compressor_operating_status",
+        "schedule_runtime_condenser_water_pump_command",
+        "schedule_runtime_cooling_tower_fan_command",
+        "schedule_runtime_occupancy_status",
+        "schedule_runtime_pump_operating_status",
+        "schedule_runtime_supply_fan_command",
+        "schedule_runtime_supply_fan_operating_status",
+        "schedule_runtime_zone_satisfied_fraction"
       ],
       "faultIdeas": [],
       "verification": {
@@ -10908,6 +11657,12 @@
       "requiredRoles": [
         "schedule_runtime_boiler_operating_status"
       ],
+      "optionalRoles": [
+        "schedule_runtime_chiller_electric_current",
+        "schedule_runtime_chiller_electric_power",
+        "schedule_runtime_chiller_operating_status",
+        "schedule_runtime_compressor_operating_status"
+      ],
       "faultIdeas": [],
       "verification": {
         "python": {
@@ -10990,6 +11745,12 @@
         "discharge_air_static_pressure",
         "discharge_air_static_pressure_reset_request_count"
       ],
+      "optionalRoles": [
+        "operating_status",
+        "supply_fan_operating_status",
+        "supply_fan_command",
+        "discharge_air_static_pressure_setpoint"
+      ],
       "faultIdeas": [],
       "verification": {
         "python": {
@@ -11058,6 +11819,182 @@
       }
     },
     {
+      "id": "openfdd.util-interval",
+      "title": "Interval energy agreement",
+      "family": "openfdd",
+      "category": "performance",
+      "equipment": [
+        "meter",
+        "ahu",
+        "heatpump"
+      ],
+      "summary": "Investigate meter mapping, scaling or missingenergy using a scoped retrospective agreement metric;720 is a sourceproxy, notduration.",
+      "revision": 1,
+      "status": "draft",
+      "requiredRoles": [],
+      "optionalRoles": [
+        "utility_si_provided_energy",
+        "utility_si_forward_power"
+      ],
+      "relatedInputs": {
+        "kind": "multi-relation",
+        "headerMatchSufficient": false,
+        "relations": [
+          "history",
+          "utility_interval"
+        ],
+        "note": "History roles are optional; utility tables, scope, units and temporal bindings require separate review."
+      },
+      "faultIdeas": [],
+      "verification": {
+        "python": {
+          "status": "not implemented",
+          "reason": "Global contract has no native conformance evidence.",
+          "casesPassed": 0,
+          "casesRequired": 7,
+          "reports": []
+        },
+        "rust": {
+          "status": "not implemented",
+          "reason": "Global contract has no native conformance evidence.",
+          "casesPassed": 0,
+          "casesRequired": 7,
+          "reports": []
+        },
+        "sql": {
+          "status": "not implemented",
+          "reason": "Global contract has no native conformance evidence.",
+          "casesPassed": 0,
+          "casesRequired": 7,
+          "reports": []
+        },
+        "r": {
+          "status": "not implemented",
+          "reason": "Global contract has no native conformance evidence.",
+          "casesPassed": 0,
+          "casesRequired": 7,
+          "reports": []
+        },
+        "axon": {
+          "status": "not implemented",
+          "reason": "Global contract has no native conformance evidence.",
+          "casesPassed": 0,
+          "casesRequired": 7,
+          "reports": []
+        },
+        "cdl": {
+          "status": "not implemented",
+          "reason": "Global contract has no native conformance evidence.",
+          "casesPassed": 0,
+          "casesRequired": 7,
+          "reports": []
+        }
+      },
+      "verifiedLanguages": [],
+      "browserExampleDeclared": false,
+      "vectorCount": 7,
+      "source": {
+        "path": "rules/openfdd/util-interval/card.yaml",
+        "sha256": "0a6e58cb5463eeaa415a46b2b7e96acbb88b9a4b0cb02ee7702b92c3d809d85d",
+        "commit": null,
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/main/rules/openfdd/util-interval/card.yaml"
+      },
+      "links": {
+        "page": "./#rules/openfdd.util-interval",
+        "definition": "./rules/openfdd.util-interval.json",
+        "vectors": "./rule-vectors/openfdd.util-interval.json",
+        "family": "./#families/openfdd"
+      }
+    },
+    {
+      "id": "openfdd.util-monthly",
+      "title": "Monthly energy agreement",
+      "family": "openfdd",
+      "category": "performance",
+      "equipment": [
+        "meter",
+        "ahu",
+        "heatpump"
+      ],
+      "summary": "Investigate meter mapping, scaling or missingenergy using a scoped retrospective agreement metric;720 is a sourceproxy, notduration.",
+      "revision": 1,
+      "status": "draft",
+      "requiredRoles": [],
+      "optionalRoles": [
+        "utility_si_provided_energy",
+        "utility_si_forward_power"
+      ],
+      "relatedInputs": {
+        "kind": "multi-relation",
+        "headerMatchSufficient": false,
+        "relations": [
+          "history",
+          "utility_monthly"
+        ],
+        "note": "History roles are optional; utility tables, scope, units and temporal bindings require separate review."
+      },
+      "faultIdeas": [],
+      "verification": {
+        "python": {
+          "status": "not implemented",
+          "reason": "Global contract has no native conformance evidence.",
+          "casesPassed": 0,
+          "casesRequired": 7,
+          "reports": []
+        },
+        "rust": {
+          "status": "not implemented",
+          "reason": "Global contract has no native conformance evidence.",
+          "casesPassed": 0,
+          "casesRequired": 7,
+          "reports": []
+        },
+        "sql": {
+          "status": "not implemented",
+          "reason": "Global contract has no native conformance evidence.",
+          "casesPassed": 0,
+          "casesRequired": 7,
+          "reports": []
+        },
+        "r": {
+          "status": "not implemented",
+          "reason": "Global contract has no native conformance evidence.",
+          "casesPassed": 0,
+          "casesRequired": 7,
+          "reports": []
+        },
+        "axon": {
+          "status": "not implemented",
+          "reason": "Global contract has no native conformance evidence.",
+          "casesPassed": 0,
+          "casesRequired": 7,
+          "reports": []
+        },
+        "cdl": {
+          "status": "not implemented",
+          "reason": "Global contract has no native conformance evidence.",
+          "casesPassed": 0,
+          "casesRequired": 7,
+          "reports": []
+        }
+      },
+      "verifiedLanguages": [],
+      "browserExampleDeclared": false,
+      "vectorCount": 7,
+      "source": {
+        "path": "rules/openfdd/util-monthly/card.yaml",
+        "sha256": "26fa4f38c9a2b63d1f23df0f2344c2a30005cd4c98748162d2f0f9d6873b42b4",
+        "commit": null,
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/main/rules/openfdd/util-monthly/card.yaml"
+      },
+      "links": {
+        "page": "./#rules/openfdd.util-monthly",
+        "definition": "./rules/openfdd.util-monthly.json",
+        "vectors": "./rule-vectors/openfdd.util-monthly.json",
+        "family": "./#families/openfdd"
+      }
+    },
+    {
       "id": "openfdd.vlv-1",
       "title": "Open-FDD SQL screen: Closed cooling valve temperature screen",
       "family": "openfdd",
@@ -11073,6 +12010,11 @@
         "discharge_air_temperature",
         "discharge_air_temperature_setpoint",
         "mixed_air_temperature"
+      ],
+      "optionalRoles": [
+        "supply_fan_operating_status",
+        "supply_fan_command",
+        "operating_status"
       ],
       "faultIdeas": [],
       "verification": {
@@ -11159,6 +12101,7 @@
         "terminal_active_air_volume_flow_rate_setpoint",
         "terminal_occupied_operation_status"
       ],
+      "optionalRoles": [],
       "faultIdeas": [],
       "verification": {
         "python": {
@@ -11246,6 +12189,7 @@
         "terminal_reheat_position_command",
         "terminal_occupied_operation_status"
       ],
+      "optionalRoles": [],
       "faultIdeas": [],
       "verification": {
         "python": {
@@ -11333,6 +12277,7 @@
         "zone_cooling_temperature_setpoint",
         "terminal_occupied_operation_status"
       ],
+      "optionalRoles": [],
       "faultIdeas": [],
       "verification": {
         "python": {

@@ -35,6 +35,9 @@ def before_primary_cw(document):
 
 def before_primary_cw_roles(document):
     """Invert only the complete reviewed 29-role addition; retain unknown edits."""
+    from scripts.utility_si_roles import before_utility_si_roles
+
+    document = before_utility_si_roles(document)
     result = deepcopy(document)
     if canonical(result) != "d733327c49aba3574244b24d4e657d896a6bcf5713cffa35d1eab16f0b9ed1f6":
         return result

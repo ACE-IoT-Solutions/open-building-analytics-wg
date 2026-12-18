@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Proposed local utility SI role bindings",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "electric_energy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "column",
+        "unit"
+      ],
+      "properties": {
+        "column": {
+          "type": "string"
+        },
+        "unit": {
+          "const": "J"
+        }
+      },
+      "description": "Provided energy amount consumed directly at this row timestamp; never differenced as a cumulative counter. Present amount wins even without a forward interval, at a duplicate clock, or across an overgap. No interval-duration/completeness assertion."
+    },
+    "electric_power": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "column",
+        "unit"
+      ],
+      "properties": {
+        "column": {
+          "type": "string"
+        },
+        "unit": {
+          "const": "W"
+        }
+      },
+      "description": "Separate fallback only when provided energy isNULL: current power times positive forward elapsed seconds<=3600; no final hold. Filtering of both-null rows precedes LEAD."
+    }
+  }
+}

@@ -19,6 +19,7 @@ from scripts.unitary_szvav_presentation import presentation as szvav_presentatio
 from scripts.unitary_figures import diagram, teaching_figures  # noqa: E402
 from scripts.aircx_presentation import presentation as aircx_presentation  # noqa: E402
 from scripts.schedule_runtime_presentation import presentation as schedule_presentation  # noqa: E402
+from scripts.utility_si_presentation import presentation as utility_presentation  # noqa: E402
 from scripts.reset_trim_presentation import composite, figures as reset_trim_figures  # noqa: E402
 
 
@@ -44,6 +45,9 @@ def build():
         vectors = []
         for case in sorted(path.parent.glob("vectors/*/case.json")):
             case_data = json.loads(case.read_text())
+            if "utilitySIAggregate" in card["pipeline"]:
+                # Request/aggregate examples are published below, never read as CSV/series.
+                continue
             if "resetTrim" in card["pipeline"]:
                 public_files[f"{card['id']}/{case.parent.name}/case.json"] = case.read_bytes()
                 vectors.append(composite(case))
@@ -110,6 +114,11 @@ def build():
             "notes": notes.read_text() if notes.exists() else "",
             "notesSourcePath": notes.relative_to(ROOT).as_posix(),
         }
+        if "utilitySIAggregate" in card["pipeline"]:
+            payload["utilitySIPresentation"] = utility_presentation(path, public_files)
+            code["sql"] = (
+                ROOT / card["pipeline"]["utilitySIAggregate"]["nativeSQLPath"]
+            ).read_text()
         if "condenserWaterPrimary" in card["pipeline"]:
             payload["condenserWaterPresentation"] = cw_primary_presentation(
                 ROOT, path, public_files

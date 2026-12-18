@@ -9,6 +9,7 @@ from typing import Any
 from conformance.build_matrix import build_matrix, load_reports
 from conformance.profiles import load_profile_reports
 from scripts.crosswalk_data import related_card_ids
+from scripts.utility_si_presentation import case_record as utility_case
 from scripts.vpacc_fixture import input_filename
 from scripts.reset_trim_presentation import catalog_case
 
@@ -97,6 +98,9 @@ def build_catalog(root: Path, matrix: dict[str, Any] | None = None):
             raise ValueError(f"{identifier}: required role is not in the role registry")
         cases = []
         for case_path in sorted(path.parent.glob("vectors/*/case.json")):
+            if "utilitySIAggregate" in card["pipeline"]:
+                cases.append(utility_case(case_path, identifier))
+                continue
             if "resetTrim" in card["pipeline"]:
                 cases.append(catalog_case(case_path, identifier))
                 continue
@@ -137,6 +141,24 @@ def build_catalog(root: Path, matrix: dict[str, Any] | None = None):
         }
         entry.update(
             requiredRoles=required,
+            optionalRoles=[role["name"] for role in card["roles"]["optional"]],
+            **(
+                {
+                    "relatedInputs": {
+                        "kind": "multi-relation",
+                        "headerMatchSufficient": False,
+                        "relations": [
+                            "history",
+                            "utility_interval"
+                            if identifier.endswith("interval")
+                            else "utility_monthly",
+                        ],
+                        "note": "History roles are optional; utility tables, scope, units and temporal bindings require separate review.",
+                    }
+                }
+                if "utilitySIAggregate" in card["pipeline"]
+                else {}
+            ),
             faultIdeas=[
                 idea["faultIdea"]
                 for idea in crosswalk
@@ -176,7 +198,9 @@ def build_catalog(root: Path, matrix: dict[str, Any] | None = None):
         families[family]["sourceIds"] = sorted(
             set(families[family]["sourceIds"]) | {s["id"] for s in card["sources"]}
         )
-    used_roles = sorted({name for entry in entries for name in entry["requiredRoles"]})
+    used_roles = sorted(
+        {name for entry in entries for name in [*entry["requiredRoles"], *entry["optionalRoles"]]}
+    )
     source_registry = json.loads((root / "spec/sources.json").read_text())["sources"]
     used_sources = {source for family in families.values() for source in family["sourceIds"]}
     if used_sources - {source["id"] for source in source_registry}:

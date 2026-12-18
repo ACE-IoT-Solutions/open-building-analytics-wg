@@ -1,0 +1,131 @@
+{
+  "ruleId": "openfdd.util-monthly",
+  "vectors": [
+    {
+      "id": "util-monthly-boundary",
+      "kind": "boundary",
+      "title": "Agreement exactly at the strict threshold",
+      "basis": {
+        "kind": "hand",
+        "source": "oba-original",
+        "derivation": "Interval15vs10 yields strict5>5 false. Monthly11vs10 yields strict (1/10)*100=10>10 false, preserving divide-then-multiply order."
+      },
+      "inputFormat": "utility-si-multi-relation-json-v1",
+      "links": {
+        "case": "../vectors/openfdd.util-monthly/boundary/case.json",
+        "request": "../vectors/openfdd.util-monthly/boundary/request.json",
+        "expected": "../vectors/openfdd.util-monthly/boundary/expected.json",
+        "expected-sql": "../vectors/openfdd.util-monthly/boundary/expected-sql.json",
+        "input": "../vectors/openfdd.util-monthly/boundary/request.json"
+      }
+    },
+    {
+      "id": "util-monthly-fault",
+      "kind": "fault",
+      "title": "Energy disagreement exceeds the source threshold",
+      "basis": {
+        "kind": "hand",
+        "source": "oba-original",
+        "derivation": "20kWh versus10; interval MAE10>5, monthly abs(20-10)/10*100=100>10; one fixed720proxy, not duration."
+      },
+      "inputFormat": "utility-si-multi-relation-json-v1",
+      "links": {
+        "case": "../vectors/openfdd.util-monthly/fault/case.json",
+        "request": "../vectors/openfdd.util-monthly/fault/request.json",
+        "expected": "../vectors/openfdd.util-monthly/fault/expected.json",
+        "expected-sql": "../vectors/openfdd.util-monthly/fault/expected-sql.json",
+        "input": "../vectors/openfdd.util-monthly/fault/request.json"
+      }
+    },
+    {
+      "id": "util-monthly-gap",
+      "kind": "gap",
+      "title": "Expired power hold with later provided energy",
+      "basis": {
+        "kind": "hand",
+        "source": "oba-original",
+        "derivation": "3601seconds exceeds source3600seconds fallback bound: firstpower contributes0; final providedenergy contributes10 despite finalhold absent. Interval matches bill10+10: errors10+0→MAE5, strict5>5 false. Monthly10vs10→0. Incorrect integration acrossgap would fault."
+      },
+      "inputFormat": "utility-si-multi-relation-json-v1",
+      "links": {
+        "case": "../vectors/openfdd.util-monthly/gap/case.json",
+        "request": "../vectors/openfdd.util-monthly/gap/request.json",
+        "expected": "../vectors/openfdd.util-monthly/gap/expected.json",
+        "expected-sql": "../vectors/openfdd.util-monthly/gap/expected-sql.json",
+        "input": "../vectors/openfdd.util-monthly/gap/request.json"
+      }
+    },
+    {
+      "id": "util-monthly-gate_off",
+      "kind": "gate_off",
+      "title": "Operating-status exemption retains provided energy",
+      "basis": {
+        "kind": "hand",
+        "source": "oba-original",
+        "derivation": "Source registration operating_status=exempt; original utility SQL never reads originalDDL supply_fan_operating_status or supply_fan_command. Both0.0 remain irrelevant supplied row cells; no Source/public gate is invented. Providedenergy10 equals bill10, so proxy0."
+      },
+      "inputFormat": "utility-si-multi-relation-json-v1",
+      "links": {
+        "case": "../vectors/openfdd.util-monthly/gate_off/case.json",
+        "request": "../vectors/openfdd.util-monthly/gate_off/request.json",
+        "expected": "../vectors/openfdd.util-monthly/gate_off/expected.json",
+        "expected-sql": "../vectors/openfdd.util-monthly/gate_off/expected-sql.json",
+        "input": "../vectors/openfdd.util-monthly/gate_off/request.json"
+      }
+    },
+    {
+      "id": "util-monthly-healthy",
+      "kind": "healthy",
+      "title": "Matching provided energy amounts",
+      "basis": {
+        "kind": "hand",
+        "source": "oba-original",
+        "derivation": "Selected36000000J/3600000=10kWh equals bill10; strict positive error threshold is false."
+      },
+      "inputFormat": "utility-si-multi-relation-json-v1",
+      "links": {
+        "case": "../vectors/openfdd.util-monthly/healthy/case.json",
+        "request": "../vectors/openfdd.util-monthly/healthy/request.json",
+        "expected": "../vectors/openfdd.util-monthly/healthy/expected.json",
+        "expected-sql": "../vectors/openfdd.util-monthly/healthy/expected-sql.json",
+        "input": "../vectors/openfdd.util-monthly/healthy/request.json"
+      }
+    },
+    {
+      "id": "util-monthly-irregular",
+      "kind": "irregular",
+      "title": "Uneven holds and final provided-energy precedence",
+      "basis": {
+        "kind": "hand",
+        "source": "oba-original",
+        "derivation": "Uneven600/1200secondholds at36kW produce6/12kWh, plus final provided10→28kWh. Bill100800000J/3600000=28, deviation0→proxy0. Inventing regular1800secondholds produces46; dropping providedenergy produces18: both deviate>10percent. No interpolation or finalpowerhold."
+      },
+      "inputFormat": "utility-si-multi-relation-json-v1",
+      "links": {
+        "case": "../vectors/openfdd.util-monthly/irregular/case.json",
+        "request": "../vectors/openfdd.util-monthly/irregular/request.json",
+        "expected": "../vectors/openfdd.util-monthly/irregular/expected.json",
+        "expected-sql": "../vectors/openfdd.util-monthly/irregular/expected-sql.json",
+        "input": "../vectors/openfdd.util-monthly/irregular/request.json"
+      }
+    },
+    {
+      "id": "util-monthly-missing",
+      "kind": "missing",
+      "title": "Missing optional BAS amounts retain the source aggregate",
+      "basis": {
+        "kind": "hand",
+        "source": "oba-original",
+        "derivation": "Both role cellsNULL remove history row beforeLEAD. Interval joinempty→AVGNULL→strictunknown→0.0. Monthly missingBAS leftjoin coalesce0 versus bill10→100percent→720.0. No healthy/missing state invented."
+      },
+      "inputFormat": "utility-si-multi-relation-json-v1",
+      "links": {
+        "case": "../vectors/openfdd.util-monthly/missing/case.json",
+        "request": "../vectors/openfdd.util-monthly/missing/request.json",
+        "expected": "../vectors/openfdd.util-monthly/missing/expected.json",
+        "expected-sql": "../vectors/openfdd.util-monthly/missing/expected-sql.json",
+        "input": "../vectors/openfdd.util-monthly/missing/request.json"
+      }
+    }
+  ]
+}

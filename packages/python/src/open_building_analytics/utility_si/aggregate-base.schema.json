@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:oba:retrospective-source-proxy:base:v1",
+  "title": "Prospective shared SQL-only aggregate shape; no identity/admission authority",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "profileId",
+    "ruleId",
+    "resultKind",
+    "scope",
+    "sourceProxy",
+    "measuredFaultDurationSeconds",
+    "coveredDurationSeconds",
+    "faultPercentage",
+    "severity"
+  ],
+  "properties": {
+    "profileId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ruleId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "resultKind": {
+      "const": "retrospective-aggregate"
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "equipmentId",
+        "equipmentKind"
+      ],
+      "properties": {
+        "equipmentId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "equipmentKind": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "sourceProxy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "unit"
+      ],
+      "properties": {
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "measuredFaultDurationSeconds": {
+      "type": "null"
+    },
+    "coveredDurationSeconds": {
+      "type": "null"
+    },
+    "faultPercentage": {
+      "type": "null"
+    },
+    "severity": {
+      "type": "null"
+    }
+  }
+}

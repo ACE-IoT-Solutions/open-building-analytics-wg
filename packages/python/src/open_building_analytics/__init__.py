@@ -40,3 +40,8 @@ __all__ = [
 ]
 
 from .unitary_szvav import UnitarySZVAVError, evaluate_unitary_szvav
+
+# Named PG-backed metric route; Python owns transport only.
+from .utility_si.public import evaluate_utility_si as evaluate_utility_si
+
+__all__.append("evaluate_utility_si")

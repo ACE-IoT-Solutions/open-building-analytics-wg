@@ -6,6 +6,10 @@ from typing import Any
 
 
 def profile_cells(root, card, reports) -> dict[str, Any]:
+    if card.get("id") in {"openfdd.util-interval", "openfdd.util-monthly"}:
+        from conformance.utility_si_matrix import profile_cells as utility_cells
+
+        return utility_cells(root, card, reports)
     if type(card.get("id")) is str and card["id"] in {
         "openfdd.cw-apr-1",
         "openfdd.cw-fan-1",

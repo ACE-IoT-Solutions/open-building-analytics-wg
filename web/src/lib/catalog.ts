@@ -16,6 +16,13 @@ export interface CatalogRule {
   revision: number;
   status: string;
   requiredRoles: string[];
+  optionalRoles?: string[];
+  relatedInputs?: {
+    kind: "multi-relation";
+    headerMatchSufficient: false;
+    relations: string[];
+    note: string;
+  };
   faultIdeas: string[];
   verification: Record<string, VerificationCell>;
   verifiedLanguages: string[];
@@ -66,6 +73,20 @@ export const emptyFilters = (): CatalogFilters => ({
   idea: "",
   columnsOnly: false,
 });
+export function declaredRoles(rule: CatalogRule): string[] {
+  return [...rule.requiredRoles, ...(rule.optionalRoles || [])];
+}
+export function columnReadiness(
+  rule: CatalogRule,
+  columns: ReadonlySet<string>,
+): string {
+  if (rule.relatedInputs?.headerMatchSufficient === false)
+    return `Separate related inputs required: ${rule.relatedInputs.relations.join(", ")}. ${rule.relatedInputs.note}`;
+  const missing = missingRoles(rule, columns);
+  return missing.length
+    ? `Missing declared columns: ${missing.join(", ")}`
+    : "All required history columns selected; qualified bindings and usable evidence still need checking.";
+}
 export function missingRoles(
   rule: CatalogRule,
   columns: ReadonlySet<string>,
@@ -83,13 +104,18 @@ export function filterRules(
     if (filters.equipment && !rule.equipment.includes(filters.equipment))
       return false;
     if (filters.category && rule.category !== filters.category) return false;
-    if (filters.role && !rule.requiredRoles.includes(filters.role))
+    if (filters.role && !declaredRoles(rule).includes(filters.role))
       return false;
     if (filters.status && rule.status !== filters.status) return false;
     if (filters.language && !rule.verifiedLanguages.includes(filters.language))
       return false;
     if (filters.idea && !rule.faultIdeas.includes(filters.idea)) return false;
-    if (filters.columnsOnly && missingRoles(rule, columns).length) return false;
+    if (
+      filters.columnsOnly &&
+      (rule.relatedInputs?.headerMatchSufficient === false ||
+        missingRoles(rule, columns).length)
+    )
+      return false;
     return (
       !query ||
       [
@@ -98,7 +124,7 @@ export function filterRules(
         rule.summary,
         rule.family,
         rule.category,
-        ...rule.requiredRoles,
+        ...declaredRoles(rule),
         ...rule.faultIdeas,
       ]
         .join(" ")

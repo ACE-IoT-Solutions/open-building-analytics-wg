@@ -1,0 +1,32 @@
+{
+  "profileId": "oba-utility-si-pg17.12-v1",
+  "history": {
+    "electric_energy": {
+      "unit": "J",
+      "temporalSupport": "Provided energy amount consumed directly at this row timestamp; never differenced as a cumulative counter. Present amount wins even without a forward interval, at a duplicate clock, or across an overgap. No interval-duration/completeness assertion.",
+      "required": false,
+      "range": null
+    },
+    "electric_power": {
+      "unit": "W",
+      "temporalSupport": "Separate fallback only when provided energy isNULL: current power times positive forward elapsed seconds<=3600; no final hold. Filtering of both-null rows precedes LEAD.",
+      "required": false,
+      "range": null
+    }
+  },
+  "utility_interval": {
+    "energyJ": {
+      "unit": "J",
+      "temporalSupport": "Provided interval energy amount matched solely by exact timestamp; no invented bin-start/bin-end/duration or completeness convention.",
+      "range": null
+    }
+  },
+  "utility_monthly": {
+    "energyJ": {
+      "unit": "J",
+      "temporalSupport": "Provided bill amount for caller billingPeriod text label, compared to BAS grouping by UTC TO_CHAR YYYY-MM. No month completeness, uniqueness or cumulative-counter gate.",
+      "range": null
+    }
+  },
+  "ontologyNote": "Energy quantity/unit identity does not establish cumulative-meter observation or temporal-support equivalence to upstream generic total-net sensor metadata."
+}

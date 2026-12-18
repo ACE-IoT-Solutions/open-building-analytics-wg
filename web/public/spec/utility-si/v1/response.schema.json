@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:oba:retrospective-source-proxy:v1",
+  "title": "Proposed retrospective source proxy aggregate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "profileId",
+    "ruleId",
+    "resultKind",
+    "scope",
+    "sourceProxy",
+    "measuredFaultDurationSeconds",
+    "coveredDurationSeconds",
+    "faultPercentage",
+    "severity"
+  ],
+  "properties": {
+    "profileId": {
+      "const": "oba-utility-si-pg17.12-v1"
+    },
+    "ruleId": {
+      "enum": [
+        "UTIL-INTERVAL",
+        "UTIL-MONTHLY"
+      ]
+    },
+    "resultKind": {
+      "const": "retrospective-aggregate"
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "equipmentId",
+        "equipmentKind"
+      ],
+      "properties": {
+        "equipmentId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "equipmentKind": {
+          "enum": [
+            "meter",
+            "ahu",
+            "heatpump"
+          ]
+        }
+      }
+    },
+    "sourceProxy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "unit"
+      ],
+      "properties": {
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "unit": {
+          "const": "source-fixed-720-proxy"
+        }
+      }
+    },
+    "measuredFaultDurationSeconds": {
+      "type": "null"
+    },
+    "coveredDurationSeconds": {
+      "type": "null"
+    },
+    "faultPercentage": {
+      "type": "null"
+    },
+    "severity": {
+      "type": "null"
+    }
+  },
+  "description": "Closed utility specialization of aggregate-base.schema.json; identical common fields with exact profile/rule/equipment/proxy-unit constraints. Base schema alone cannot authorize any family."
+}

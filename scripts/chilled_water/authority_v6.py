@@ -5,8 +5,8 @@ from pathlib import Path
 
 from scripts.chilled_water import authority_v4 as v4
 
-CONTRACT_SHA = "aa13ed16f30428876a5c1e34401244f9c4e0080191f5cddcd3a47436f743bc85"
-INDEX_SHA = "7aa21d84e7f9f7681717253bb25f613c8a3059d92daae098189998544c757723"
+CONTRACT_SHA = "aa74e93952d0f1b48ce6e8878969ba12fd30f2d3cc7152fa9f5ee713a4e7d130"
+INDEX_SHA = "397851e63d7377f85a4674e356f25a064f7a7d98d6bf6d6a1bfb283c82328eea"
 VERSION = "oba-chw1-registered-authority-v6"
 PUBLIC_TEST = "packages/rust/crates/oba-rules/src/chilled_water/tests.rs"
 PUBLIC_TEST_SHA = "f17a2f904e46128a082a07cea2b05b669a048af16f331ac4a5a699b87a9addca"

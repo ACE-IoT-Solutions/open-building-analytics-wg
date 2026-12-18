@@ -15,7 +15,28 @@ defineProps<{ rule: Rule; highlighted: string }>();
 </script>
 <template>
   <section
-    v-if="'condenserWaterPrimary' in rule.pipeline"
+    v-if="'utilitySIAggregate' in rule.pipeline"
+    aria-label="Utility multi-relation input context"
+  >
+    <p>
+      History energy and power roles are optional. Provided energy is consumed
+      directly at its timestamp, never as a cumulative-counter difference. Power
+      is a separate forward-held fallback.
+    </p>
+    <ul>
+      <li v-for="role in rule.roles.optional" :key="role.name">
+        {{ role.name }} ({{ role.unit }}), optional history binding
+      </li>
+    </ul>
+    <p>{{ rule.utilitySIPresentation?.readiness }}</p>
+    <p>
+      Utility interval amounts match exact timestamps; monthly amounts use
+      supplied billing labels. No completeness or duration is inferred from
+      headers or a zero proxy.
+    </p>
+  </section>
+  <section
+    v-else-if="'condenserWaterPrimary' in rule.pipeline"
     aria-label="Condenser-water measurement context"
   >
     <p>

@@ -32,9 +32,9 @@ def expected(root: Path) -> dict[str, bytes]:
     sources.extend(root / name for name in EXTRA)
     # Full named closures are literal byte copies, never generated kernels.
     profiles = {
-        "condenser_water": "c3f5ce7c1bfb777da6b827af810cb35abbb01646890b6f2615f02ac8c52c4330",
+        "condenser_water": "a66119a0073c972b0e2b905291a6629fe82edf1cb2fd2635b86530f7e4f7564f",
         "minimum_oa": "51e1f8acd143cd7ab28ca70c1865225ce89be05a57493dbc15328691077a752e",
-        "chilled_water": "aa13ed16f30428876a5c1e34401244f9c4e0080191f5cddcd3a47436f743bc85",
+        "chilled_water": "aa74e93952d0f1b48ce6e8878969ba12fd30f2d3cc7152fa9f5ee713a4e7d130",
     }
     for module, pinned in profiles.items():
         native_source = root / CRATE / "src" / module / "source/_generated"

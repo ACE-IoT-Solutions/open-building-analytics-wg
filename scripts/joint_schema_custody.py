@@ -29,6 +29,9 @@ def witness(name, expected):
 
 
 def before_joint_schema(document):
+    from scripts.utility_si_schema import before_utility_si_schema
+
+    document = before_utility_si_schema(document)
     """Unknown full-document changes stay untouched and fail historical custody."""
     result = before_symbol_isolation(before_aircx_sql_schema(before_source_sql_schema(document)))
     result = before_r_screening(

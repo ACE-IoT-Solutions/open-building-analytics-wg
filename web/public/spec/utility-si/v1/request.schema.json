@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Typed utility request projection; SQL owns scalar/timestamp interpretation",
+  "type": "object",
+  "required": [
+    "ruleId",
+    "scope",
+    "equipmentKind",
+    "bindings",
+    "relations",
+    "parameters"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "ruleId": {
+      "enum": [
+        "UTIL-INTERVAL",
+        "UTIL-MONTHLY"
+      ]
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1
+    },
+    "equipmentKind": {
+      "enum": [
+        "meter",
+        "ahu",
+        "heatpump"
+      ]
+    },
+    "bindings": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "Proposed local utility SI role bindings",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "electric_energy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "column",
+            "unit"
+          ],
+          "properties": {
+            "column": {
+              "type": "string"
+            },
+            "unit": {
+              "const": "J"
+            }
+          },
+          "description": "Provided energy amount consumed directly at this row timestamp; never differenced as a cumulative counter. Present amount wins even without a forward interval, at a duplicate clock, or across an overgap. No interval-duration/completeness assertion."
+        },
+        "electric_power": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "column",
+            "unit"
+          ],
+          "properties": {
+            "column": {
+              "type": "string"
+            },
+            "unit": {
+              "const": "W"
+            }
+          },
+          "description": "Separate fallback only when provided energy isNULL: current power times positive forward elapsed seconds<=3600; no final hold. Filtering of both-null rows precedes LEAD."
+        }
+      }
+    },
+    "parameters": {
+      "type": "object"
+    },
+    "relations": {
+      "type": "object",
+      "properties": {
+        "history": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "equipmentId"
+            ],
+            "properties": {
+              "equipmentId": {
+                "type": "string"
+              },
+              "timestamp": {},
+              "billingPeriod": {},
+              "energyJ": {},
+              "powerW": {}
+            },
+            "additionalProperties": true
+          }
+        },
+        "utility_interval": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "equipmentId"
+            ],
+            "properties": {
+              "equipmentId": {
+                "type": "string"
+              },
+              "timestamp": {},
+              "billingPeriod": {},
+              "energyJ": {},
+              "powerW": {}
+            },
+            "additionalProperties": true
+          }
+        },
+        "utility_monthly": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "equipmentId"
+            ],
+            "properties": {
+              "equipmentId": {
+                "type": "string"
+              },
+              "timestamp": {},
+              "billingPeriod": {},
+              "energyJ": {},
+              "powerW": {}
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "$comment": "This structural projection imposes no scalar finite/year/range/uniqueness cap and is not a JSON/CSV decoding contract or a claim to encode arbitrary Python driver objects."
+}

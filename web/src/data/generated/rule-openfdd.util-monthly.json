@@ -1,0 +1,501 @@
+{
+  "id": "openfdd.util-monthly",
+  "family": "openfdd",
+  "title": "Monthly energy agreement",
+  "revision": 1,
+  "status": "draft",
+  "specVersion": "0.7.0",
+  "sources": [
+    {
+      "id": "openfdd-5.1.0",
+      "locator": "PinnedMIT16b34032 original UTIL-MONTHLY SQL/runtime/input-contract; exact source-authority.json pins.",
+      "basis": "open-source-code"
+    },
+    {
+      "id": "oba-original",
+      "locator": "Independent14 SI hand cases with complete typed aggregate/SQL expectations; distinctPolicyA conversion6.",
+      "basis": "oba-original"
+    }
+  ],
+  "derivedFrom": [
+    "Distinct named SI PolicyA: checkedJ/3600000 and fallbackW/1000 precede preserved source arithmetic. No unit-invariant/full-domain equivalence."
+  ],
+  "variants": [
+    "Qualified source-unit private309d is a separate kWh/kW typed profile, not thisSI adapter or the oldrendererhostAPI."
+  ],
+  "licenceNote": "Original Open-FDD witnesses retain MIT. Native handwritten code MIT; original OBA teaching prose and figures CC BY4.0.",
+  "equipment": [
+    "meter",
+    "ahu",
+    "heatpump"
+  ],
+  "category": "performance",
+  "applicability": {
+    "operatingStates": [
+      "Operating-status exemption inherited from the source; no new gate or inferred healthy state."
+    ],
+    "requiredGates": [
+      "Declare one equipment scope; every history and utility row must match it. No rows are silently filtered or grouped.",
+      "Optional local energy and power bindings declare J and W, with direct-amount and forward-hold semantics."
+    ],
+    "limitations": "No raw/confirmed series, generic Level2, streaming state or measured fault duration is defined. The fixed720 marker is a source proxy. Public artifact qualification, full domains, JSON/CSV and DuckDB remain separate obligations."
+  },
+  "roles": {
+    "required": [],
+    "optional": [
+      {
+        "name": "utility_si_provided_energy",
+        "quantityKind": "energy",
+        "unit": "J"
+      },
+      {
+        "name": "utility_si_forward_power",
+        "quantityKind": "power",
+        "unit": "W"
+      }
+    ]
+  },
+  "parameters": [
+    {
+      "name": "deviationPercent",
+      "label": "Monthly deviation limit",
+      "unit": "percent",
+      "default": 10,
+      "min": 2,
+      "max": 50,
+      "defaultSource": "openfdd-5.1.0",
+      "description": "IntervalthresholdJ is converted to kWh in SQL beforekernel; monthlypercent remainspercent."
+    }
+  ],
+  "logic": {
+    "kind": "procedural",
+    "steps": [
+      "Validate the exact named card, profile and resources before caller data or connection access.",
+      "Retain same-scope rows, nulls, duplicates and the PostgreSQL timestamp/float8 domain without value or year caps.",
+      "Filter rows with both BAS roles null before LEAD. Order by timestamp alone. Provided energy wins even on a final row or across a long gap.",
+      "Convert selected J/3600000 or fallback W/1000, then preserve the original multiplication, division, joins and aggregate order.",
+      "Group each whole interval into its starting UTC month. Preserve duplicate bills and the nonpositive-bill short circuit.",
+      "Return the complete typed proxy with null duration, coverage, percentage and severity; no state or series is invented."
+    ],
+    "cdlReason": "No idiomatic reviewedCDL aggregate implementation; prose doesnotgeneratekernels."
+  },
+  "math": {
+    "latex": "100|\\sum E_{BAS,kWh}-E_{bill,J}/3600000|/(E_{bill,J}/3600000)>p",
+    "symbols": [
+      {
+        "symbol": "E",
+        "meaning": "Directprovidedenergyamount or separately selectedforwardpower fallback, not cumulativecounter delta.",
+        "unit": "J"
+      },
+      {
+        "symbol": "P",
+        "meaning": "Forward-heldpower fallback, onlywithpositivegap<=3600s; nofinalhold.",
+        "unit": "W"
+      }
+    ]
+  },
+  "pipeline": {
+    "utilitySIAggregate": {
+      "profileId": "oba-utility-si-pg17.12-v1",
+      "outputContractId": "oba-utility-si-aggregate-v1",
+      "sourceRuleId": "UTIL-MONTHLY",
+      "nativeSQLPath": "packages/sql/utility_si/rules/util-monthly.sql",
+      "responseSchema": "utility-si/v1/response.schema.json",
+      "bindingSchema": "utility-si/v1/binding.schema.json",
+      "roleBindingsRef": "utility-si/v1/role-bindings.json",
+      "conformanceLevel": 1,
+      "coverageName": "whole-typed-aggregate",
+      "requestSchema": "utility-si/v1/request.schema.json"
+    }
+  },
+  "outputs": {
+    "kind": "retrospective-source-aggregate",
+    "schema": "utility-si/v1/response.schema.json",
+    "conformanceLevel": 1,
+    "coverageName": "whole-typed-aggregate",
+    "fields": [
+      "profileId",
+      "ruleId",
+      "resultKind",
+      "scope",
+      "sourceProxy",
+      "measuredFaultDurationSeconds",
+      "coveredDurationSeconds",
+      "faultPercentage",
+      "severity"
+    ]
+  },
+  "summary": "Investigate meter mapping, scaling or missingenergy using a scoped retrospective agreement metric;720 is a sourceproxy, notduration.",
+  "whyItMatters": "Agreement checks can reveal a meter binding or allocation issue before control changes are considered.",
+  "likelyCauses": [
+    "Different analysisboundaries or meters.",
+    "Cumulativecounter values incorrectly supplied as rowenergy amounts.",
+    "Scaling, billinglabel, timestamp or missingdata differences."
+  ],
+  "falsePositiveNotes": [
+    "No completeness or coverage is established from a zero/nullproxy.",
+    "Duplicatejoins/bills and source reduction/tie behavior remain meaningful, notdeduplicated.",
+    "CheckedSI conversion introduces its own rounding/underflow; this is a distinct profile."
+  ],
+  "figures": [],
+  "workedExample": "36000000J maps to10kWh. BAS11kWh vsbill10kWh gives10percent exactly; strict10>10 isfalse. The output isproxy0, not a healthy-state ormeasured-duration claim.",
+  "reviewers": [],
+  "nextChecks": [
+    "Rootreview+metadata validation, then newlybuilt installed public artifacts/gates/14typed cases; privateevidence is notrestamped.",
+    "Full-domain/JSONCSV/DuckDB and meaningful genericseries conformance remain separate obligations."
+  ],
+  "implementations": {
+    "python": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "No nativePython arithmetic admission; SQLprofile uses the installed PGtransport wrapper.",
+      "profiles": {
+        "oba-utility-si-pg17.12-v1": {
+          "schemaVersion": "oba-profile-capability-v2",
+          "profileId": "oba-utility-si-pg17.12-v1",
+          "outputContractId": "oba-utility-si-aggregate-v1",
+          "conformanceLevel": 1,
+          "status": "not_implemented",
+          "path": null,
+          "authorityId": "oba-utility-si-independent-hand-20261218",
+          "membershipManifest": {
+            "path": "spec/evaluation-profiles/_generated/utility-si-v1.json",
+            "sha256": "3cc27c686c13fa2369920b2cb615b03e625d4fb07058d251f6647110b71cb010"
+          }
+        }
+      }
+    },
+    "rust": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "Named SI aggregate only; globalcanonical state path remainsunavailable.",
+      "profiles": {
+        "oba-utility-si-pg17.12-v1": {
+          "schemaVersion": "oba-profile-capability-v2",
+          "profileId": "oba-utility-si-pg17.12-v1",
+          "outputContractId": "oba-utility-si-aggregate-v1",
+          "conformanceLevel": 1,
+          "status": "not_implemented",
+          "path": null,
+          "authorityId": "oba-utility-si-independent-hand-20261218",
+          "membershipManifest": {
+            "path": "spec/evaluation-profiles/_generated/utility-si-v1.json",
+            "sha256": "3cc27c686c13fa2369920b2cb615b03e625d4fb07058d251f6647110b71cb010"
+          }
+        }
+      }
+    },
+    "sql": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "Named SI aggregate only; globalcanonical state path remainsunavailable.",
+      "profiles": {
+        "oba-utility-si-pg17.12-v1": {
+          "schemaVersion": "oba-profile-capability-v2",
+          "profileId": "oba-utility-si-pg17.12-v1",
+          "outputContractId": "oba-utility-si-aggregate-v1",
+          "conformanceLevel": 1,
+          "status": "not_implemented",
+          "path": null,
+          "authorityId": "oba-utility-si-independent-hand-20261218",
+          "membershipManifest": {
+            "path": "spec/evaluation-profiles/_generated/utility-si-v1.json",
+            "sha256": "3cc27c686c13fa2369920b2cb615b03e625d4fb07058d251f6647110b71cb010"
+          }
+        }
+      }
+    },
+    "r": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "Named SI aggregate only; globalcanonical state path remainsunavailable.",
+      "profiles": {
+        "oba-utility-si-pg17.12-v1": {
+          "schemaVersion": "oba-profile-capability-v2",
+          "profileId": "oba-utility-si-pg17.12-v1",
+          "outputContractId": "oba-utility-si-aggregate-v1",
+          "conformanceLevel": 1,
+          "status": "not_implemented",
+          "path": null,
+          "authorityId": "oba-utility-si-independent-hand-20261218",
+          "membershipManifest": {
+            "path": "spec/evaluation-profiles/_generated/utility-si-v1.json",
+            "sha256": "3cc27c686c13fa2369920b2cb615b03e625d4fb07058d251f6647110b71cb010"
+          }
+        }
+      }
+    },
+    "axon": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "Named SI aggregate only; globalcanonical state path remainsunavailable.",
+      "profiles": {
+        "oba-utility-si-pg17.12-v1": {
+          "schemaVersion": "oba-profile-capability-v2",
+          "profileId": "oba-utility-si-pg17.12-v1",
+          "outputContractId": "oba-utility-si-aggregate-v1",
+          "conformanceLevel": 1,
+          "status": "not_implemented",
+          "path": null,
+          "authorityId": "oba-utility-si-independent-hand-20261218",
+          "membershipManifest": {
+            "path": "spec/evaluation-profiles/_generated/utility-si-v1.json",
+            "sha256": "3cc27c686c13fa2369920b2cb615b03e625d4fb07058d251f6647110b71cb010"
+          }
+        }
+      }
+    },
+    "cdl": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "Named SI aggregate only; globalcanonical state path remainsunavailable.",
+      "profiles": {
+        "oba-utility-si-pg17.12-v1": {
+          "schemaVersion": "oba-profile-capability-v2",
+          "profileId": "oba-utility-si-pg17.12-v1",
+          "outputContractId": "oba-utility-si-aggregate-v1",
+          "conformanceLevel": 1,
+          "status": "not_implemented",
+          "path": null,
+          "authorityId": "oba-utility-si-independent-hand-20261218",
+          "membershipManifest": {
+            "path": "spec/evaluation-profiles/_generated/utility-si-v1.json",
+            "sha256": "3cc27c686c13fa2369920b2cb615b03e625d4fb07058d251f6647110b71cb010"
+          }
+        }
+      }
+    }
+  },
+  "vectors": [],
+  "figureData": {},
+  "code": {
+    "sql": "-- PROPOSED SI POLICY A: explicit checked unit divisions, unqualified/unlinked.\n-- Native UTIL-MONTHLY: each bad utility record contributes the fixed 720 proxy.\n-- A power interval belongs wholly to its starting row's UTC month.\nWITH bas_months AS (\n    SELECT\n        TO_CHAR(timestamp_utc AT TIME ZONE 'UTC', 'YYYY-MM') AS billing_period,\n        SUM(COALESCE(\n            (CAST(energy_j AS DOUBLE PRECISION) / 3600000.0::DOUBLE PRECISION),\n            CASE\n                WHEN elapsed_seconds > 0.0\n                    AND elapsed_seconds <= (1 * 3600.0)\n                THEN (CAST(power_w AS DOUBLE PRECISION) / 1000.0::DOUBLE PRECISION) * elapsed_seconds / 3600.0\n                ELSE 0.0\n            END,\n            0.0\n        )) AS billed_kwh\n    FROM utility_si_bas_intervals\n    GROUP BY 1\n), utility_bills AS (\n    SELECT\n        billing_period,\n        (CAST(energy_j AS DOUBLE PRECISION) / 3600000.0::DOUBLE PRECISION) AS billed_kwh\n    FROM utility_si_monthly\n    WHERE energy_j IS NOT NULL\n), bill_decisions AS (\n    SELECT CASE\n        WHEN utility_bills.billed_kwh IS NULL OR utility_bills.billed_kwh <= 0 THEN 0\n        WHEN ABS(COALESCE(bas_months.billed_kwh, 0.0) - utility_bills.billed_kwh)\n            / utility_bills.billed_kwh * 100.0\n            > CAST(%(threshold)s AS DOUBLE PRECISION)\n        THEN 1\n        ELSE 0\n    END AS raw_fault\n    FROM utility_bills\n    LEFT JOIN bas_months\n        ON bas_months.billing_period = utility_bills.billing_period\n)\nSELECT\n    '__UTIL_MONTHLY__' AS equipment_id,\n    CAST(SUM(raw_fault) AS DOUBLE PRECISION) * 720.0 AS fault_hours,\n    NULL::DOUBLE PRECISION AS covered_hours,\n    NULL::DOUBLE PRECISION AS fault_pct\nFROM bill_decisions;\n"
+  },
+  "notes": "# Authored utility teaching proposal\n\nThese educational screens compare a scoped BAS meter with utility records. They do not commission controls. UTIL-INTERVAL takes the mean absolute difference of exact-timestamp matches. Every duplicate match participates. UTIL-MONTHLY compares UTC calendar-month energy to each bill; duplicate bills remain separate observations.\n\nBAS energy takes precedence over integrated power. The fallback allocates an entire qualifying interval to its starting row; it does not split across calendar boundaries. There is no final hold. Rows with both inputs missing are removed before the next timestamp is selected. Both roles are optional, which does not establish measured coverage when neither is present.\n\nThe number 720 is the original fixed proxy. It is not elapsed fault duration or observed monthly coverage. Monthly duplicate bills may increase the proxy beyond720. Empty monthly bills produce a null proxy. Neither null nor zero authorizes an invented PASS/healthy state.\n\nCanonical SI policy A first divides selected energy J by3600000 and selected power W by1000, then preserves the original kernel operation order. Interval MAE threshold J is likewise divided before comparison. Percent thresholds remain percent. These checked float8 operations can underflow and change rounding, so source-unit qualification alone does not qualify this adapter.\n\nHistory electric_energy is a provided amount used directly at its timestamp. It is never differenced as a cumulative meter counter; a final row or an overgap does not invalidate a present amount. The power role is a different, separately selected forward-hold fallback. Utility interval energy is an amount associated with an exact matching timestamp; the source does not define a complete bin duration or start/end convention. Monthly bill energy instead belongs to the supplied billing-period label. Quantity and SI unit identity do not prove temporal or cumulative-meter ontology equivalence. No new range or interval-completeness gate is implied.\n\n## Conformance scope\n\nThis named aggregate profile targetsLevel1 with complete typed output checks. The original metric has no meaningfulraw/confirmedseries; genericLevel2 is notsatisfied by relabeling summaries. Python owns transport and physicalgates; PostgreSQL owns allnative scientificarithmetic. Public activation and actual artifact verification are separate from private qualification.\n",
+  "notesSourcePath": "rules/openfdd/util-monthly/notes.md",
+  "utilitySIPresentation": {
+    "profileId": "oba-utility-si-pg17.12-v1",
+    "conformanceLevel": 1,
+    "coverage": "Whole typed aggregate; no raw/confirmed series or measured duration.",
+    "historyRolesOptional": true,
+    "relatedInputs": [
+      "history",
+      "utility_monthly"
+    ],
+    "readiness": "Headers cannot establish readiness: verify the separate utility relation, scope, units, timestamp/billing-period semantics and qualified bindings.",
+    "examples": [
+      {
+        "id": "util-monthly-boundary",
+        "kind": "boundary",
+        "title": "Agreement exactly at the strict threshold",
+        "basis": {
+          "kind": "hand",
+          "source": "oba-original",
+          "derivation": "Interval15vs10 yields strict5>5 false. Monthly11vs10 yields strict (1/10)*100=10>10 false, preserving divide-then-multiply order."
+        },
+        "inputFormat": "utility-si-multi-relation-json-v1",
+        "links": {
+          "case": "./vectors/openfdd.util-monthly/boundary/case.json",
+          "request": "./vectors/openfdd.util-monthly/boundary/request.json",
+          "expected": "./vectors/openfdd.util-monthly/boundary/expected.json",
+          "expected-sql": "./vectors/openfdd.util-monthly/boundary/expected-sql.json",
+          "input": "./vectors/openfdd.util-monthly/boundary/request.json"
+        },
+        "requestJson": "{\n  \"ruleId\": \"UTIL-MONTHLY\",\n  \"scope\": \"building-A\",\n  \"equipmentKind\": \"meter\",\n  \"bindings\": {\n    \"electric_energy\": {\n      \"column\": \"energyJ\",\n      \"unit\": \"J\"\n    },\n    \"electric_power\": {\n      \"column\": \"powerW\",\n      \"unit\": \"W\"\n    }\n  },\n  \"parameters\": {},\n  \"relations\": {\n    \"history\": [\n      {\n        \"equipmentId\": \"building-A\",\n        \"timestamp\": \"2026-01-01T00:00:00Z\",\n        \"energyJ\": 39600000,\n        \"powerW\": null\n      }\n    ],\n    \"utility_monthly\": [\n      {\n        \"equipmentId\": \"building-A\",\n        \"energyJ\": 36000000,\n        \"billingPeriod\": \"2026-01\"\n      }\n    ]\n  }\n}\n",
+        "expectedJson": "{\n  \"profileId\": \"oba-utility-si-pg17.12-v1\",\n  \"ruleId\": \"UTIL-MONTHLY\",\n  \"resultKind\": \"retrospective-aggregate\",\n  \"scope\": {\n    \"equipmentId\": \"building-A\",\n    \"equipmentKind\": \"meter\"\n  },\n  \"sourceProxy\": {\n    \"value\": 0.0,\n    \"unit\": \"source-fixed-720-proxy\"\n  },\n  \"measuredFaultDurationSeconds\": null,\n  \"coveredDurationSeconds\": null,\n  \"faultPercentage\": null,\n  \"severity\": null\n}\n",
+        "typedSqlJson": "{\n  \"columns\": [\n    {\n      \"name\": \"equipment_id\",\n      \"oid\": 25\n    },\n    {\n      \"name\": \"fault_hours\",\n      \"oid\": 701\n    },\n    {\n      \"name\": \"covered_hours\",\n      \"oid\": 701\n    },\n    {\n      \"name\": \"fault_pct\",\n      \"oid\": 701\n    }\n  ],\n  \"rows\": [\n    [\n      {\n        \"kind\": \"str\",\n        \"value\": \"__UTIL_MONTHLY__\"\n      },\n      {\n        \"kind\": \"float8\",\n        \"bits\": \"0000000000000000\"\n      },\n      {\n        \"kind\": \"NoneType\",\n        \"value\": null\n      },\n      {\n        \"kind\": \"NoneType\",\n        \"value\": null\n      }\n    ]\n  ]\n}\n",
+        "sha256": {
+          "case.json": "937fac6544c42dcd83c229cbf5cc733ebb0315dc30aa020e89d7ddd19ed8096a",
+          "request.json": "18fc387b5483da77efef4e3a96e9d38d0845bbd87c555a8c815f3e398cb6d872",
+          "expected.json": "442b69794da3372d711458a1442cb498457e410d10df9106819bd2191c3d231a",
+          "expected-sql.json": "a7d6411e33fbec78302800de38a81b70807e72cca31eb62079656f9957c802d7"
+        }
+      },
+      {
+        "id": "util-monthly-fault",
+        "kind": "fault",
+        "title": "Energy disagreement exceeds the source threshold",
+        "basis": {
+          "kind": "hand",
+          "source": "oba-original",
+          "derivation": "20kWh versus10; interval MAE10>5, monthly abs(20-10)/10*100=100>10; one fixed720proxy, not duration."
+        },
+        "inputFormat": "utility-si-multi-relation-json-v1",
+        "links": {
+          "case": "./vectors/openfdd.util-monthly/fault/case.json",
+          "request": "./vectors/openfdd.util-monthly/fault/request.json",
+          "expected": "./vectors/openfdd.util-monthly/fault/expected.json",
+          "expected-sql": "./vectors/openfdd.util-monthly/fault/expected-sql.json",
+          "input": "./vectors/openfdd.util-monthly/fault/request.json"
+        },
+        "requestJson": "{\n  \"ruleId\": \"UTIL-MONTHLY\",\n  \"scope\": \"building-A\",\n  \"equipmentKind\": \"meter\",\n  \"bindings\": {\n    \"electric_energy\": {\n      \"column\": \"energyJ\",\n      \"unit\": \"J\"\n    },\n    \"electric_power\": {\n      \"column\": \"powerW\",\n      \"unit\": \"W\"\n    }\n  },\n  \"parameters\": {},\n  \"relations\": {\n    \"history\": [\n      {\n        \"equipmentId\": \"building-A\",\n        \"timestamp\": \"2026-01-01T00:00:00Z\",\n        \"energyJ\": 72000000,\n        \"powerW\": null\n      }\n    ],\n    \"utility_monthly\": [\n      {\n        \"equipmentId\": \"building-A\",\n        \"energyJ\": 36000000,\n        \"billingPeriod\": \"2026-01\"\n      }\n    ]\n  }\n}\n",
+        "expectedJson": "{\n  \"profileId\": \"oba-utility-si-pg17.12-v1\",\n  \"ruleId\": \"UTIL-MONTHLY\",\n  \"resultKind\": \"retrospective-aggregate\",\n  \"scope\": {\n    \"equipmentId\": \"building-A\",\n    \"equipmentKind\": \"meter\"\n  },\n  \"sourceProxy\": {\n    \"value\": 720.0,\n    \"unit\": \"source-fixed-720-proxy\"\n  },\n  \"measuredFaultDurationSeconds\": null,\n  \"coveredDurationSeconds\": null,\n  \"faultPercentage\": null,\n  \"severity\": null\n}\n",
+        "typedSqlJson": "{\n  \"columns\": [\n    {\n      \"name\": \"equipment_id\",\n      \"oid\": 25\n    },\n    {\n      \"name\": \"fault_hours\",\n      \"oid\": 701\n    },\n    {\n      \"name\": \"covered_hours\",\n      \"oid\": 701\n    },\n    {\n      \"name\": \"fault_pct\",\n      \"oid\": 701\n    }\n  ],\n  \"rows\": [\n    [\n      {\n        \"kind\": \"str\",\n        \"value\": \"__UTIL_MONTHLY__\"\n      },\n      {\n        \"kind\": \"float8\",\n        \"bits\": \"4086800000000000\"\n      },\n      {\n        \"kind\": \"NoneType\",\n        \"value\": null\n      },\n      {\n        \"kind\": \"NoneType\",\n        \"value\": null\n      }\n    ]\n  ]\n}\n",
+        "sha256": {
+          "case.json": "83960427a8aa9f01971ee703a4738fbdaaa943132112c1c242ad79f54b54fcfa",
+          "request.json": "281c9c056bd32299c695888771f12c6ab47071032430a0fa3f69511ae8d900c8",
+          "expected.json": "c7b8d35e3caa2eaee7012e67ca4bca08c84c37afd9b922a8ec9cca48f6cb1f5f",
+          "expected-sql.json": "2b0e376f39442768bd2c9b57e36e2720c6304edaec2a3b8e921b3c70fde22c84"
+        }
+      },
+      {
+        "id": "util-monthly-gap",
+        "kind": "gap",
+        "title": "Expired power hold with later provided energy",
+        "basis": {
+          "kind": "hand",
+          "source": "oba-original",
+          "derivation": "3601seconds exceeds source3600seconds fallback bound: firstpower contributes0; final providedenergy contributes10 despite finalhold absent. Interval matches bill10+10: errors10+0→MAE5, strict5>5 false. Monthly10vs10→0. Incorrect integration acrossgap would fault."
+        },
+        "inputFormat": "utility-si-multi-relation-json-v1",
+        "links": {
+          "case": "./vectors/openfdd.util-monthly/gap/case.json",
+          "request": "./vectors/openfdd.util-monthly/gap/request.json",
+          "expected": "./vectors/openfdd.util-monthly/gap/expected.json",
+          "expected-sql": "./vectors/openfdd.util-monthly/gap/expected-sql.json",
+          "input": "./vectors/openfdd.util-monthly/gap/request.json"
+        },
+        "requestJson": "{\n  \"ruleId\": \"UTIL-MONTHLY\",\n  \"scope\": \"building-A\",\n  \"equipmentKind\": \"meter\",\n  \"bindings\": {\n    \"electric_energy\": {\n      \"column\": \"energyJ\",\n      \"unit\": \"J\"\n    },\n    \"electric_power\": {\n      \"column\": \"powerW\",\n      \"unit\": \"W\"\n    }\n  },\n  \"parameters\": {},\n  \"relations\": {\n    \"history\": [\n      {\n        \"equipmentId\": \"building-A\",\n        \"timestamp\": \"2026-01-01T00:00:00Z\",\n        \"energyJ\": null,\n        \"powerW\": 36000\n      },\n      {\n        \"equipmentId\": \"building-A\",\n        \"timestamp\": \"2026-01-01T01:00:01Z\",\n        \"energyJ\": 36000000,\n        \"powerW\": 36000\n      }\n    ],\n    \"utility_monthly\": [\n      {\n        \"equipmentId\": \"building-A\",\n        \"energyJ\": 36000000,\n        \"billingPeriod\": \"2026-01\"\n      }\n    ]\n  }\n}\n",
+        "expectedJson": "{\n  \"profileId\": \"oba-utility-si-pg17.12-v1\",\n  \"ruleId\": \"UTIL-MONTHLY\",\n  \"resultKind\": \"retrospective-aggregate\",\n  \"scope\": {\n    \"equipmentId\": \"building-A\",\n    \"equipmentKind\": \"meter\"\n  },\n  \"sourceProxy\": {\n    \"value\": 0.0,\n    \"unit\": \"source-fixed-720-proxy\"\n  },\n  \"measuredFaultDurationSeconds\": null,\n  \"coveredDurationSeconds\": null,\n  \"faultPercentage\": null,\n  \"severity\": null\n}\n",
+        "typedSqlJson": "{\n  \"columns\": [\n    {\n      \"name\": \"equipment_id\",\n      \"oid\": 25\n    },\n    {\n      \"name\": \"fault_hours\",\n      \"oid\": 701\n    },\n    {\n      \"name\": \"covered_hours\",\n      \"oid\": 701\n    },\n    {\n      \"name\": \"fault_pct\",\n      \"oid\": 701\n    }\n  ],\n  \"rows\": [\n    [\n      {\n        \"kind\": \"str\",\n        \"value\": \"__UTIL_MONTHLY__\"\n      },\n      {\n        \"kind\": \"float8\",\n        \"bits\": \"0000000000000000\"\n      },\n      {\n        \"kind\": \"NoneType\",\n        \"value\": null\n      },\n      {\n        \"kind\": \"NoneType\",\n        \"value\": null\n      }\n    ]\n  ]\n}\n",
+        "sha256": {
+          "case.json": "6696f90f3c82afacf389d564c77f91e275e340168d22ee33cd7cf32370e3507b",
+          "request.json": "f450f8003f490aad7cd4dc5b951aa04abce19fdfe81f4490c130f3c731393869",
+          "expected.json": "442b69794da3372d711458a1442cb498457e410d10df9106819bd2191c3d231a",
+          "expected-sql.json": "a7d6411e33fbec78302800de38a81b70807e72cca31eb62079656f9957c802d7"
+        }
+      },
+      {
+        "id": "util-monthly-gate_off",
+        "kind": "gate_off",
+        "title": "Operating-status exemption retains provided energy",
+        "basis": {
+          "kind": "hand",
+          "source": "oba-original",
+          "derivation": "Source registration operating_status=exempt; original utility SQL never reads originalDDL supply_fan_operating_status or supply_fan_command. Both0.0 remain irrelevant supplied row cells; no Source/public gate is invented. Providedenergy10 equals bill10, so proxy0."
+        },
+        "inputFormat": "utility-si-multi-relation-json-v1",
+        "links": {
+          "case": "./vectors/openfdd.util-monthly/gate_off/case.json",
+          "request": "./vectors/openfdd.util-monthly/gate_off/request.json",
+          "expected": "./vectors/openfdd.util-monthly/gate_off/expected.json",
+          "expected-sql": "./vectors/openfdd.util-monthly/gate_off/expected-sql.json",
+          "input": "./vectors/openfdd.util-monthly/gate_off/request.json"
+        },
+        "requestJson": "{\n  \"ruleId\": \"UTIL-MONTHLY\",\n  \"scope\": \"building-A\",\n  \"equipmentKind\": \"meter\",\n  \"bindings\": {\n    \"electric_energy\": {\n      \"column\": \"energyJ\",\n      \"unit\": \"J\"\n    },\n    \"electric_power\": {\n      \"column\": \"powerW\",\n      \"unit\": \"W\"\n    }\n  },\n  \"parameters\": {},\n  \"relations\": {\n    \"history\": [\n      {\n        \"equipmentId\": \"building-A\",\n        \"timestamp\": \"2026-01-01T00:00:00Z\",\n        \"energyJ\": 36000000,\n        \"powerW\": null,\n        \"supply_fan_operating_status\": 0.0,\n        \"supply_fan_command\": 0.0\n      }\n    ],\n    \"utility_monthly\": [\n      {\n        \"equipmentId\": \"building-A\",\n        \"energyJ\": 36000000,\n        \"billingPeriod\": \"2026-01\"\n      }\n    ]\n  }\n}\n",
+        "expectedJson": "{\n  \"profileId\": \"oba-utility-si-pg17.12-v1\",\n  \"ruleId\": \"UTIL-MONTHLY\",\n  \"resultKind\": \"retrospective-aggregate\",\n  \"scope\": {\n    \"equipmentId\": \"building-A\",\n    \"equipmentKind\": \"meter\"\n  },\n  \"sourceProxy\": {\n    \"value\": 0.0,\n    \"unit\": \"source-fixed-720-proxy\"\n  },\n  \"measuredFaultDurationSeconds\": null,\n  \"coveredDurationSeconds\": null,\n  \"faultPercentage\": null,\n  \"severity\": null\n}\n",
+        "typedSqlJson": "{\n  \"columns\": [\n    {\n      \"name\": \"equipment_id\",\n      \"oid\": 25\n    },\n    {\n      \"name\": \"fault_hours\",\n      \"oid\": 701\n    },\n    {\n      \"name\": \"covered_hours\",\n      \"oid\": 701\n    },\n    {\n      \"name\": \"fault_pct\",\n      \"oid\": 701\n    }\n  ],\n  \"rows\": [\n    [\n      {\n        \"kind\": \"str\",\n        \"value\": \"__UTIL_MONTHLY__\"\n      },\n      {\n        \"kind\": \"float8\",\n        \"bits\": \"0000000000000000\"\n      },\n      {\n        \"kind\": \"NoneType\",\n        \"value\": null\n      },\n      {\n        \"kind\": \"NoneType\",\n        \"value\": null\n      }\n    ]\n  ]\n}\n",
+        "sha256": {
+          "case.json": "861268f9526b83262d1f8efa600713cc916f1f4c0ca5a6a850da5fdaa44ec5ef",
+          "request.json": "39ced3c3373e472e65fa407c6a59cf00ce1a2ff65fb900321ca4cc4aeea4e129",
+          "expected.json": "442b69794da3372d711458a1442cb498457e410d10df9106819bd2191c3d231a",
+          "expected-sql.json": "a7d6411e33fbec78302800de38a81b70807e72cca31eb62079656f9957c802d7"
+        }
+      },
+      {
+        "id": "util-monthly-healthy",
+        "kind": "healthy",
+        "title": "Matching provided energy amounts",
+        "basis": {
+          "kind": "hand",
+          "source": "oba-original",
+          "derivation": "Selected36000000J/3600000=10kWh equals bill10; strict positive error threshold is false."
+        },
+        "inputFormat": "utility-si-multi-relation-json-v1",
+        "links": {
+          "case": "./vectors/openfdd.util-monthly/healthy/case.json",
+          "request": "./vectors/openfdd.util-monthly/healthy/request.json",
+          "expected": "./vectors/openfdd.util-monthly/healthy/expected.json",
+          "expected-sql": "./vectors/openfdd.util-monthly/healthy/expected-sql.json",
+          "input": "./vectors/openfdd.util-monthly/healthy/request.json"
+        },
+        "requestJson": "{\n  \"ruleId\": \"UTIL-MONTHLY\",\n  \"scope\": \"building-A\",\n  \"equipmentKind\": \"meter\",\n  \"bindings\": {\n    \"electric_energy\": {\n      \"column\": \"energyJ\",\n      \"unit\": \"J\"\n    },\n    \"electric_power\": {\n      \"column\": \"powerW\",\n      \"unit\": \"W\"\n    }\n  },\n  \"parameters\": {},\n  \"relations\": {\n    \"history\": [\n      {\n        \"equipmentId\": \"building-A\",\n        \"timestamp\": \"2026-01-01T00:00:00Z\",\n        \"energyJ\": 36000000,\n        \"powerW\": null\n      }\n    ],\n    \"utility_monthly\": [\n      {\n        \"equipmentId\": \"building-A\",\n        \"energyJ\": 36000000,\n        \"billingPeriod\": \"2026-01\"\n      }\n    ]\n  }\n}\n",
+        "expectedJson": "{\n  \"profileId\": \"oba-utility-si-pg17.12-v1\",\n  \"ruleId\": \"UTIL-MONTHLY\",\n  \"resultKind\": \"retrospective-aggregate\",\n  \"scope\": {\n    \"equipmentId\": \"building-A\",\n    \"equipmentKind\": \"meter\"\n  },\n  \"sourceProxy\": {\n    \"value\": 0.0,\n    \"unit\": \"source-fixed-720-proxy\"\n  },\n  \"measuredFaultDurationSeconds\": null,\n  \"coveredDurationSeconds\": null,\n  \"faultPercentage\": null,\n  \"severity\": null\n}\n",
+        "typedSqlJson": "{\n  \"columns\": [\n    {\n      \"name\": \"equipment_id\",\n      \"oid\": 25\n    },\n    {\n      \"name\": \"fault_hours\",\n      \"oid\": 701\n    },\n    {\n      \"name\": \"covered_hours\",\n      \"oid\": 701\n    },\n    {\n      \"name\": \"fault_pct\",\n      \"oid\": 701\n    }\n  ],\n  \"rows\": [\n    [\n      {\n        \"kind\": \"str\",\n        \"value\": \"__UTIL_MONTHLY__\"\n      },\n      {\n        \"kind\": \"float8\",\n        \"bits\": \"0000000000000000\"\n      },\n      {\n        \"kind\": \"NoneType\",\n        \"value\": null\n      },\n      {\n        \"kind\": \"NoneType\",\n        \"value\": null\n      }\n    ]\n  ]\n}\n",
+        "sha256": {
+          "case.json": "36ffd00613904f16dbea54d46dd418107b412dfe28913a499c9f6d7934ab5d71",
+          "request.json": "06a55f5369a7b7e5f57bc55d3c02460fca1d6973c7fda895b22ae183729b05b9",
+          "expected.json": "442b69794da3372d711458a1442cb498457e410d10df9106819bd2191c3d231a",
+          "expected-sql.json": "a7d6411e33fbec78302800de38a81b70807e72cca31eb62079656f9957c802d7"
+        }
+      },
+      {
+        "id": "util-monthly-irregular",
+        "kind": "irregular",
+        "title": "Uneven holds and final provided-energy precedence",
+        "basis": {
+          "kind": "hand",
+          "source": "oba-original",
+          "derivation": "Uneven600/1200secondholds at36kW produce6/12kWh, plus final provided10→28kWh. Bill100800000J/3600000=28, deviation0→proxy0. Inventing regular1800secondholds produces46; dropping providedenergy produces18: both deviate>10percent. No interpolation or finalpowerhold."
+        },
+        "inputFormat": "utility-si-multi-relation-json-v1",
+        "links": {
+          "case": "./vectors/openfdd.util-monthly/irregular/case.json",
+          "request": "./vectors/openfdd.util-monthly/irregular/request.json",
+          "expected": "./vectors/openfdd.util-monthly/irregular/expected.json",
+          "expected-sql": "./vectors/openfdd.util-monthly/irregular/expected-sql.json",
+          "input": "./vectors/openfdd.util-monthly/irregular/request.json"
+        },
+        "requestJson": "{\n  \"ruleId\": \"UTIL-MONTHLY\",\n  \"scope\": \"building-A\",\n  \"equipmentKind\": \"meter\",\n  \"bindings\": {\n    \"electric_energy\": {\n      \"column\": \"energyJ\",\n      \"unit\": \"J\"\n    },\n    \"electric_power\": {\n      \"column\": \"powerW\",\n      \"unit\": \"W\"\n    }\n  },\n  \"parameters\": {},\n  \"relations\": {\n    \"history\": [\n      {\n        \"equipmentId\": \"building-A\",\n        \"timestamp\": \"2026-01-01T00:00:00Z\",\n        \"energyJ\": null,\n        \"powerW\": 36000\n      },\n      {\n        \"equipmentId\": \"building-A\",\n        \"timestamp\": \"2026-01-01T00:10:00Z\",\n        \"energyJ\": null,\n        \"powerW\": 36000\n      },\n      {\n        \"equipmentId\": \"building-A\",\n        \"timestamp\": \"2026-01-01T00:30:00Z\",\n        \"energyJ\": 36000000,\n        \"powerW\": 36000\n      }\n    ],\n    \"utility_monthly\": [\n      {\n        \"equipmentId\": \"building-A\",\n        \"energyJ\": 100800000,\n        \"billingPeriod\": \"2026-01\"\n      }\n    ]\n  }\n}\n",
+        "expectedJson": "{\n  \"profileId\": \"oba-utility-si-pg17.12-v1\",\n  \"ruleId\": \"UTIL-MONTHLY\",\n  \"resultKind\": \"retrospective-aggregate\",\n  \"scope\": {\n    \"equipmentId\": \"building-A\",\n    \"equipmentKind\": \"meter\"\n  },\n  \"sourceProxy\": {\n    \"value\": 0.0,\n    \"unit\": \"source-fixed-720-proxy\"\n  },\n  \"measuredFaultDurationSeconds\": null,\n  \"coveredDurationSeconds\": null,\n  \"faultPercentage\": null,\n  \"severity\": null\n}\n",
+        "typedSqlJson": "{\n  \"columns\": [\n    {\n      \"name\": \"equipment_id\",\n      \"oid\": 25\n    },\n    {\n      \"name\": \"fault_hours\",\n      \"oid\": 701\n    },\n    {\n      \"name\": \"covered_hours\",\n      \"oid\": 701\n    },\n    {\n      \"name\": \"fault_pct\",\n      \"oid\": 701\n    }\n  ],\n  \"rows\": [\n    [\n      {\n        \"kind\": \"str\",\n        \"value\": \"__UTIL_MONTHLY__\"\n      },\n      {\n        \"kind\": \"float8\",\n        \"bits\": \"0000000000000000\"\n      },\n      {\n        \"kind\": \"NoneType\",\n        \"value\": null\n      },\n      {\n        \"kind\": \"NoneType\",\n        \"value\": null\n      }\n    ]\n  ]\n}\n",
+        "sha256": {
+          "case.json": "bd63562574382d390b24223a64fd356dada0ab25d3a46a3fba5bda450981b210",
+          "request.json": "e25af77952ad6501caae074676c7d03ba3a65b1b8d5a15c9859a09795caa8173",
+          "expected.json": "442b69794da3372d711458a1442cb498457e410d10df9106819bd2191c3d231a",
+          "expected-sql.json": "a7d6411e33fbec78302800de38a81b70807e72cca31eb62079656f9957c802d7"
+        }
+      },
+      {
+        "id": "util-monthly-missing",
+        "kind": "missing",
+        "title": "Missing optional BAS amounts retain the source aggregate",
+        "basis": {
+          "kind": "hand",
+          "source": "oba-original",
+          "derivation": "Both role cellsNULL remove history row beforeLEAD. Interval joinempty→AVGNULL→strictunknown→0.0. Monthly missingBAS leftjoin coalesce0 versus bill10→100percent→720.0. No healthy/missing state invented."
+        },
+        "inputFormat": "utility-si-multi-relation-json-v1",
+        "links": {
+          "case": "./vectors/openfdd.util-monthly/missing/case.json",
+          "request": "./vectors/openfdd.util-monthly/missing/request.json",
+          "expected": "./vectors/openfdd.util-monthly/missing/expected.json",
+          "expected-sql": "./vectors/openfdd.util-monthly/missing/expected-sql.json",
+          "input": "./vectors/openfdd.util-monthly/missing/request.json"
+        },
+        "requestJson": "{\n  \"ruleId\": \"UTIL-MONTHLY\",\n  \"scope\": \"building-A\",\n  \"equipmentKind\": \"meter\",\n  \"bindings\": {\n    \"electric_energy\": {\n      \"column\": \"energyJ\",\n      \"unit\": \"J\"\n    },\n    \"electric_power\": {\n      \"column\": \"powerW\",\n      \"unit\": \"W\"\n    }\n  },\n  \"parameters\": {},\n  \"relations\": {\n    \"history\": [\n      {\n        \"equipmentId\": \"building-A\",\n        \"timestamp\": \"2026-01-01T00:00:00Z\",\n        \"energyJ\": null,\n        \"powerW\": null\n      }\n    ],\n    \"utility_monthly\": [\n      {\n        \"equipmentId\": \"building-A\",\n        \"energyJ\": 36000000,\n        \"billingPeriod\": \"2026-01\"\n      }\n    ]\n  }\n}\n",
+        "expectedJson": "{\n  \"profileId\": \"oba-utility-si-pg17.12-v1\",\n  \"ruleId\": \"UTIL-MONTHLY\",\n  \"resultKind\": \"retrospective-aggregate\",\n  \"scope\": {\n    \"equipmentId\": \"building-A\",\n    \"equipmentKind\": \"meter\"\n  },\n  \"sourceProxy\": {\n    \"value\": 720.0,\n    \"unit\": \"source-fixed-720-proxy\"\n  },\n  \"measuredFaultDurationSeconds\": null,\n  \"coveredDurationSeconds\": null,\n  \"faultPercentage\": null,\n  \"severity\": null\n}\n",
+        "typedSqlJson": "{\n  \"columns\": [\n    {\n      \"name\": \"equipment_id\",\n      \"oid\": 25\n    },\n    {\n      \"name\": \"fault_hours\",\n      \"oid\": 701\n    },\n    {\n      \"name\": \"covered_hours\",\n      \"oid\": 701\n    },\n    {\n      \"name\": \"fault_pct\",\n      \"oid\": 701\n    }\n  ],\n  \"rows\": [\n    [\n      {\n        \"kind\": \"str\",\n        \"value\": \"__UTIL_MONTHLY__\"\n      },\n      {\n        \"kind\": \"float8\",\n        \"bits\": \"4086800000000000\"\n      },\n      {\n        \"kind\": \"NoneType\",\n        \"value\": null\n      },\n      {\n        \"kind\": \"NoneType\",\n        \"value\": null\n      }\n    ]\n  ]\n}\n",
+        "sha256": {
+          "case.json": "1f629d45a8a19b62ac84b8f40d94ac852cd80e103c6dec16ea129221a518c258",
+          "request.json": "05cd2e7c6aa7ce999232cedd1da513f87cd286d1954a8d15b2b0e379ed814eb2",
+          "expected.json": "c7b8d35e3caa2eaee7012e67ca4bca08c84c37afd9b922a8ec9cca48f6cb1f5f",
+          "expected-sql.json": "2b0e376f39442768bd2c9b57e36e2720c6304edaec2a3b8e921b3c70fde22c84"
+        }
+      }
+    ]
+  },
+  "mathHtml": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>100</mn><mi mathvariant=\"normal\">∣</mi><mo>∑</mo><msub><mi>E</mi><mrow><mi>B</mi><mi>A</mi><mi>S</mi><mo separator=\"true\">,</mo><mi>k</mi><mi>W</mi><mi>h</mi></mrow></msub><mo>−</mo><msub><mi>E</mi><mrow><mi>b</mi><mi>i</mi><mi>l</mi><mi>l</mi><mo separator=\"true\">,</mo><mi>J</mi></mrow></msub><mi mathvariant=\"normal\">/</mi><mn>3600000</mn><mi mathvariant=\"normal\">∣</mi><mi mathvariant=\"normal\">/</mi><mo stretchy=\"false\">(</mo><msub><mi>E</mi><mrow><mi>b</mi><mi>i</mi><mi>l</mi><mi>l</mi><mo separator=\"true\">,</mo><mi>J</mi></mrow></msub><mi mathvariant=\"normal\">/</mi><mn>3600000</mn><mo stretchy=\"false\">)</mo><mo>&gt;</mo><mi>p</mi></mrow><annotation encoding=\"application/x-tex\">100|\\sum E_{BAS,kWh}-E_{bill,J}/3600000|/(E_{bill,J}/3600000)&gt;p</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:1.0361em;vertical-align:-0.2861em;\"></span><span class=\"mord\">100∣</span><span class=\"mspace\" style=\"margin-right:0.1667em;\"></span><span class=\"mop op-symbol small-op\" style=\"position:relative;top:0em;\">∑</span><span class=\"mspace\" style=\"margin-right:0.1667em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\" style=\"margin-right:0.0576em;\">E</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.3361em;\"><span style=\"top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mathnormal mtight\" style=\"margin-right:0.0502em;\">B</span><span class=\"mord mathnormal mtight\">A</span><span class=\"mord mathnormal mtight\" style=\"margin-right:0.0576em;\">S</span><span class=\"mpunct mtight\">,</span><span class=\"mord mathnormal mtight\" style=\"margin-right:0.0315em;\">k</span><span class=\"mord mathnormal mtight\" style=\"margin-right:0.1389em;\">W</span><span class=\"mord mathnormal mtight\">h</span></span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.2861em;\"><span></span></span></span></span></span></span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span><span class=\"mbin\">−</span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span></span><span class=\"base\"><span class=\"strut\" style=\"height:1.0361em;vertical-align:-0.2861em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\" style=\"margin-right:0.0576em;\">E</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.3361em;\"><span style=\"top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mathnormal mtight\">bi</span><span class=\"mord mathnormal mtight\" style=\"margin-right:0.0197em;\">l</span><span class=\"mord mathnormal mtight\" style=\"margin-right:0.0197em;\">l</span><span class=\"mpunct mtight\">,</span><span class=\"mord mathnormal mtight\" style=\"margin-right:0.0962em;\">J</span></span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.2861em;\"><span></span></span></span></span></span></span><span class=\"mord\">/3600000∣/</span><span class=\"mopen\">(</span><span class=\"mord\"><span class=\"mord mathnormal\" style=\"margin-right:0.0576em;\">E</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.3361em;\"><span style=\"top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mathnormal mtight\">bi</span><span class=\"mord mathnormal mtight\" style=\"margin-right:0.0197em;\">l</span><span class=\"mord mathnormal mtight\" style=\"margin-right:0.0197em;\">l</span><span class=\"mpunct mtight\">,</span><span class=\"mord mathnormal mtight\" style=\"margin-right:0.0962em;\">J</span></span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.2861em;\"><span></span></span></span></span></span></span><span class=\"mord\">/3600000</span><span class=\"mclose\">)</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span><span class=\"mrel\">&gt;</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span></span><span class=\"base\"><span class=\"strut\" style=\"height:0.625em;vertical-align:-0.1944em;\"></span><span class=\"mord mathnormal\">p</span></span></span></span>",
+  "symbolHtml": {
+    "E": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>E</mi></mrow><annotation encoding=\"application/x-tex\">E</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.6833em;\"></span><span class=\"mord mathnormal\" style=\"margin-right:0.0576em;\">E</span></span></span></span>",
+    "P": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>P</mi></mrow><annotation encoding=\"application/x-tex\">P</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.6833em;\"></span><span class=\"mord mathnormal\" style=\"margin-right:0.1389em;\">P</span></span></span></span>"
+  },
+  "notesHtml": "<h1>Authored utility teaching proposal</h1>\n<p>These educational screens compare a scoped BAS meter with utility records. They do not commission controls. UTIL-INTERVAL takes the mean absolute difference of exact-timestamp matches. Every duplicate match participates. UTIL-MONTHLY compares UTC calendar-month energy to each bill; duplicate bills remain separate observations.</p>\n<p>BAS energy takes precedence over integrated power. The fallback allocates an entire qualifying interval to its starting row; it does not split across calendar boundaries. There is no final hold. Rows with both inputs missing are removed before the next timestamp is selected. Both roles are optional, which does not establish measured coverage when neither is present.</p>\n<p>The number 720 is the original fixed proxy. It is not elapsed fault duration or observed monthly coverage. Monthly duplicate bills may increase the proxy beyond720. Empty monthly bills produce a null proxy. Neither null nor zero authorizes an invented PASS/healthy state.</p>\n<p>Canonical SI policy A first divides selected energy J by3600000 and selected power W by1000, then preserves the original kernel operation order. Interval MAE threshold J is likewise divided before comparison. Percent thresholds remain percent. These checked float8 operations can underflow and change rounding, so source-unit qualification alone does not qualify this adapter.</p>\n<p>History electric_energy is a provided amount used directly at its timestamp. It is never differenced as a cumulative meter counter; a final row or an overgap does not invalidate a present amount. The power role is a different, separately selected forward-hold fallback. Utility interval energy is an amount associated with an exact matching timestamp; the source does not define a complete bin duration or start/end convention. Monthly bill energy instead belongs to the supplied billing-period label. Quantity and SI unit identity do not prove temporal or cumulative-meter ontology equivalence. No new range or interval-completeness gate is implied.</p>\n<h2>Conformance scope</h2>\n<p>This named aggregate profile targetsLevel1 with complete typed output checks. The original metric has no meaningfulraw/confirmedseries; genericLevel2 is notsatisfied by relabeling summaries. Python owns transport and physicalgates; PostgreSQL owns allnative scientificarithmetic. Public activation and actual artifact verification are separate from private qualification.</p>\n",
+  "codeHtml": {
+    "sql": "<pre class=\"shiki shiki-themes github-light github-dark\" style=\"background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#6A737D;--shiki-dark:#6A737D\">-- PROPOSED SI POLICY A: explicit checked unit divisions, unqualified/unlinked.</span></span>\n<span class=\"line\"><span style=\"color:#6A737D;--shiki-dark:#6A737D\">-- Native UTIL-MONTHLY: each bad utility record contributes the fixed 720 proxy.</span></span>\n<span class=\"line\"><span style=\"color:#6A737D;--shiki-dark:#6A737D\">-- A power interval belongs wholly to its starting row's UTC month.</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">WITH</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> bas_months </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">AS</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> (</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">    SELECT</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">        TO_CHAR(timestamp_utc </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">AT</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> TIME</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> ZONE</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\"> 'UTC'</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">, </span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">'YYYY-MM'</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">) </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">AS</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> billing_period,</span></span>\n<span class=\"line\"><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">        SUM</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">COALESCE</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">            (</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">CAST</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(energy_j </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">AS</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> DOUBLE PRECISION</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">) </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">/</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 3600000</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">.</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">0</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">::</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">DOUBLE PRECISION</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">),</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">            CASE</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">                WHEN</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> elapsed_seconds </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">></span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 0</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">.</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">0</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">                    AND</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> elapsed_seconds </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">&#x3C;=</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> (</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">1</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> *</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 3600</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">.</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">0</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">)</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">                THEN</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> (</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">CAST</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(power_w </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">AS</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> DOUBLE PRECISION</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">) </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">/</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 1000</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">.</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">0</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">::</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">DOUBLE PRECISION</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">) </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">*</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> elapsed_seconds </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">/</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 3600</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">.</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">0</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">                ELSE</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 0</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">.</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">0</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">            END</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">            0</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">.</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">0</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">        )) </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">AS</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> billed_kwh</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">    FROM</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> utility_si_bas_intervals</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">    GROUP BY</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 1</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">), utility_bills </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">AS</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> (</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">    SELECT</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">        billing_period,</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">        (</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">CAST</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(energy_j </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">AS</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> DOUBLE PRECISION</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">) </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">/</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 3600000</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">.</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">0</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">::</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">DOUBLE PRECISION</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">) </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">AS</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> billed_kwh</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">    FROM</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> utility_si_monthly</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">    WHERE</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> energy_j </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">IS NOT NULL</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">), bill_decisions </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">AS</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> (</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">    SELECT</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> CASE</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">        WHEN</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> utility_bills</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">.</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">billed_kwh</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> IS</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> NULL</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> OR</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> utility_bills</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">.</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">billed_kwh</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> &#x3C;=</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 0</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> THEN</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 0</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">        WHEN</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> ABS</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">COALESCE</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">bas_months</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">.</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">billed_kwh</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">, </span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">0</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">.</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">0</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">) </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">-</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> utility_bills</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">.</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">billed_kwh</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">)</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">            /</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> utility_bills</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">.</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">billed_kwh</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> *</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 100</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">.</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">0</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">            ></span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> CAST</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(%(threshold)s </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">AS</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> DOUBLE PRECISION</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">)</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">        THEN</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 1</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">        ELSE</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 0</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">    END</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> AS</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> raw_fault</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">    FROM</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> utility_bills</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">    LEFT JOIN</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> bas_months</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">        ON</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> bas_months</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">.</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">billing_period</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> =</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> utility_bills</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">.</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">billing_period</span></span>\n<span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">)</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">SELECT</span></span>\n<span class=\"line\"><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">    '__UTIL_MONTHLY__'</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> AS</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> equipment_id,</span></span>\n<span class=\"line\"><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">    CAST</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">SUM</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(raw_fault) </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">AS</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> DOUBLE PRECISION</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">) </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">*</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 720</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">.</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">0</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> AS</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> fault_hours,</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">    NULL</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">::</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">DOUBLE PRECISION</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> AS</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> covered_hours,</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">    NULL</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">::</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">DOUBLE PRECISION</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> AS</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> fault_pct</span></span>\n<span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">FROM</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> bill_decisions;</span></span>\n<span class=\"line\"></span></code></pre>"
+  },
+  "codeAssets": {},
+  "presentationDigest": "74bf26426bd8aa2f69db66740185e6928b3180d9c9b3718e1db6d7e6b6cc3e25"
+}

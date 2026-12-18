@@ -1,0 +1,28 @@
+# Source-only publication and typed-SQL successor
+
+This separate successor preserves the first 122-postimage proposal and all private proof epochs. No publisher, schema validator under test, portal test, build, SDK, SQL parser, database or scientific evaluator was executed. Static formatting, AST reading and data/hash arithmetic only were performed.
+
+## Publication routes
+
+- `scripts/catalog_data.py` branches on the closed `utilitySIAggregate` pipeline before `input_filename()`. Each case has an authored title. Its input link is the actual `request.json`, with separate `case.json`, complete `expected.json` and `expected-sql.json` downloads.
+- `scripts/build_content.py` bypasses its generic CSV reader and publishes all four literal files through `scripts/utility_si_presentation.py`. `vectors` remains empty; `utilitySIPresentation` carries the complete request and two expectation documents, their hashes and real download URLs. No dummy CSV, invented sample series, raw/confirmed mask or state is supplied.
+- `scripts/agent_assets.py` inventories the `spec/utility-si` documents and advertises optional-role facets. Its maintained schema publisher also publishes the modified top-level profile-membership schema on a later actual build. Catalog schema source and its existing public mirror allow `optionalRoles` and the closed multi-relation readiness descriptor.
+- `RuleVectors` selects the new read-only `UtilitySIVectors` before generic CSV links. `RulePage`, `RuleMeasurementContext` and `content.ts` identify the separate procedural aggregate and exclude the generic worker and AHU measurement illustration. PostgreSQL query source is visible through the existing SQL code tab even while the capability remains unavailable.
+- `catalog.ts` exposes required plus optional roles as facets. `columnsOnly` excludes multi-relation inputs: selecting both optional history headers cannot establish bill/history readiness. The displayed explanation requires relation, scope, units and temporal-support review. `catalog.test.ts` no longer assumes every rule has a required role and adds an explicit empty-required-role/multi-relation fixture.
+- Existing normal Python consumer and mutant tooling select only registered global implementations or explicit mutant rule IDs. Both utility global cells remain unavailable and neither route is substituted by the named SQL runner. Existing CSV-only routes for unrelated rules are preserved.
+
+The source-only publication tests cover real four-file links, seven kinds per rule, meaningful titles, optional history roles, and expected-SQL membership. They have not been executed. Generated portal types/content/catalog/assets/schema indexes and browser rendering remain pending an approved mechanical generation/test epoch after atomic application. No stale generated files are presented as fresh output.
+
+## Typed-SQL lineage and observation
+
+The 14 existing expected-sql files are byte-identical to the first proposal and frozen hand controls. Each membership case now binds `expectedSQL` by path and SHA256 using a distinct closed utility membership schema alternative. All pre-existing profile schema alternatives and other schema fields are unchanged. Membership authenticates all four files, the corpus digest includes all four, and the build-time resource assembler checks and bundles their bytes as physical members.
+
+The maintained runner uses a connection-level supported `cursor_factory` with an owned `psycopg.Cursor` subclass; it never passes cursor_factory to `Connection.cursor`. Its `execute` delegates to the real cursor exactly once. The two authenticated query bodies identify the selected aggregate query. The original `fetchall` result is pickled before wire projection, then saved as full column names/OIDs and typed cells (Decimal text plus sign/digits/exponent, exact float8 bits, NULL and text). This happens inside fetchall before the SDK formats the aggregate. Query and parameter records are saved before execution; final opaque SDK return is saved before comparison. The runner checks exact selected-query count one, compares the complete typed SQL rows against the authenticated expectedSQL, and separately compares the full aggregate. It does not infer raw-SQL coverage from proxy equality or replace the evaluator.
+
+Unexpected evaluator exceptions retain raw exception pickle and traceback then propagate. No new tolerances, deterministic ordering, caps, healthy mapping or fallback is introduced. Selected typed-SQL observations, final-return comparison and source authority remain distinct evidence stages. This successor needs a future actual artifact and public runner campaign; no old private evidence is restamped.
+
+## Scope and integration
+
+Both history roles stay optional. Energy is a timestamp-provided amount, not a cumulative counter; power is a separate forward-hold fallback. The fixed 720 source proxy is not elapsed fault duration. Aggregate Level1 with whole typed aggregate/SQL coverage remains distinct from existing series Level2. All global and named capabilities remain not_implemented/null and assembly remains metadata_only.
+
+The exact scientific request, final expectation and typed-SQL expectation files (42 files), five API/kernel/output Python files and four SQL resource bytes are unchanged. Only case titles are added. Shared schema/capability custody, CW authority recut, package qualification, schema/type/content generation and portal tests remain future reviewed integration work. The first proposal, source-unit private309d artifact and all Source24/42 and SI proof epochs are unchanged.

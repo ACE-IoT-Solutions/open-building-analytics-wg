@@ -112,7 +112,7 @@
       "properties": {
         "required": {
           "type": "array",
-          "minItems": 1,
+          "minItems": 0,
           "items": {
             "type": "object",
             "properties": {
@@ -3000,6 +3000,69 @@
             "condenserWaterPrimary"
           ],
           "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "utilitySIAggregate": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "profileId",
+                "outputContractId",
+                "sourceRuleId",
+                "nativeSQLPath",
+                "responseSchema",
+                "bindingSchema",
+                "roleBindingsRef",
+                "conformanceLevel",
+                "coverageName",
+                "requestSchema"
+              ],
+              "properties": {
+                "profileId": {
+                  "const": "oba-utility-si-pg17.12-v1"
+                },
+                "outputContractId": {
+                  "const": "oba-utility-si-aggregate-v1"
+                },
+                "sourceRuleId": {
+                  "enum": [
+                    "UTIL-INTERVAL",
+                    "UTIL-MONTHLY"
+                  ]
+                },
+                "nativeSQLPath": {
+                  "enum": [
+                    "packages/sql/utility_si/rules/util-interval.sql",
+                    "packages/sql/utility_si/rules/util-monthly.sql"
+                  ]
+                },
+                "responseSchema": {
+                  "const": "utility-si/v1/response.schema.json"
+                },
+                "bindingSchema": {
+                  "const": "utility-si/v1/binding.schema.json"
+                },
+                "roleBindingsRef": {
+                  "const": "utility-si/v1/role-bindings.json"
+                },
+                "conformanceLevel": {
+                  "const": 1
+                },
+                "coverageName": {
+                  "const": "whole-typed-aggregate"
+                },
+                "requestSchema": {
+                  "const": "utility-si/v1/request.schema.json"
+                }
+              }
+            }
+          },
+          "required": [
+            "utilitySIAggregate"
+          ],
+          "additionalProperties": false
         }
       ]
     },
@@ -3180,6 +3243,44 @@
             "conformanceLevel",
             "seriesSemantics"
           ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "schema",
+            "conformanceLevel",
+            "coverageName",
+            "fields"
+          ],
+          "properties": {
+            "kind": {
+              "const": "retrospective-source-aggregate"
+            },
+            "schema": {
+              "const": "utility-si/v1/response.schema.json"
+            },
+            "conformanceLevel": {
+              "const": 1
+            },
+            "coverageName": {
+              "const": "whole-typed-aggregate"
+            },
+            "fields": {
+              "const": [
+                "profileId",
+                "ruleId",
+                "resultKind",
+                "scope",
+                "sourceProxy",
+                "measuredFaultDurationSeconds",
+                "coveredDurationSeconds",
+                "faultPercentage",
+                "severity"
+              ]
+            }
+          }
         }
       ]
     },
@@ -6898,61 +6999,128 @@
                       }
                     ]
                   }
-                }
-              ],
-              "properties": {
-                "outputs": {
-                  "type": "object",
-                  "properties": {
-                    "series": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "name": {
-                            "type": "string",
-                            "minLength": 1
-                          },
-                          "unit": {
-                            "type": "string",
-                            "minLength": 1
-                          }
-                        },
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "id": {
+                        "enum": [
+                          "openfdd.util-interval",
+                          "openfdd.util-monthly"
+                        ]
+                      },
+                      "pipeline": {
                         "required": [
-                          "name",
-                          "unit"
-                        ],
-                        "additionalProperties": false
+                          "utilitySIAggregate"
+                        ]
                       }
                     },
-                    "summary": {
-                      "type": "array",
-                      "items": {
+                    "required": [
+                      "id",
+                      "pipeline"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "outputs": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "kind",
+                          "schema",
+                          "conformanceLevel",
+                          "coverageName",
+                          "fields"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "const": "retrospective-source-aggregate"
+                          },
+                          "schema": {
+                            "const": "utility-si/v1/response.schema.json"
+                          },
+                          "conformanceLevel": {
+                            "const": 1
+                          },
+                          "coverageName": {
+                            "const": "whole-typed-aggregate"
+                          },
+                          "fields": {
+                            "const": [
+                              "profileId",
+                              "ruleId",
+                              "resultKind",
+                              "scope",
+                              "sourceProxy",
+                              "measuredFaultDurationSeconds",
+                              "coveredDurationSeconds",
+                              "faultPercentage",
+                              "severity"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "else": {
+                    "properties": {
+                      "outputs": {
                         "type": "object",
                         "properties": {
-                          "name": {
-                            "type": "string",
-                            "minLength": 1
+                          "series": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "unit": {
+                                  "type": "string",
+                                  "minLength": 1
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "unit"
+                              ],
+                              "additionalProperties": false
+                            }
                           },
-                          "unit": {
-                            "type": "string",
-                            "minLength": 1
+                          "summary": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "unit": {
+                                  "type": "string",
+                                  "minLength": 1
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "unit"
+                              ],
+                              "additionalProperties": false
+                            }
                           }
                         },
                         "required": [
-                          "name",
-                          "unit"
+                          "series",
+                          "summary"
                         ],
                         "additionalProperties": false
                       }
                     }
-                  },
-                  "required": [
-                    "series",
-                    "summary"
-                  ],
-                  "additionalProperties": false
-                },
+                  }
+                }
+              ],
+              "properties": {
                 "math": {
                   "properties": {
                     "symbols": {
@@ -14692,6 +14860,300 @@
             }
           }
         ]
+      }
+    },
+    {
+      "if": {
+        "not": {
+          "properties": {
+            "id": {
+              "enum": [
+                "openfdd.util-interval",
+                "openfdd.util-monthly"
+              ]
+            },
+            "pipeline": {
+              "required": [
+                "utilitySIAggregate"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "pipeline"
+          ]
+        }
+      },
+      "then": {
+        "properties": {
+          "roles": {
+            "properties": {
+              "required": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "id": {
+            "const": "openfdd.util-interval"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "then": {
+        "properties": {
+          "pipeline": {
+            "properties": {
+              "utilitySIAggregate": {
+                "properties": {
+                  "sourceRuleId": {
+                    "const": "UTIL-INTERVAL"
+                  },
+                  "nativeSQLPath": {
+                    "const": "packages/sql/utility_si/rules/util-interval.sql"
+                  }
+                }
+              }
+            },
+            "required": [
+              "utilitySIAggregate"
+            ]
+          },
+          "roles": {
+            "properties": {
+              "required": {
+                "maxItems": 0
+              },
+              "optional": {
+                "const": [
+                  {
+                    "name": "utility_si_provided_energy",
+                    "quantityKind": "energy",
+                    "unit": "J"
+                  },
+                  {
+                    "name": "utility_si_forward_power",
+                    "quantityKind": "power",
+                    "unit": "W"
+                  }
+                ]
+              }
+            }
+          },
+          "implementations": {
+            "properties": {
+              "python": {
+                "properties": {
+                  "status": {
+                    "const": "not_implemented"
+                  },
+                  "path": {
+                    "type": "null"
+                  }
+                }
+              },
+              "rust": {
+                "properties": {
+                  "status": {
+                    "const": "not_implemented"
+                  },
+                  "path": {
+                    "type": "null"
+                  }
+                }
+              },
+              "sql": {
+                "properties": {
+                  "status": {
+                    "const": "not_implemented"
+                  },
+                  "path": {
+                    "type": "null"
+                  }
+                }
+              },
+              "r": {
+                "properties": {
+                  "status": {
+                    "const": "not_implemented"
+                  },
+                  "path": {
+                    "type": "null"
+                  }
+                }
+              },
+              "axon": {
+                "properties": {
+                  "status": {
+                    "const": "not_implemented"
+                  },
+                  "path": {
+                    "type": "null"
+                  }
+                }
+              },
+              "cdl": {
+                "properties": {
+                  "status": {
+                    "const": "not_implemented"
+                  },
+                  "path": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "id": {
+            "const": "openfdd.util-monthly"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "then": {
+        "properties": {
+          "pipeline": {
+            "properties": {
+              "utilitySIAggregate": {
+                "properties": {
+                  "sourceRuleId": {
+                    "const": "UTIL-MONTHLY"
+                  },
+                  "nativeSQLPath": {
+                    "const": "packages/sql/utility_si/rules/util-monthly.sql"
+                  }
+                }
+              }
+            },
+            "required": [
+              "utilitySIAggregate"
+            ]
+          },
+          "roles": {
+            "properties": {
+              "required": {
+                "maxItems": 0
+              },
+              "optional": {
+                "const": [
+                  {
+                    "name": "utility_si_provided_energy",
+                    "quantityKind": "energy",
+                    "unit": "J"
+                  },
+                  {
+                    "name": "utility_si_forward_power",
+                    "quantityKind": "power",
+                    "unit": "W"
+                  }
+                ]
+              }
+            }
+          },
+          "implementations": {
+            "properties": {
+              "python": {
+                "properties": {
+                  "status": {
+                    "const": "not_implemented"
+                  },
+                  "path": {
+                    "type": "null"
+                  }
+                }
+              },
+              "rust": {
+                "properties": {
+                  "status": {
+                    "const": "not_implemented"
+                  },
+                  "path": {
+                    "type": "null"
+                  }
+                }
+              },
+              "sql": {
+                "properties": {
+                  "status": {
+                    "const": "not_implemented"
+                  },
+                  "path": {
+                    "type": "null"
+                  }
+                }
+              },
+              "r": {
+                "properties": {
+                  "status": {
+                    "const": "not_implemented"
+                  },
+                  "path": {
+                    "type": "null"
+                  }
+                }
+              },
+              "axon": {
+                "properties": {
+                  "status": {
+                    "const": "not_implemented"
+                  },
+                  "path": {
+                    "type": "null"
+                  }
+                }
+              },
+              "cdl": {
+                "properties": {
+                  "status": {
+                    "const": "not_implemented"
+                  },
+                  "path": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "pipeline": {
+            "required": [
+              "utilitySIAggregate"
+            ]
+          }
+        },
+        "required": [
+          "pipeline"
+        ]
+      },
+      "then": {
+        "properties": {
+          "id": {
+            "enum": [
+              "openfdd.util-interval",
+              "openfdd.util-monthly"
+            ]
+          }
+        }
       }
     }
   ],

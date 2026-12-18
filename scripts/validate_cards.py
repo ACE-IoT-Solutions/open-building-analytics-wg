@@ -94,6 +94,11 @@ def validate(root=ROOT):
         )
         if card["specVersion"] not in readable:
             errors.append(f"{label}: specVersion is not supported by spec compatibility")
+        if "utilitySIAggregate" in card["pipeline"]:
+            from scripts.utility_si_metadata import validate_card as validate_utility_si
+
+            errors.extend(f"{label}: utility SI: {e}" for e in validate_utility_si(path, root))
+            continue
         if "condenserWaterPrimary" in card["pipeline"]:
             from scripts.cw_primary.validate import validate_card as validate_cw_primary
 

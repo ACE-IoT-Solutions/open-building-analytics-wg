@@ -2,6 +2,26 @@ import type { Rule as GeneratedRule } from "./generated/cards";
 export type { RuleIndex } from "./generated/cards";
 
 export type Rule = GeneratedRule & {
+  utilitySIPresentation?: {
+    profileId: string;
+    conformanceLevel: 1;
+    coverage: string;
+    historyRolesOptional: true;
+    relatedInputs: string[];
+    readiness: string;
+    examples: {
+      id: string;
+      title: string;
+      kind: string;
+      basis: unknown;
+      inputFormat: string;
+      links: Record<string, string>;
+      requestJson: string;
+      expectedJson: string;
+      typedSqlJson: string;
+      sha256: Record<string, string>;
+    }[];
+  };
   condenserWaterPresentation?: {
     profileId: string;
     flow: { steps: string[]; disclosure: string };
@@ -89,6 +109,7 @@ export type CanonicalRule = Rule & {
     | { minimumOutdoorAir: unknown }
     | { chilledWaterLowDelta: unknown }
     | { condenserWaterPrimary: unknown }
+    | { utilitySIAggregate: unknown }
   >;
 };
 /** Metadata distinction only; never evaluate source AST or timing in the browser. */
@@ -103,6 +124,7 @@ export function isCanonicalRule(rule: Rule): rule is CanonicalRule {
     !("resetTrim" in rule.pipeline) &&
     !("minimumOutdoorAir" in rule.pipeline) &&
     !("chilledWaterLowDelta" in rule.pipeline) &&
-    !("condenserWaterPrimary" in rule.pipeline)
+    !("condenserWaterPrimary" in rule.pipeline) &&
+    !("utilitySIAggregate" in rule.pipeline)
   );
 }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UtilitySIVectors from "./UtilitySIVectors.vue";
 import ChilledWaterVectors from "./ChilledWaterVectors.vue";
 import type { Rule } from "../lib/content";
 defineProps<{ rule: Rule }>();
@@ -14,8 +15,12 @@ function download(value: unknown, filename: string) {
 }
 </script>
 <template>
+  <UtilitySIVectors
+    v-if="rule.utilitySIPresentation"
+    :presentation="rule.utilitySIPresentation"
+  />
   <ChilledWaterVectors
-    v-if="rule.chilledWaterPresentation"
+    v-else-if="rule.chilledWaterPresentation"
     :presentation="rule.chilledWaterPresentation"
   />
   <template v-else-if="rule.resetTrimVectors"

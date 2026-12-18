@@ -51,13 +51,13 @@ def generated_szvav_public_literal(relative: Path) -> bool:
     )
 
 
-# Generated0.7 metadata; roles originate in the CW migration at84610f1d.
-# The schema additionally uses scripts/source_sql_schema.py's exact SQL12 whole-document
-# proposal, archived in docs/plans/source-sql-admission-20261218/_generated.
+# Generated0.7 metadata, including the exact two-role utility addition and closed
+# aggregate schema branch. Their whole-document witnesses and foreign inverses are
+# archived in docs/evidence/utility-si-canonical-integration-20261218/_generated.
 # Exact reviewed bytes only; authored generators remain checked.
 CW_METADATA = {
-    "spec/rule-card.schema.json": "52cfd6b3bf957485e21ca10cd8723d4cde975a964d24b4dd252fa2240ebcc381",
-    "spec/roles/oba-roles.json": "0a0fae6aab0ea5f5449b881d82278afc5ec9dd8100ebb1fb316aece6a0df824f",
+    "spec/rule-card.schema.json": "b77be9a0388de9e59f72de80f95ad9e4ca2b58225cd580dc2f0f34b1cc562b21",
+    "spec/roles/oba-roles.json": "0c9e5aefe3cad878087a08b7d325fee79379d4f01cdd1803a75233bc33a26f56",
 }
 
 

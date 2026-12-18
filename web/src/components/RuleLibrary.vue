@@ -4,7 +4,7 @@ import {
   emptyFilters,
   filterRules,
   loadCatalog,
-  missingRoles,
+  columnReadiness,
   type Catalog,
 } from "../lib/catalog";
 import RuleStatusBadge from "./RuleStatusBadge.vue";
@@ -116,7 +116,7 @@ onMounted(async () => {
             v-model="filters.role"
             aria-label="Requires role"
           >
-            <option value="">Any required role</option>
+            <option value="">Any declared role</option>
             <option
               v-for="role in catalog.roles"
               :key="role.name"
@@ -186,7 +186,7 @@ onMounted(async () => {
         </div>
         <label class="columns-only"
           ><input v-model="filters.columnsOnly" type="checkbox" />Show only
-          cards with all required columns selected</label
+          cards whose required history columns can be matched</label
         >
       </details>
       <p class="catalog-count" role="status" aria-live="polite">
@@ -217,11 +217,7 @@ onMounted(async () => {
             v-if="selectedColumns.length || filters.columnsOnly"
             class="column-result"
           >
-            {{
-              missingRoles(rule, columns).length
-                ? `Missing declared columns: ${missingRoles(rule, columns).join(", ")}`
-                : "All declared columns selected; qualified bindings and usable evidence still need checking."
-            }}
+            {{ columnReadiness(rule, columns) }}
           </p>
           <p><a :href="rule.links.family">Family scope and limits</a></p>
         </article>

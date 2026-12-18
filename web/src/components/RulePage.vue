@@ -99,7 +99,13 @@ watch(
       <h2>When to assess</h2>
       <p>{{ rule.applicability.limitations }}</p>
       <p>
-        {{ "vpacc" in rule.pipeline ? "Eligibility" : "Run proof" }}:
+        {{
+          "utilitySIAggregate" in rule.pipeline
+            ? "Input contract"
+            : "vpacc" in rule.pipeline
+              ? "Eligibility"
+              : "Run proof"
+        }}:
         {{ rule.applicability.requiredGates.join(", ") }}
       </p>
       <details v-if="rule.family === 'g36.mzvav'">
@@ -186,6 +192,11 @@ watch(
         <p v-else-if="'chilledWaterLowDelta' in rule.pipeline">
           This profile returns aggregates without sample states. History and
           bound series use separate adapters; availability appears below.
+        </p>
+        <p v-else-if="'utilitySIAggregate' in rule.pipeline">
+          This distinct SI aggregate profile has complete typed Level1 outcomes.
+          It defines no raw/confirmed series, measured duration or healthy
+          state. The PG-backed wrapper is not native Python arithmetic.
         </p>
         <p v-else-if="'minimumOutdoorAir' in rule.pipeline">
           This outdoor-air procedure produces one exact source aggregate. Its
@@ -352,6 +363,7 @@ watch(
           !('minimumOutdoorAir' in rule.pipeline) &&
           !('chilledWaterLowDelta' in rule.pipeline) &&
           !('condenserWaterPrimary' in rule.pipeline) &&
+          !('utilitySIAggregate' in rule.pipeline) &&
           rule.family !== 'g36.fcu' &&
           !('vpacc' in rule.pipeline) &&
           rule.vectors.length &&
@@ -369,6 +381,7 @@ watch(
           !('minimumOutdoorAir' in rule.pipeline) &&
           !('chilledWaterLowDelta' in rule.pipeline) &&
           !('condenserWaterPrimary' in rule.pipeline) &&
+          !('utilitySIAggregate' in rule.pipeline) &&
           rule.family !== 'g36.fcu' &&
           !(
             'vpacc' in rule.pipeline &&

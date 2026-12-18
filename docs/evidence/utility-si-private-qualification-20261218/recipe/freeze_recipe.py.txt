@@ -1,0 +1,86 @@
+"""Saved-only content-addressed SI proof index; never loads pickle/SDK/SQL."""
+from pathlib import Path
+import hashlib,json,os,stat,zipfile
+P=Path(__file__).parent
+F=Path('/tmp/oba-utility-si-profile-final1-precall-20261218')
+T=Path('/private/tmp/oba-utility-si-profile-manufacture-corrected1-first-20261218')
+def sha(data):return hashlib.sha256(data).hexdigest()
+def save(n,d):(P/n).write_text(json.dumps(d,indent=2)+'\n')
+objects={};logical={};ziprows={}
+def blob(path):
+ data=path.read_bytes();digest=sha(data);objects.setdefault(digest,{'source':str(path),'bytes':len(data),'sha256':digest});return digest
+# Real artifact archives are preserved literally, deduplicating identical rebuilt wheels.
+for phase in ('default','private'):
+ for folder in ('-dist','-rebuilt'):
+  for file in sorted((T/(phase+folder)).iterdir()):
+   if not file.is_file():continue
+   digest=blob(file);logical['artifacts/'+phase+folder+'/'+file.name]={'kind':'file','mode':stat.S_IMODE(file.stat().st_mode),'bytes':file.stat().st_size,'sha256':digest,'payload':{'object':digest}}
+   if file.suffix=='.whl':
+    with zipfile.ZipFile(file) as z:
+     for name in z.namelist():
+      if name.endswith('/'):continue
+      data=z.read(name);ziprows.setdefault((sha(data),len(data)),{'archiveObject':digest,'member':name})
+def add(name,path):
+ assert name not in logical,name
+ st=path.lstat()
+ if stat.S_ISLNK(st.st_mode):logical[name]={'kind':'symlink-descriptor','mode':stat.S_IMODE(st.st_mode),'target':os.readlink(path)};return
+ if stat.S_ISDIR(st.st_mode):logical[name]={'kind':'directory','mode':stat.S_IMODE(st.st_mode)};return
+ assert stat.S_ISREG(st.st_mode),path
+ data=path.read_bytes();digest=sha(data);payload=ziprows.get((digest,len(data)))
+ if payload is None:payload={'object':blob(path)}
+ logical[name]={'kind':'file','mode':stat.S_IMODE(st.st_mode),'bytes':len(data),'sha256':digest,'payload':payload}
+def tree(label,root,skip=()):
+ assert root.is_dir(),root
+ for folder,dirs,files in os.walk(root,followlinks=False):
+  base=Path(folder);relative=base.relative_to(root)
+  dirs[:]=[n for n in dirs if not (not relative.parts and n in skip)]
+  for n in dirs[:]:
+   child=base/n
+   if child.is_symlink():add(label+'/'+str(child.relative_to(root)),child);dirs.remove(n)
+  if relative.parts:add(label+'/'+str(relative),base)
+  for n in files:add(label+'/'+str((base/n).relative_to(root)),base/n)
+source_dirs={
+ 'source/final1':F,
+ 'source/closure-successor':Path('/tmp/oba-utility-si-manufacture-closure-successor-20261218'),
+ 'source/gate17':Path('/tmp/oba-utility-si-installed-gate17-precall-20261218'),
+ 'source/native-first':Path('/tmp/oba-utility-si-native20-installed-precall-20261218'),
+ 'source/native-corrected1':Path('/tmp/oba-utility-si-native20-observer-corrected1-precall-20261218')}
+for label,root in source_dirs.items():tree(label,root)
+# No 751MB contexts, caches or redundant unpacked sdists; complete custody ledgers retained.
+for label,root in [('manufacture/failed-first',Path('/private/tmp/oba-utility-si-profile-manufacture-first-20261218')),('manufacture/cow-corrected1',T)]:
+ tree(label,root,('context','cache','tmp','default-sdist','private-sdist','default-site','private-site','default-dist','private-dist','default-rebuilt','private-rebuilt'))
+for phase in ('default','private'):tree('installed/'+phase,T/(phase+'-site'))
+for label,root in [('gate17',Path('/private/tmp/oba-utility-si-installed-gate17-first-20261218')),('native/failed-first',Path('/private/tmp/oba-utility-si-native20-first-20261218')),('native/corrected1',Path('/private/tmp/oba-utility-si-native20-observer-corrected1-first-20261218'))]:
+ tree('actual/'+label,root,('db','socket'))
+ if(root/'db').is_dir():
+  for n in ('postgresql.conf','pg_hba.conf','pg_ident.conf','PG_VERSION'):
+   if(root/'db'/n).is_file():add('actual/'+label+'/owned-config/'+n,root/'db'/n)
+for name in ['oba-utility-si-final1-manufacture-launch-first-20261218','oba-utility-si-cow-corrected1-launch-first-20261218','oba-utility-si-installed-gate17-launch-first-20261218','oba-utility-si-native20-launch-first-20261218','oba-utility-si-native20-observer-corrected1-launch-first-20261218','oba-utility-si-cow-installer-metadata-saved-review-20261218','oba-utility-si-installed-gate17-handoff-20261218','oba-utility-si-native20-corrected1-handoff-20261218']:
+ tree('receipts/'+name,Path('/tmp')/name)
+reviews=['oba-utility-si-source-hand-peer-20261218','oba-utility-si-source-hand-final1-peer-20261218','oba-utility-si-final1-manufacture-parent-prereview-20261218','oba-utility-si-build-hook-closure-parent-20261218','oba-utility-si-cow-manufacture-parent-prereview-20261218','oba-utility-si-cow-artifact-parent-review-20261218','oba-utility-si-gate17-parent-prereview-20261218','oba-utility-si-gate17-parent-saved-review-20261218','oba-utility-si-native20-parent-prereview-20261218','oba-utility-si-native20-parent-failure-review-20261218','oba-utility-si-native20-observer-parent-prereview-20261218','oba-utility-si-native20-corrected1-parent-saved-review-20261218']
+for name in reviews:tree('independent-reviews/'+name,Path('/tmp')/name)
+# Complete dependency preimage references, not duplicated unrelated archives.
+refs=[];available={}
+for label,root in [('authenticated-runtime',Path('/tmp/oba-current-root-authenticated-runtime-portable-first-20261218')),('source24-runtime',Path('/tmp/oba-utility-original-source24-portable-first-20261218'))]:
+ receipt=json.loads((root/'receipt.json').read_bytes());m=json.loads((root/'MANIFEST.json').read_bytes());members=m.get('members',m)
+ refs.append({'label':label,'receipt':receipt,'manifestSha256':sha((root/'MANIFEST.json').read_bytes()),'requiredSeparately':True,'notNewScientificCredit':True})
+ add('dependency-references/'+label+'/receipt.json',root/'receipt.json');add('dependency-references/'+label+'/MANIFEST.json',root/'MANIFEST.json')
+ for name,row in members.items():
+  if row.get('kind','file')=='file':available.setdefault((row['sha256'],row['bytes'],row['mode']),{'archive':label,'member':name})
+plan=json.loads((F/'plan.json').read_bytes());native=json.loads(Path('/tmp/oba-utility-si-native20-observer-corrected1-precall-20261218/native-plan.json').read_bytes());deps=dict(native['runtime'])
+for path,row in plan['physicalInputs'].items():
+ if path.startswith(plan['importDependencies']+'/') or path.startswith(plan['tools']+'/') or path.startswith(plan['environment']['PYTHONTZPATH']+'/') or path==plan['uv']:deps[path]=row
+mapping={};supplement=[]
+for path,row in deps.items():
+ key=(row['sha256'],row['bytes'],row['mode']);ref=available.get(key)
+ if ref is None:
+  name='dependency-supplement/'+sha(path.encode())+'/'+Path(path).name;add(name,Path(path));ref={'logicalPayload':name};supplement.append(path)
+ mapping[path]={'pin':row,'preimage':ref}
+save('dependency-references.json',{'archives':refs,'completePhysicalDependencyMap':mapping,'supplementPaths':supplement,'scope':'Required separate archives supply byte preimages only; no unrelated scientific outcome credit.'})
+add('dependency-references.json',P/'dependency-references.json')
+tree('source/advertised-e243-recovered',Path('/tmp/oba-utility-si-advertised-e243-recovered-20261218'))
+for n in ('freeze_recipe.py','seal.py'):add('source/seal-recipe/'+n,P/n)
+save('LOGICAL-INDEX.json',{'scope':'Bounded SI private qualification; profiles defaultNIM, no canonical/global admission','members':logical,'counts':{'logicalEntries':len(logical),'contentObjects':len(objects)},'omittedPhysicalTrees':['751MB original/copied Git contexts (complete fixed-Git+overlay custody indexes retained)','unpacked redundant sdists/caches/raw PGdata/socket (owned configs/stop/runtime/raw results retained)'],'cumulativeAccounting':'gate17PASS + correctednative20PASS + firstnativeAPIobserverfailure; manufacture firstmissingarchive and laterinstallerclassifierterminal1 preserved.'})
+blob(P/'LOGICAL-INDEX.json');objects[sha((P/'LOGICAL-INDEX.json').read_bytes())]['archiveName']='LOGICAL-INDEX.json'
+save('objects.json',objects)
+print(json.dumps({'logicalEntries':len(logical),'objects':len(objects),'objectBytes':sum(v['bytes'] for v in objects.values()),'dependencyPins':len(mapping),'dependencySupplementFiles':len(supplement),'logicalIndexSha256':sha((P/'LOGICAL-INDEX.json').read_bytes())}))
