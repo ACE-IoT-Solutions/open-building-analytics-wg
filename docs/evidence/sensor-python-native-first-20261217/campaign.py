@@ -81,9 +81,11 @@ def main():
         selected=json.loads(selected_raw)
         assert selected['parentManifestSha256']==EXPECTED_MANIFEST
         ids=[row['id'] for row in selected['cases']]
-        assert len(ids)==123 and len(set(ids))==123
-        assert ids==[row['id'] for row in manifest['cases'][1:]]
-        assert selected['cases']==manifest['cases'][1:]
+        start=selected.get('startOrdinal',1)
+        assert type(start) is int and start in [1,21]
+        assert len(ids)==124-start and len(set(ids))==len(ids)
+        assert ids==[row['id'] for row in manifest['cases'][start:]]
+        assert selected['cases']==manifest['cases'][start:]
         frozen=[item for item in frozen if item[0]['id'] in ids]
     sys.path[:0]=[str(source/'packages/python/src'),str(deps)]
     events=[]
