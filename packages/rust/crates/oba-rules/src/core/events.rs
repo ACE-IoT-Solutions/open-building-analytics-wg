@@ -1,11 +1,12 @@
 //! Exact control-event schedule with at most three stack-stored candidates.
+use crate::control_events::MAX_CONTROL_EVENTS;
 pub(super) fn between(
     previous: f64,
     next: f64,
     test: Option<(f64, f64)>,
     mode_expiry: Option<f64>,
-) -> ([f64; 3], usize) {
-    let mut events = [0.; 3];
+) -> ([f64; MAX_CONTROL_EVENTS], usize) {
+    let mut events = [0.; MAX_CONTROL_EVENTS];
     let mut count = 0;
     let mut add = |timestamp| {
         if timestamp > previous && timestamp < next {

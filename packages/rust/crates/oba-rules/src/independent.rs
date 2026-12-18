@@ -202,10 +202,24 @@ impl IndependentState {
     }
     /// Append one role-named observation; missing scalars are unknown evidence.
     pub fn step(&mut self, sample: Sample) -> Result<SampleOutput, String> {
+        self.step_ref(&sample)
+            .map_err(|error| error.message().into())
+    }
+    pub(crate) fn reserve_steps(
+        &mut self,
+        count: usize,
+        timeline: usize,
+    ) -> Result<(), std::collections::TryReserveError> {
+        self.fold.reserve_steps(count, timeline)
+    }
+    pub(crate) fn step_ref(
+        &mut self,
+        sample: &Sample,
+    ) -> Result<SampleOutput, crate::prepared::FoldError> {
         for (target, name) in self.row.iter_mut().zip(self.fold.roles()) {
             *target = sample.values.get(name).copied().flatten();
         }
-        self.fold.step(sample.timestamp, &self.row)
+        self.fold.step_typed(sample.timestamp, &self.row)
     }
     /// Return an owned repeatable snapshot.
     pub fn finish(&self) -> RuleOutput {

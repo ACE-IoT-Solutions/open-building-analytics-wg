@@ -1,11 +1,12 @@
 use super::Plan;
+use crate::control_events::MAX_CONTROL_EVENTS;
 pub(super) fn between(
     plan: &Plan,
     previous: f64,
     next: f64,
     mode_changed: Option<f64>,
-) -> ([f64; 3], usize) {
-    let mut result = [0.; 3];
+) -> ([f64; MAX_CONTROL_EVENTS], usize) {
+    let mut result = [0.; MAX_CONTROL_EVENTS];
     let mut count = 0;
     let mut add = |time: f64| {
         if previous < time && time < next {

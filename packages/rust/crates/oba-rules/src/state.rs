@@ -77,6 +77,27 @@ impl RuleState {
             Self::Independent(s) => s.step(sample),
         }
     }
+    pub(crate) fn reserve_steps(
+        &mut self,
+        count: usize,
+        timeline: usize,
+    ) -> Result<(), std::collections::TryReserveError> {
+        match self {
+            Self::Legacy(state) => state.reserve_steps(count, timeline),
+            Self::MixedAir(state) | Self::Independent(state) => {
+                state.reserve_steps(count, timeline)
+            }
+        }
+    }
+    pub(crate) fn step_ref(
+        &mut self,
+        sample: &Sample,
+    ) -> Result<SampleOutput, crate::prepared::FoldError> {
+        match self {
+            Self::Legacy(state) => state.step_ref(sample),
+            Self::MixedAir(state) | Self::Independent(state) => state.step_ref(sample),
+        }
+    }
     /// Read an owned repeatable snapshot; the final row holds no forward duration.
     pub fn finish(&self) -> RuleOutput {
         match self {
