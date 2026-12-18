@@ -1,1 +1,1 @@
-const CONTRACT_SHA: &str = "8707d1b332c9666d8ace4e56dcac0db3ff8a3f63693e586c99473585ba78b57d";
+const CONTRACT_SHA: &str = "7fc16b54b54dc03ceade0b608e0e6123accaaa4005a5800c9f175904f9378afc";

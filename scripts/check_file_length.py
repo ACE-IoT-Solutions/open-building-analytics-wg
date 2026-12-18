@@ -51,10 +51,12 @@ def generated_szvav_public_literal(relative: Path) -> bool:
     )
 
 
-# Generated0.7 metadata, scripts/cw_primary/migration_draft.py at84610f1d.
+# Generated0.7 metadata; roles originate in the CW migration at84610f1d.
+# The schema additionally uses scripts/aircx_sql_schema.py's reviewed whole-document
+# proposal (exact seventeen SQL paths), archived in the SQL production source packet.
 # Exact reviewed bytes only; authored generators remain checked.
 CW_METADATA = {
-    "spec/rule-card.schema.json": "ff610b3ab599ede9885a6c06016664f7b89ee191e30554d4fc7ccc85b66ef1fc",
+    "spec/rule-card.schema.json": "c9180f27ac9b74c961ce036234e642b8b2ec8c7bc675cf0cb0fac53c8dd77ac3",
     "spec/roles/oba-roles.json": "0a0fae6aab0ea5f5449b881d82278afc5ec9dd8100ebb1fb316aece6a0df824f",
 }
 

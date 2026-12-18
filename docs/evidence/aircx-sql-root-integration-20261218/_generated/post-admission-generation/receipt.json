@@ -1,0 +1,97 @@
+{
+  "commands": [
+    {
+      "name": "rust-bundle",
+      "argv": [
+        "uv",
+        "run",
+        "--no-sync",
+        "python",
+        "scripts/sync_rust_package.py"
+      ],
+      "exit": 0,
+      "streams": [
+        {
+          "stream": "stdout",
+          "path": "rust-bundle.stdout.log.gz",
+          "rawSha256": "9cef83dc29ad6c555eeb20972be257406d2933ad3a101ccaa4b3ae711599ccd0",
+          "rawBytes": 36,
+          "storedSha256": "33d886ff9856f47008343ad237d53194333cb53f8a6f8b26176f067fdc6da4ea"
+        },
+        {
+          "stream": "stderr",
+          "path": "rust-bundle.stderr.log.gz",
+          "rawSha256": "9fd3050b00bb2588cddffced4ff52a86f0198d3007fe30832d605fc6cb313023",
+          "rawBytes": 173,
+          "storedSha256": "d6a364718346bdd9c04bbcd3160ac51a15e0e36bdecf3896bf80da830039702a"
+        }
+      ]
+    },
+    {
+      "name": "web-types",
+      "argv": [
+        "npm",
+        "--prefix",
+        "web",
+        "run",
+        "types:generate"
+      ],
+      "exit": 0,
+      "streams": [
+        {
+          "stream": "stdout",
+          "path": "web-types.stdout.log.gz",
+          "rawSha256": "30f598ed5af9a57ee8f335b0e3462eb8dfe5ac50aabb5c7a9024f69b25a14f09",
+          "rawBytes": 160,
+          "storedSha256": "8e4d8a8c63f4fc50857fc40f50c5f3411980fbbb5376780e560b2066d0f09ed9"
+        },
+        {
+          "stream": "stderr",
+          "path": "web-types.stderr.log.gz",
+          "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "rawBytes": 0,
+          "storedSha256": "ac73670af3abed54ac6fb4695131f4099be9fbe39d6076c5d0264a6bbdae9d83"
+        }
+      ]
+    },
+    {
+      "name": "r-mirrors",
+      "argv": [
+        "podman",
+        "run",
+        "--rm",
+        "--name",
+        "oba-aircx-r-card-sync-20261218-1",
+        "--network",
+        "none",
+        "--entrypoint",
+        "Rscript",
+        "-v",
+        "/private/tmp/oba-native-profiles-sql-portal-integration-20261216:/src:rw",
+        "-w",
+        "/src",
+        "sha256:4f83f7b8d585507be79c0793ed5698c425a96b342d283655319b32f90c2ee37e",
+        "packages/r/tools/sync-cards.R",
+        "/src"
+      ],
+      "exit": 0,
+      "streams": [
+        {
+          "stream": "stdout",
+          "path": "r-mirrors.stdout.log.gz",
+          "rawSha256": "cbc0e39126c5cea025896d13c59cec66a78c985de0b2252bfa2a6a86aac5fa2b",
+          "rawBytes": 84,
+          "storedSha256": "e649042e7188f21409fecb1724d5755c6e60fbeb9c5ea68f4f98279cf46f1286"
+        },
+        {
+          "stream": "stderr",
+          "path": "r-mirrors.stderr.log.gz",
+          "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "rawBytes": 0,
+          "storedSha256": "ac73670af3abed54ac6fb4695131f4099be9fbe39d6076c5d0264a6bbdae9d83"
+        }
+      ]
+    }
+  ],
+  "scope": "Generate literal bundle/types/card mirrors with owned tools; no scientific evaluation"
+}

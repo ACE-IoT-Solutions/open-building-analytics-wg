@@ -1,3 +1,3 @@
 """Generated metadata digest only; no fault logic."""
 
-CONTRACT_SHA = "8707d1b332c9666d8ace4e56dcac0db3ff8a3f63693e586c99473585ba78b57d"
+CONTRACT_SHA = "7fc16b54b54dc03ceade0b608e0e6123accaaa4005a5800c9f175904f9378afc"
