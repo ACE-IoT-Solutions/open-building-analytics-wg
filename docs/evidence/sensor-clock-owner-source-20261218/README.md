@@ -113,3 +113,15 @@ or detector replay is proposed. Source and peer review of the completed provider
 callback, logical-index owner, exact controls/actor and closed DATA is required
 before any component call. The remaining accepted-string resolver and scalar
 Timestamp paths cannot be replaced by an ISO-only or canonical-name restriction.
+
+
+## Source-only threshold correction
+
+The a63 proposal used an unbounded Python subtraction for `last_cached_wall`.
+Independent review identified that Source stores this threshold as int64_t; a
+sentinel-only table with a future rule can wrap the threshold and select a
+different branch. The unexecuted successor now preserves that representation
+explicitly. Four literal integer worksheets cover all units without calling the
+helper or provider. Reachability in the pinned599 DATA is not inferred, and this
+is not an observed detector mismatch. All original a63 proposal/reviewer files
+remain preserved. The no-twin route remains a separate explicit NaT threshold.

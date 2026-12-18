@@ -70,7 +70,10 @@ class TransitionTable:
     def last_cached_wall(self) -> int:
         if not self.cached:
             return NAT
-        return self.transitions[-1] - 43200 * PER_SECOND[self.unit]
+        # Source stores the threshold in int64_t; retaining an unbounded
+        # Python integer would change the route for an overflowing threshold.
+        raw = self.transitions[-1] - 43200 * PER_SECOND[self.unit]
+        return (raw + (1 << 63)) % (1 << 64) - (1 << 63)
 
     def offset_at_utc(self, value: int) -> int:
         return self.offsets[bisect_right(self.transitions, value) - 1]
