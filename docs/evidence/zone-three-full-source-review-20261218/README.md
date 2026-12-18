@@ -48,6 +48,16 @@ API or database calls. This verifies the bounded full-pipeline cohort; canonical
 bindings, catalog admission, arbitrary input domains and other languages remain open.
 The [full61 receipts](_generated/full61) preserve the frozen command and independent checks.
 
+The portable proof is retained externally as `zone-three-full61-proof.tar.gz`
+(154,374,891 bytes; SHA256
+`7cec15fd4b85e5f616e0bdb8b2b98dfe4fadf0c8db81f9ccda676762541dffd7`).
+Parent review streamed all 7,485 payload members plus the exact manifest, checking
+safe unique regular paths, hashes, sizes and transport modes. It then checked all
+9,052 logical original paths, including all 1,083 actual files, all runtime bytes and
+the complete packet. Per-path modes and symlink descriptions are retained separately;
+transport objects use mode 0644 and are not a directly runnable extraction claim.
+The [portable receipts](_generated/portable) retain the inventory and independent review.
+
 Receipts, exact diffs, bounded before/proposed source, immutable hand bodies and Source
 line witnesses are retained in [_generated](_generated). Rules remain educational
 reference screening logic, not commissioned controls.
