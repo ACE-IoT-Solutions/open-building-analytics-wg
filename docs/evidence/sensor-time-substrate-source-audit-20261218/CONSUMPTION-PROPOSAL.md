@@ -26,3 +26,17 @@ separately pinned. Do not replace weather integer-array difference/division.
 Scalar Timedelta/Timestamp APIs and unrelated schedule/WX1 code remain outside
 this primitive's scope. Any new code/source index or scientific regression epoch
 must be explicit; current124 remains only its observed source/runtime evidence.
+
+The separate `duration_integration_proposed.py` now makes the internal Series
+packaging concrete. Its total_seconds function AST is identical to the original
+unexecuted primitive. The wrapper reads actual timedelta storage/unit after the
+existing subtraction/diff, then uses the actual Series index/name and the same
+Series.__finalize__ packaging present in both pinned accessor sources. It accepts
+only the owned internal Series, not a new arbitrary caller dataframe API. The
+three exact future replacements are in `consumption-proposed.patch`; no package
+file was edited. The Source accessor does not use native2's extra _is_copy marker.
+
+Source review and frozen80 primitive evidence still precede any calls or wiring.
+Separate internal packaging controls must retain duplicate/unsorted labels,
+name/attributes, units, NaT and read-only source buffers. This does not qualify
+the preceding pandas2 datetime subtraction, constructor or timezone conversion.
