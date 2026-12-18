@@ -65,12 +65,14 @@ Source-only metadata tests cover exact pairs/R chain, mixed/missing/forged metad
 per-condition and foreign paths, whole-schema inverse, original454 membership, saved-first
 malformed output and declared dependency ranges. First sparse-checkout setup failures and test
 typing/authoring corrections are retained separately; they are not numerical failures.
-The final direct suite has14 passing tests; scoped Ruff, Pyrefly and authored-length checks pass.
+The initial direct suite has14 passing tests; scoped Ruff, Pyrefly and authored-length checks pass.
 `_generated/checks` preserves the original log bytes in lossless gzip members (no trimming) and records and bounded execution receipt. Two older historical
 smoke tests advance after the strict R12 composition repair but stop at the preexisting RESET
 support assertion112 versus current115 preceding cards: the three new primary-CW IDs need their
 own authenticated historical projection. Root owns that separate fix and transitive closure.
 No historical count/hash was changed or bypassed here; required downstream checks remain pending.
+
+The installed authority gate also authenticates the full695-member frozen inventory and exact682 runtime subset without Git. Six further no-Git/missing/changed/duplicate/subset/source controls pass; producer Git extraction remains a separate manufacturer operation. The603 R calendar members include README plus602 DATA files.
 
 No artifact build, installed candidate call, database producer or original oracle was invoked
 in this batch. After Root's source/application review, a fresh exact ordinary-source package,

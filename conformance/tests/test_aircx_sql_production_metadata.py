@@ -222,3 +222,44 @@ def test_existing_r12_historical_guard_and_complete_fixture_closure(tmp_path):
     assert not preserves_metadata(tmp_path, relative, CARD_PINS["sched-1"])
     with pytest.raises(ValueError):
         r12_paths(tmp_path)
+
+
+def test_ordinary_archive_authority_gate_requires_no_git(tmp_path, monkeypatch):
+    from packages.sql.harness import aircx_artifact as artifact
+
+    source = ROOT / sql.PLAN / "source-control-pins.json"
+    target = tmp_path / sql.PLAN / source.name
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(source.read_bytes())
+    monkeypatch.setattr(artifact.subprocess, "run", lambda *a, **k: pytest.fail("Git/runtime call"))
+    rows = artifact.authority_members(tmp_path)
+    assert len(rows) == 682 and len({r["path"] for r in rows}) == 682
+    assert sum(r["path"].startswith("packages/r/inst/aircx/") for r in rows) == 603
+    target.write_bytes(target.read_bytes() + b" ")
+    with pytest.raises(ValueError):
+        artifact.authority_members(tmp_path)
+
+
+@pytest.mark.parametrize("kind", ["missing", "changed", "duplicate", "subset", "source"])
+def test_archive_authority_missing_or_forged_inventory_refuses(tmp_path, kind):
+    from packages.sql.harness.aircx_artifact import authority_members
+
+    source = ROOT / sql.PLAN / "source-control-pins.json"
+    target = tmp_path / sql.PLAN / source.name
+    target.parent.mkdir(parents=True, exist_ok=True)
+    value = json.loads(source.read_bytes())
+    if kind == "missing":
+        with pytest.raises(OSError):
+            authority_members(tmp_path)
+        return
+    if kind == "changed":
+        value["members"][0]["sha256"] = "0" * 64
+    elif kind == "duplicate":
+        value["members"][1] = value["members"][0]
+    elif kind == "subset":
+        value["members"] = value["members"][:-1]
+    else:
+        value["source"] = "unknown"
+    target.write_text(json.dumps(value))
+    with pytest.raises(ValueError):
+        authority_members(tmp_path)
