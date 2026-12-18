@@ -47,3 +47,17 @@ Original source-error facts and prospective typed-wire refusals are separate.
 Meaningful boundary/poison/default gates, CSV/JSON fidelity, independent hand and
 installed qualification follow source checkpoint review. First genuine mismatch
 stops, preserving all raw output; no expected/tolerance/oracle repair.
+
+## Index ownership amendment before additional source calls
+
+The original44 wire records retained caller `index` and series values; trusted
+saved-only inspection of all43 original objects confirms every nonnull raw,
+confirmed and plot series index equals that caller. Sidecars remain separate,
+without rewriting the old archive/expected/body. New observer records each actual
+series index immediately after its pickle and before projection. A legitimate
+sorted/merged index remains its own clock. Native API proposal adds `seriesIndices`
+(raw, confirmed, plots, debug) alongside caller `index`: datetime storage keeps
+actual unit/timezone/signed64 ticks and name; non-datetime labels keep typed
+integer/floatbits/string/Boolean/null values and dtype/name. Old complete body
+comparisons stay exact on the original projection with independent sidecar
+comparison. Additional original-source outputs own both projections explicitly.

@@ -25,7 +25,8 @@ def main():
     # Reuse reviewed construction/verification helpers as observer source only.
     actors = Path('/tmp/oba-openfdd-sensor-reference-first-20261217/actors')
     source, deps = Path(env['sourceRoot']), Path(env['dependencyRoot'])
-    sys.path[:0] = [str(actors), str(source), str(deps)]
+    sys.path[:0] = [str(Path(__file__).resolve().parent), str(actors), str(source), str(deps)]
+    from index_records import result_indices
     from preflight_imports import verify
     from pandas_reference import frame, IDS
     before_source = verify(source, Path(env['sourceManifest']))
@@ -98,6 +99,8 @@ def main():
                     with (case / ('frame-'+str(i)+'.pickle')).open('xb') as stream:
                         pickle.dump(actual, stream, protocol=5)
                         stream.flush()
+                    (case / ('frame-'+str(i)+'-actual-indices.json')).write_text(
+                        json.dumps(result_indices(actual,pd,np), indent=2)+'\n')
                     body = actual.to_dict()
                     assert len(body) == 16
                     if actual.debug is not None:
