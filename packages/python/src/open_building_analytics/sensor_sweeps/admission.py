@@ -14,7 +14,7 @@ from typing import Any
 from .contracts import PATHS, PROFILES, RULES, SweepError, profile, selection
 
 OWNER = Path(__file__).parent
-CONTRACTS_SHA = "113115d0782a7de204abebc54a29125c50bd2d04671f87c1f291cd90f6782a3e"
+CONTRACTS_SHA = "804ea356de814f00d5c5a3a5dc2f239f78f043b99b27a327f431b98e9194710e"
 MESSAGE = "Native sensor metadata is invalid"
 
 

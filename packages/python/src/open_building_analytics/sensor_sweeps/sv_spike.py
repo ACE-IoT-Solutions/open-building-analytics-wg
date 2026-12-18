@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 
 from .context import SweepContext
+from .duration import series_seconds
 from .timeline import false_mask
 
 
@@ -22,7 +23,7 @@ def masks(context: SweepContext) -> dict:
         if len(history) > 1:
             jumps = history.diff().abs()
             eligible = (
-                history.index.to_series().diff().dt.total_seconds() <= cap
+                series_seconds(history.index.to_series().diff()) <= cap
                 if isinstance(history.index, pd.DatetimeIndex)
                 else context.poll <= cap
             )
