@@ -125,3 +125,14 @@ explicitly. Four literal integer worksheets cover all units without calling the
 helper or provider. Reachability in the pinned599 DATA is not inferred, and this
 is not an observed detector mismatch. All original a63 proposal/reviewer files
 remain preserved. The no-twin route remains a separate explicit NaT threshold.
+
+
+The unlinked `clock_calendar_proposed.py` now supplies an integer Gregorian
+decomposition and a private SourceStamp label shell. It retains the real year,
+uses Source's1970/1972 shell only for representation, preserves nanosecond ISO
+formatting and lets the actual provider see the corresponding Source-like
+Python/C datetime fields and toordinal behavior. It does not impose a year gate,
+parse scalar Timestamp strings, or run native pandas localization. Its source
+has been formatted/linted/compiled only; no module, constructor or method ran.
+Extended-unit constructor conversions and the complete provider policy remain
+explicit component obligations before wiring or parity credit.
