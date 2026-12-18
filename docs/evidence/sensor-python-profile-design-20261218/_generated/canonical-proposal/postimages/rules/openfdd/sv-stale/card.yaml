@@ -1,0 +1,185 @@
+{
+  "id": "openfdd.sv-stale",
+  "family": "openfdd",
+  "title": "Open-FDD pandas profile: Unobserved sensor tails beyond the declared source silence threshold",
+  "revision": 1,
+  "status": "draft",
+  "specVersion": "0.7.0",
+  "sources": [
+    {
+      "id": "openfdd-5.1.0",
+      "locator": "16b34032255f76fc4ff527c094c1b63f6f7085bd:open_fdd/rules/sensor_sweep_catalog.py and cookbook_catalog.py",
+      "basis": "open-source-code"
+    },
+    {
+      "id": "oba-original",
+      "locator": "docs/evidence/openfdd-sensor-sweeps-source-hand-20261217; original28 hand and closed124 source/native qualification",
+      "basis": "oba-original"
+    }
+  ],
+  "derivedFrom": [
+    "Open-FDD SV-STALE pandas product at16b34032"
+  ],
+  "variants": [],
+  "licenceNote": "Pinned Open-FDD source is MIT-attributed. This original educational explanation does not reproduce licensed guideline material.",
+  "equipment": [
+    "source-declared-supported-equipment-kind"
+  ],
+  "category": "sensor",
+  "applicability": {
+    "operatingStates": [
+      "Literal source proof/context and per-rule sensor allowlists"
+    ],
+    "requiredGates": [
+      "Explicit declared frame/index/quantity/unit context; no single sensor role universally required"
+    ],
+    "limitations": "Named source profile only. All global capabilities remain unavailable. Source result states do not define a standardized classifier or global healthy-equipment verdict. Caller index and actual series clocks remain separate; no streaming or arbitrary dataframe-subclass claim."
+  },
+  "roles": {
+    "required": [],
+    "optional": []
+  },
+  "parameters": [],
+  "logic": {
+    "kind": "procedural",
+    "steps": [
+      "Measure missing-data tails within the declared observation interval. Staleness is independent of value constancy and motor proof, while the original all-missing early result remains unchanged.",
+      "Preserve source role aliases, point/quantity precedence, proof, quality and weather context.",
+      "Preserve nullable masks, completed holds and confirmation. Fault hours use the maximum per-role confirmed duration while source fault percentage retains its separate generic preoverride calculation.",
+      "Return the complete sixteen-field original result and actual indexed arrays. An approved source-origin refusal rejects the whole batch atomically."
+    ],
+    "cdlReason": "No portable global/source-product streaming representation is admitted."
+  },
+  "math": {
+    "latex": "\\mathrm{result}=\\mathrm{SourceProduct}_{SV-STALE}(\\mathrm{history},\\mathrm{declaredContext})",
+    "symbols": [
+      {
+        "symbol": "history",
+        "meaning": "Original ordered/indexed sensor observations and declared source units; individual predicates are in the per-ID native source.",
+        "unit": "source-declared"
+      }
+    ]
+  },
+  "pipeline": {
+    "sourceSensorSweeps": {
+      "profileId": "openfdd-sv-stale-pandas-16b34032-v1",
+      "policyId": "openfdd-sensor-sweeps-16b34032-pandas-product-v1",
+      "sourceCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd",
+      "outputContractId": "oba-openfdd-sv-indexed-product-v1",
+      "outputSchema": {
+        "path": "spec/sensor-sweeps/v1/response.schema.json",
+        "sha256": "eb4ff2c53bb28cfd1234ae4a69e283897cdcded92bf93e61accb8a3006f63c7d"
+      },
+      "authorityIndex": {
+        "path": "spec/sensor-sweeps/v1/authority-index.json",
+        "sha256": "f981146e28dbbab0ecea7ceaf54a1182c464da2d687c49c859d441679b0a2995"
+      },
+      "membershipManifest": {
+        "path": "spec/evaluation-profiles/_generated/sensor-pandas-v1/stale.json",
+        "sha256": "42be29837d445b9380de5c44ac2a37561bd8b64ba599d6b669164385013d9b2f"
+      },
+      "sourceSensorAllowlist": [
+        "outdoor_air_intake_temperature",
+        "mixed_air_temperature",
+        "zone_air_temperature",
+        "return_air_temperature",
+        "discharge_air_temperature",
+        "supply_chilled_water_temperature",
+        "return_chilled_water_temperature",
+        "supply_hot_water_temperature",
+        "return_hot_water_temperature",
+        "outdoor_air_intake_relative_humidity",
+        "return_air_relative_humidity",
+        "zone_air_relative_humidity",
+        "mixed_air_relative_humidity",
+        "discharge_air_relative_humidity",
+        "discharge_air_static_pressure",
+        "discharge_air_volume_flow_rate"
+      ],
+      "everyListedRoleRequired": false,
+      "unitsContract": "Literal source-declared SI/scaled-SI units, including degC, %RH, Pa, L/s and kW; no global canonical unit conversion",
+      "execution": "completed-batch-pandas-product"
+    }
+  },
+  "outputs": {
+    "kind": "indexed-native-source-product",
+    "schema": "spec/sensor-sweeps/v1/response.schema.json",
+    "outputContractId": "oba-openfdd-sv-indexed-product-v1",
+    "conformanceLevel": 2
+  },
+  "summary": "Measure missing-data tails within the declared observation interval. Staleness is independent of value constancy and motor proof, while the original all-missing early result remains unchanged. Educational reference screening logic, not commissioned controls.",
+  "whyItMatters": "Sensor evidence helps prioritize inspection while preserving missing/proof/quality limits. A pass is not a safety or equipment-health guarantee.",
+  "likelyCauses": [
+    "Source-quality or sensor behavior requiring contextual investigation"
+  ],
+  "falsePositiveNotes": [
+    "Check declared units, point association, observation clock, operating proof and source-specific thresholds before acting."
+  ],
+  "figures": [],
+  "workedExample": "sv-stale-healthy",
+  "implementations": {
+    "python": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": false,
+      "reason": "Only separately named source-product profiles are proposed.",
+      "notes": "No global canonical contract or streaming capability is admitted.",
+      "profiles": {
+        "openfdd-sv-stale-pandas-16b34032-v1": {
+          "schemaVersion": "oba-profile-capability-v3",
+          "profileId": "openfdd-sv-stale-pandas-16b34032-v1",
+          "outputContractId": "oba-openfdd-sv-indexed-product-v1",
+          "conformanceLevel": 2,
+          "seriesSemantics": "source-screening-booleans",
+          "status": "not_implemented",
+          "path": null,
+          "authorityId": "oba-openfdd-sv-pandas-hand-source-20261217-v1",
+          "membershipManifest": {
+            "path": "spec/evaluation-profiles/_generated/sensor-pandas-v1/stale.json",
+            "sha256": "42be29837d445b9380de5c44ac2a37561bd8b64ba599d6b669164385013d9b2f"
+          }
+        }
+      }
+    },
+    "rust": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": false,
+      "reason": "Only separately named source-product profiles are proposed.",
+      "notes": "No global canonical contract or streaming capability is admitted."
+    },
+    "sql": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": false,
+      "reason": "Only separately named source-product profiles are proposed.",
+      "notes": "No global canonical contract or streaming capability is admitted."
+    },
+    "r": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": false,
+      "reason": "Only separately named source-product profiles are proposed.",
+      "notes": "No global canonical contract or streaming capability is admitted."
+    },
+    "axon": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": false,
+      "reason": "Only separately named source-product profiles are proposed.",
+      "notes": "No global canonical contract or streaming capability is admitted."
+    },
+    "cdl": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": false,
+      "reason": "Only separately named source-product profiles are proposed.",
+      "notes": "No global canonical contract or streaming capability is admitted."
+    }
+  },
+  "reviewers": [],
+  "nextChecks": [
+    "Independent review and actual positive installed/public qualification before canonical profile admission.",
+    "Close prospective integer and wider timezone data/provider boundaries without narrowing the approved source domain."
+  ]
+}
