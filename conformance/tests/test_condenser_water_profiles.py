@@ -38,6 +38,14 @@ AFTER = ROOT / "docs/plans/cw3-primary-public-contract-20261217/integration-pack
 
 
 def body(name):
+    qualification = ROOT / "docs/evidence/cw3-qualified-postimages-20261217/_generated"
+    if qualification.is_dir():
+        rows = loads((qualification / "ledger.json").read_bytes())["files"]
+        matches = [row for row in rows if row["path"] == name]
+        if matches:
+            raw = (qualification / "before" / name).read_bytes()
+            assert hashlib.sha256(raw).hexdigest() == matches[0]["beforeSha256"]
+            return raw
     path = AFTER / name
     return (path if path.is_file() else ROOT / name).read_bytes()
 
@@ -334,7 +342,13 @@ def test_length_exceptions_are_five_exact_byte_pins_only(context):
     from scripts.check_file_length import generated_cw_metadata
 
     for name in ("spec/rule-card.schema.json", "spec/roles/oba-roles.json"):
-        raw = (context / name).read_bytes()
+        raw = (
+            (
+                ROOT / "docs/evidence/cw3-schema-custody-20261217/_generated/rule-card-after.json"
+            ).read_bytes()
+            if name == "spec/rule-card.schema.json"
+            else (context / name).read_bytes()
+        )
         for relative in (name, "packages/rust/crates/oba-rules/bundle/" + name):
             path = context / relative
             write(context, relative, raw)

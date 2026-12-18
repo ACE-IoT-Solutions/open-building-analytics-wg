@@ -1,7 +1,8 @@
 # Mechanical cooling without integrated economizing
 
-This is an original pre-native teaching contract for the pinned Open-FDD SQL profile.
-It is not a commissioned control, an implemented evaluator or a healthy-equipment test.
+This is an original teaching contract for the pinned Open-FDD SQL profile.
+Native Python, Rust and R provide qualified batch screens. These educational reference
+screens are not commissioned controls or healthy-equipment tests.
 
 The source comparison is: 15.555556 <= web DB <22.222222, web DP <15.555556, cooling >1 and damper <90.
 
@@ -31,7 +32,7 @@ Any discrepancy must preserve the old input/expected bytes and identify its sour
 
 The normative adopted contract is in [the evidence packet](../../../docs/evidence/openfdd-economizer-metadata-20261215/contract/API-ENTRYPOINT.md). Parameters use SI seconds, Celsius, kelvin differences and percent. confirmationSeconds converts once to source minutes; startup remains the fixed600second source constant. pollSeconds has the explicit OBA bound1..86400. Unknown/retired parameters refuse; current require_run_proof wins its historical alias.
 
-Python and Rust provide separate native fixed-profile batch APIs and Rust/WASM worked examples. SQL, R and Axon remain unavailable; the current CDL profile is not expressible. Original teaching prose and figures use CC BY4.0; upstream source code remains MIT-attributed. Educational reference screening logic is not commissioned controls. Reviewed expectations are immutable; literal native conformance does not establish field accuracy or commissioned applicability.
+Python, Rust and R provide separate native fixed-profile batch APIs, with Rust/WASM worked examples. SQL and Axon remain unavailable; the current CDL profile is not expressible. Original teaching prose and figures use CC BY4.0; upstream source code remains MIT-attributed. Educational reference screening logic is not commissioned controls. Reviewed expectations are immutable; literal native conformance does not establish field accuracy or commissioned applicability.
 
 ## Comparison and symbols
 

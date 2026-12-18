@@ -2,7 +2,7 @@
   "id": "openfdd.trim-1",
   "family": "openfdd",
   "title": "OpenFDD SQL screen: Measured duct static is high with low reset requests",
-  "revision": 1,
+  "revision": 2,
   "status": "draft",
   "specVersion": "0.4.0",
   "sources": [
@@ -36,7 +36,7 @@
       "Resolved own or feeding-equipment operating_status provenance; separate binary own supply-fan status/command.",
       "One own AHU with explicit physical binding; bounded request is one site/tenant/cadence."
     ],
-    "limitations": "Draft source profile with explicit native Python and Rust retrospective batches. TRIM raw uses measured pressure>duct_hi and non-NULL requests<=request_lo. Known stopped fan inhibits raw; absent both fan fields permits raw. Active ignores fan; static setpoint is unused. Own measured discharge pressure and already-derived nonnegative fractional request count required; source registry optionality does not remove SQL NULL semantics. No request aggregation or missing-box policy inferred."
+    "limitations": "Draft source profile with explicit native Python, Rust and R retrospective batches. TRIM raw uses measured pressure>duct_hi and non-NULL requests<=request_lo. Known stopped fan inhibits raw; absent both fan fields permits raw. Active ignores fan; static setpoint is unused. Own measured discharge pressure and already-derived nonnegative fractional request count required; source registry optionality does not remove SQL NULL semantics. No request aggregation or missing-box policy inferred."
   },
   "roles": {
     "required": [
@@ -245,11 +245,11 @@
       "notes": "Metadata-only source admission; no native implementation capability is claimed."
     },
     "r": {
-      "path": null,
-      "status": "not_implemented",
+      "path": "packages/r/R/trim-1.R",
+      "status": "implemented",
       "expressible": true,
       "reason": null,
-      "notes": "Metadata-only source admission; no native implementation capability is claimed."
+      "notes": "Handwritten native R batch screen with a per-rule teaching entry and shared native stages. Installed R 4.6.2 and R 4.5.3 qualification preserves the independent source cases and complete result envelopes; ordinary 97-rule, 3405-case regression passed on both versions. Educational reference screening, not commissioned controls; no streaming implementation."
     },
     "axon": {
       "path": null,

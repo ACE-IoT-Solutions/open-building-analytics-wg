@@ -184,6 +184,14 @@ CC BY4.0; validation code is MIT. No licensed ASHRAE text is copied.
 
 ## 13. Implementations
 
+Python, Rust and R now provide native retrospective batch screens. The R implementation
+was qualified on installed R 4.6.2 and R 4.5.3 against the unchanged independent cases
+and the ordinary 97-rule, 3405-case regression. SQL, Axon and CDL remain unavailable.
+Cards remain draft; source conformance does not establish commissioned applicability.
+
+The original metadata-intake declaration below is retained as historical evidence,
+not current availability:
+
 All six capabilities (Python, Rust, SQL, R, Axon, CDL) are NOT_IMPLEMENTED with null paths.
 No evaluator route, conformance badge or commissioned controls are claimed. Portable CDL
 expressibility has not been assessed. Cards remain draft with no named reviewers.
