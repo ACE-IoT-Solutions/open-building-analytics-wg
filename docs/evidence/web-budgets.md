@@ -1,4 +1,21 @@
-# Browser slice verification
+# Browser budgets and verification
+
+The 2026-12-18 production build from committed source `758e5d64` passes the
+current size gates: WASM is 1,152,904 gzip bytes (2 MiB limit), and the initial
+application plus its transitive static imports is 161,855 gzip bytes (300 KiB
+limit). Including every worker and its static imports totals 224,443 gzip bytes.
+These deterministic measurements use gzip level 9. Rule data remains lazy and
+is absent from the initial static import graph. See the retained delivery
+receipts at `/tmp/oba-current-delivery-final-20261218`.
+
+The actual production artifact passes catalog/filter checks, all 121 rule deep
+links, mounted-base exact machine assets and the 390px mobile/font/keyboard/axe
+check. The current seven ordinary reports and eight named-profile reports are
+reflected in the catalog. This build adds no worker/chart timing or general
+playground acceptance claim. The measurements below retain their earlier dated
+artifact and cohort scopes.
+
+## Earlier qualifications
 
 The [library/catalog admission](library-agent-integration.md) records the current
 77-browser+mounted-base gate: initial script58,213gzip bytes, WASM126,834gzip
