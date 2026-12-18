@@ -31,7 +31,7 @@ kinds and ordered arrays; it never imports candidate modules or runs the binary.
 The external portable proof is
 `/tmp/oba-sensor-spike-alignment-native-portable-20261218/proof.tar.gz`, SHA256
 `d6a0624cd7e79205b7274c53a5becd122bda94325a6ed37cf059d82942e3ae05`,
-26,366,705 bytes. A full independent packaging stream verified all7,661 payload
+26,366,705 bytes. Complete post-write stream verification checked all7,661 payload
 members/115,883,441 payload bytes plus the exact embedded manifest, giving7,662
 safe unique regular members/117,774,110 expanded bytes. The compressed full
 manifest and archive receipt are committed here; the archive and binary stay
