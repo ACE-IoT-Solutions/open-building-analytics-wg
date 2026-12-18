@@ -80,3 +80,19 @@ Root strict TypeScript, scoped lint/format and all211unit tests pass, including
 62synthetic diagnostic controls. The display helper now follows native-wire key
 ordering without changing values or the production table. The built worker and
 WASM are unchanged; a distinct actual smoke is required for the new inspector.
+
+## Script-realm runtime smoke: HOLD
+
+The changed inspector ran on the same immutable site/native artifact. The whole
+independent snapshot and every DOM field passed, then startup coverage correctly
+failed. The sole script pause was the later metadata-read expression, confirmed
+by its exact SHA256, not the worker module body. The first-prelude token remained
+null. Installed Playwright independently resumes dedicated workers, so an extra
+CDP session does not own their startup pause. Source and failed captures remain
+preserved in [_generated/smoke-scriptrealm1/receipt.json](_generated/smoke-scriptrealm1/receipt.json).
+
+The next diagnostic contract will preserve complete independent RPC/required
+stage/main-bound evidence and the original630samples, while explicitly leaving
+cold CPU coverage unqualified. It will not modify scientific-worker startup or
+claim a whole/exclusive CPU decomposition. The original performance acceptance
+limits remain open and unchanged. No new timing campaign has run.
