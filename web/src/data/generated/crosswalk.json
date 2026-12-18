@@ -19,7 +19,7 @@
         "cardStatus": null
       }
     ],
-    "openControlLibrary": null,
+    "openControlLibrary": [],
     "notes": "Only the named pinned upstream comparison has been reviewed. No open-control-library equivalence is asserted.",
     "cardDetails": [
       {
@@ -49,8 +49,22 @@
         "cardStatus": "draft"
       }
     ],
-    "openControlLibrary": null,
-    "notes": "Only the named pinned upstream comparison has been reviewed. No open-control-library equivalence is asserted.",
+    "openControlLibrary": [
+      {
+        "id": "AHU-0004",
+        "cardId": "g36.mzvav.fc04",
+        "title": "Excessive operating state changes per hour",
+        "url": "https://github.com/jscott3201/open-control-library/blob/48bc61c112ee0a5dce28d7001727e3bc7f875735/faults/ahu/AHU-0004/card.md",
+        "commit": "48bc61c112ee0a5dce28d7001727e3bc7f875735",
+        "relationship": "related-physical-idea",
+        "scope": "Links compare physical ideas and explicit source differences; no numerical equivalence, native availability, field diagnosis or standards conformance is implied. OCL graph preconditions remain host responsibilities; OBA evaluates its declared pipeline gates.",
+        "differences": [
+          "OBA counts timestamped transitions with its own window and gap policy. OCL estimates a count from change pulses and a moving average, with a scale tied to the host sample interval.",
+          "OBA defaults to 1800 s confirmation; the OCL graph defaults to 3600 s persistence and delegates startup-window validity to its host."
+        ]
+      }
+    ],
+    "notes": "Cross-links describe related physical ideas; each source retains its own assumptions, thresholds and timing. No cross-family equivalence is asserted.",
     "cardDetails": [
       {
         "id": "g36.mzvav.fc04",
@@ -79,8 +93,22 @@
         "cardStatus": "draft"
       }
     ],
-    "openControlLibrary": null,
-    "notes": "Only the named pinned upstream comparison has been reviewed. No open-control-library equivalence is asserted.",
+    "openControlLibrary": [
+      {
+        "id": "AHU-0001",
+        "cardId": "g36.mzvav.fc01",
+        "title": "Duct static pressure too low at full fan speed",
+        "url": "https://github.com/jscott3201/open-control-library/blob/48bc61c112ee0a5dce28d7001727e3bc7f875735/faults/ahu/AHU-0001/card.md",
+        "commit": "48bc61c112ee0a5dce28d7001727e3bc7f875735",
+        "relationship": "related-physical-idea",
+        "scope": "Links compare physical ideas and explicit source differences; no numerical equivalence, native availability, field diagnosis or standards conformance is implied. OCL graph preconditions remain host responsibilities; OBA evaluates its declared pipeline gates.",
+        "differences": [
+          "OBA uses a trailing pressure mean and a fan-speed command of at least 94% at its defaults. OCL compares instantaneous pressure and measured speed strictly above 99%.",
+          "OBA evaluates fan proof and group-mode suppression. Those gates are host preconditions for the OCL graph."
+        ]
+      }
+    ],
+    "notes": "Cross-links describe related physical ideas; each source retains its own assumptions, thresholds and timing. No cross-family equivalence is asserted.",
     "cardDetails": [
       {
         "id": "g36.mzvav.fc01",
@@ -110,7 +138,20 @@
         "cardStatus": "draft"
       }
     ],
-    "openControlLibrary": null,
+    "openControlLibrary": [
+      {
+        "id": "AHU-0002",
+        "cardId": "g36.mzvav.fc02",
+        "title": "Mixed air temperature too low",
+        "url": "https://github.com/jscott3201/open-control-library/blob/48bc61c112ee0a5dce28d7001727e3bc7f875735/faults/ahu/AHU-0002/card.md",
+        "commit": "48bc61c112ee0a5dce28d7001727e3bc7f875735",
+        "relationship": "related-physical-idea",
+        "scope": "Links compare physical ideas and explicit source differences; no numerical equivalence, native availability, field diagnosis or standards conformance is implied. OCL graph preconditions remain host responsibilities; OBA evaluates its declared pipeline gates.",
+        "differences": [
+          "OBA applies separate mixed, return and outdoor sensor allowances before comparing independently averaged inputs. OCL compares instantaneous MAT against the raw inlet minimum with a single 2 K allowance."
+        ]
+      }
+    ],
     "notes": "Independent source/vector review pending; no native conformance claim.",
     "cardDetails": [
       {
@@ -141,7 +182,20 @@
         "cardStatus": "draft"
       }
     ],
-    "openControlLibrary": null,
+    "openControlLibrary": [
+      {
+        "id": "AHU-0003",
+        "cardId": "g36.mzvav.fc03",
+        "title": "Mixed air temperature too high",
+        "url": "https://github.com/jscott3201/open-control-library/blob/48bc61c112ee0a5dce28d7001727e3bc7f875735/faults/ahu/AHU-0003/card.md",
+        "commit": "48bc61c112ee0a5dce28d7001727e3bc7f875735",
+        "relationship": "related-physical-idea",
+        "scope": "Links compare physical ideas and explicit source differences; no numerical equivalence, native availability, field diagnosis or standards conformance is implied. OCL graph preconditions remain host responsibilities; OBA evaluates its declared pipeline gates.",
+        "differences": [
+          "OBA applies separate mixed, return and outdoor sensor allowances before comparing independently averaged inputs. OCL compares instantaneous MAT against the raw inlet maximum with a single 2 K allowance."
+        ]
+      }
+    ],
     "notes": "Independent source/vector review pending; no native conformance claim.",
     "cardDetails": [
       {
@@ -158,7 +212,20 @@
       "g36.mzvav.fc05"
     ],
     "externalVariants": [],
-    "openControlLibrary": null,
+    "openControlLibrary": [
+      {
+        "id": "AHU-0005",
+        "cardId": "g36.mzvav.fc05",
+        "title": "SAT too low vs MAT in heating",
+        "url": "https://github.com/jscott3201/open-control-library/blob/48bc61c112ee0a5dce28d7001727e3bc7f875735/faults/ahu/AHU-0005/card.md",
+        "commit": "48bc61c112ee0a5dce28d7001727e3bc7f875735",
+        "relationship": "related-physical-idea",
+        "scope": "Links compare physical ideas and explicit source differences; no numerical equivalence, native availability, field diagnosis or standards conformance is implied. OCL graph preconditions remain host responsibilities; OBA evaluates its declared pipeline gates.",
+        "differences": [
+          "OBA compares separately averaged SAT and MAT with separate sensor and fan-rise parameters, including equality. OCL compares the instantaneous MAT-minus-SAT gap strictly against one combined threshold."
+        ]
+      }
+    ],
     "notes": "Did the heating path add enough temperature rise? APAR strict low comparison vs G36 inclusive error-adjusted sides. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
     "cardDetails": [
       {
@@ -180,7 +247,21 @@
       "g36.mzvav.fc06"
     ],
     "externalVariants": [],
-    "openControlLibrary": null,
+    "openControlLibrary": [
+      {
+        "id": "AHU-0006",
+        "cardId": "g36.mzvav.fc06",
+        "title": "OA fraction deviation",
+        "url": "https://github.com/jscott3201/open-control-library/blob/48bc61c112ee0a5dce28d7001727e3bc7f875735/faults/ahu/AHU-0006/card.md",
+        "commit": "48bc61c112ee0a5dce28d7001727e3bc7f875735",
+        "relationship": "related-physical-idea",
+        "scope": "Links compare physical ideas and explicit source differences; no numerical equivalence, native availability, field diagnosis or standards conformance is implied. OCL graph preconditions remain host responsibilities; OBA evaluates its declared pipeline gates.",
+        "differences": [
+          "OBA derives the required outdoor fraction from current active minimum outdoor flow divided by current total flow. The OCL graph uses a configurable constant fraction, default 0.15.",
+          "OBA tests averaged inlet-temperature separation inclusively and also validates current denominator and flow eligibility. The OCL graph tests instantaneous separation strictly and publishes a separate evaluability output."
+        ]
+      }
+    ],
     "notes": "Is estimated outdoor fraction near required minimum? APAR normalized target/EWMA ratio; G36 current thermal ratio with separate averaged separation/active-flow target. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
     "cardDetails": [
       {
@@ -202,7 +283,20 @@
       "g36.mzvav.fc07"
     ],
     "externalVariants": [],
-    "openControlLibrary": null,
+    "openControlLibrary": [
+      {
+        "id": "AHU-0007",
+        "cardId": "g36.mzvav.fc07",
+        "title": "SAT too low at full heating",
+        "url": "https://github.com/jscott3201/open-control-library/blob/48bc61c112ee0a5dce28d7001727e3bc7f875735/faults/ahu/AHU-0007/card.md",
+        "commit": "48bc61c112ee0a5dce28d7001727e3bc7f875735",
+        "relationship": "related-physical-idea",
+        "scope": "Links compare physical ideas and explicit source differences; no numerical equivalence, native availability, field diagnosis or standards conformance is implied. OCL graph preconditions remain host responsibilities; OBA evaluates its declared pipeline gates.",
+        "differences": [
+          "OBA compares averaged SAT to the current setpoint and accepts a heating command equal to its full-command threshold. OCL uses instantaneous SAT and a strict full-command comparison."
+        ]
+      }
+    ],
     "notes": "Full heating command with unresolved SAT target error; different inclusive boundary/command allowance. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
     "cardDetails": [
       {
@@ -224,7 +318,20 @@
       "g36.mzvav.fc07"
     ],
     "externalVariants": [],
-    "openControlLibrary": null,
+    "openControlLibrary": [
+      {
+        "id": "AHU-0007",
+        "cardId": "g36.mzvav.fc07",
+        "title": "SAT too low at full heating",
+        "url": "https://github.com/jscott3201/open-control-library/blob/48bc61c112ee0a5dce28d7001727e3bc7f875735/faults/ahu/AHU-0007/card.md",
+        "commit": "48bc61c112ee0a5dce28d7001727e3bc7f875735",
+        "relationship": "related-physical-idea",
+        "scope": "Links compare physical ideas and explicit source differences; no numerical equivalence, native availability, field diagnosis or standards conformance is implied. OCL graph preconditions remain host responsibilities; OBA evaluates its declared pipeline gates.",
+        "differences": [
+          "OBA compares averaged SAT to the current setpoint and accepts a heating command equal to its full-command threshold. OCL uses instantaneous SAT and a strict full-command comparison."
+        ]
+      }
+    ],
     "notes": "Full heating capacity warning alone; no SAT-error requirement, so not an equivalent detection condition. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
     "cardDetails": [
       {
@@ -246,7 +353,20 @@
       "g36.mzvav.fc09"
     ],
     "externalVariants": [],
-    "openControlLibrary": null,
+    "openControlLibrary": [
+      {
+        "id": "AHU-0009",
+        "cardId": "g36.mzvav.fc09",
+        "title": "OAT too high for free cooling",
+        "url": "https://github.com/jscott3201/open-control-library/blob/48bc61c112ee0a5dce28d7001727e3bc7f875735/faults/ahu/AHU-0009/card.md",
+        "commit": "48bc61c112ee0a5dce28d7001727e3bc7f875735",
+        "relationship": "related-physical-idea",
+        "scope": "Links compare physical ideas and explicit source differences; no numerical equivalence, native availability, field diagnosis or standards conformance is implied. OCL graph preconditions remain host responsibilities; OBA evaluates its declared pipeline gates.",
+        "differences": [
+          "OBA compares averaged outdoor temperature with separate outdoor, supply and fan-rise allowances. OCL compares the instantaneous outdoor-minus-setpoint gap against a single 1 K threshold."
+        ]
+      }
+    ],
     "notes": "Outdoor air too warm for free cooling at SAT target; different aggregate allowances. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
     "cardDetails": [
       {
@@ -267,7 +387,7 @@
       "apar.r06"
     ],
     "externalVariants": [],
-    "openControlLibrary": null,
+    "openControlLibrary": [],
     "notes": "Supply/zone-return comparison corrected for return-fan heat. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
     "cardDetails": [
       {
@@ -284,7 +404,20 @@
       "g36.mzvav.fc08"
     ],
     "externalVariants": [],
-    "openControlLibrary": null,
+    "openControlLibrary": [
+      {
+        "id": "AHU-0008",
+        "cardId": "g36.mzvav.fc08",
+        "title": "SAT ≠ MAT in economizer mode",
+        "url": "https://github.com/jscott3201/open-control-library/blob/48bc61c112ee0a5dce28d7001727e3bc7f875735/faults/ahu/AHU-0008/card.md",
+        "commit": "48bc61c112ee0a5dce28d7001727e3bc7f875735",
+        "relationship": "related-physical-idea",
+        "scope": "Links compare physical ideas and explicit source differences; no numerical equivalence, native availability, field diagnosis or standards conformance is implied. OCL graph preconditions remain host responsibilities; OBA evaluates its declared pipeline gates.",
+        "differences": [
+          "OBA computes the root-sum-square allowance from separate parameters and uses independently averaged SAT and MAT. OCL uses instantaneous temperatures and a precomputed 3.1623 K combined allowance."
+        ]
+      }
+    ],
     "notes": "Supply and mixed temperatures inconsistent in free cooling; APAR single allowance vs G36 RSS. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
     "cardDetails": [
       {
@@ -306,7 +439,20 @@
       "g36.mzvav.fc11"
     ],
     "externalVariants": [],
-    "openControlLibrary": null,
+    "openControlLibrary": [
+      {
+        "id": "AHU-0011",
+        "cardId": "g36.mzvav.fc11",
+        "title": "OAT too low for mechanical cooling",
+        "url": "https://github.com/jscott3201/open-control-library/blob/48bc61c112ee0a5dce28d7001727e3bc7f875735/faults/ahu/AHU-0011/card.md",
+        "commit": "48bc61c112ee0a5dce28d7001727e3bc7f875735",
+        "relationship": "related-physical-idea",
+        "scope": "Links compare physical ideas and explicit source differences; no numerical equivalence, native availability, field diagnosis or standards conformance is implied. OCL graph preconditions remain host responsibilities; OBA evaluates its declared pipeline gates.",
+        "differences": [
+          "OBA uses averaged outdoor temperature and separate outdoor, supply and fan-rise allowances. OCL compares the instantaneous setpoint-minus-outdoor gap against a single 3 K threshold."
+        ]
+      }
+    ],
     "notes": "Outdoor air unnecessarily cold while mechanically cooling at full outdoor air. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
     "cardDetails": [
       {
@@ -327,7 +473,7 @@
       "apar.r09"
     ],
     "externalVariants": [],
-    "openControlLibrary": null,
+    "openControlLibrary": [],
     "notes": "Fixed changeover high limit in full-outdoor mechanical mode, not the G36 SAT-target comparison. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
     "cardDetails": [
       {
@@ -344,7 +490,20 @@
       "g36.mzvav.fc10"
     ],
     "externalVariants": [],
-    "openControlLibrary": null,
+    "openControlLibrary": [
+      {
+        "id": "AHU-0010",
+        "cardId": "g36.mzvav.fc10",
+        "title": "OAT ≠ MAT in mechanical + economizer cooling",
+        "url": "https://github.com/jscott3201/open-control-library/blob/48bc61c112ee0a5dce28d7001727e3bc7f875735/faults/ahu/AHU-0010/card.md",
+        "commit": "48bc61c112ee0a5dce28d7001727e3bc7f875735",
+        "relationship": "related-physical-idea",
+        "scope": "Links compare physical ideas and explicit source differences; no numerical equivalence, native availability, field diagnosis or standards conformance is implied. OCL graph preconditions remain host responsibilities; OBA evaluates its declared pipeline gates.",
+        "differences": [
+          "OBA computes the root-sum-square allowance from separate parameters and independently averages MAT and outdoor temperature. OCL compares instantaneous temperatures against a precomputed 3.1623 K allowance."
+        ]
+      }
+    ],
     "notes": "Mixed temperature inconsistent with outdoor temperature at full outdoor air; APAR single allowance vs RSS. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
     "cardDetails": [
       {
@@ -366,7 +525,20 @@
       "g36.mzvav.fc12"
     ],
     "externalVariants": [],
-    "openControlLibrary": null,
+    "openControlLibrary": [
+      {
+        "id": "AHU-0012",
+        "cardId": "g36.mzvav.fc12",
+        "title": "SAT too high vs MAT in cooling",
+        "url": "https://github.com/jscott3201/open-control-library/blob/48bc61c112ee0a5dce28d7001727e3bc7f875735/faults/ahu/AHU-0012/card.md",
+        "commit": "48bc61c112ee0a5dce28d7001727e3bc7f875735",
+        "relationship": "related-physical-idea",
+        "scope": "Links compare physical ideas and explicit source differences; no numerical equivalence, native availability, field diagnosis or standards conformance is implied. OCL graph preconditions remain host responsibilities; OBA evaluates its declared pipeline gates.",
+        "differences": [
+          "OBA compares separately averaged SAT and MAT with separate sensor and fan-rise parameters, including equality. OCL compares their instantaneous difference strictly against a single 5 K threshold."
+        ]
+      }
+    ],
     "notes": "Cooling path unexpectedly raises supply temperature; strict APAR comparison vs inclusive G36 sides. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
     "cardDetails": [
       {
@@ -387,7 +559,7 @@
       "apar.r12"
     ],
     "externalVariants": [],
-    "openControlLibrary": null,
+    "openControlLibrary": [],
     "notes": "Supply/return-zone comparison with return-fan correction. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
     "cardDetails": [
       {
@@ -404,7 +576,20 @@
       "g36.mzvav.fc13"
     ],
     "externalVariants": [],
-    "openControlLibrary": null,
+    "openControlLibrary": [
+      {
+        "id": "AHU-0013",
+        "cardId": "g36.mzvav.fc13",
+        "title": "SAT too high at full cooling",
+        "url": "https://github.com/jscott3201/open-control-library/blob/48bc61c112ee0a5dce28d7001727e3bc7f875735/faults/ahu/AHU-0013/card.md",
+        "commit": "48bc61c112ee0a5dce28d7001727e3bc7f875735",
+        "relationship": "related-physical-idea",
+        "scope": "Links compare physical ideas and explicit source differences; no numerical equivalence, native availability, field diagnosis or standards conformance is implied. OCL graph preconditions remain host responsibilities; OBA evaluates its declared pipeline gates.",
+        "differences": [
+          "OBA compares averaged SAT to the current setpoint and accepts a cooling command equal to its full-command threshold. OCL uses instantaneous SAT and a strict full-command comparison."
+        ]
+      }
+    ],
     "notes": "Full cooling command with SAT target error; APAR includes equality. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
     "cardDetails": [
       {
@@ -426,7 +611,20 @@
       "g36.mzvav.fc13"
     ],
     "externalVariants": [],
-    "openControlLibrary": null,
+    "openControlLibrary": [
+      {
+        "id": "AHU-0013",
+        "cardId": "g36.mzvav.fc13",
+        "title": "SAT too high at full cooling",
+        "url": "https://github.com/jscott3201/open-control-library/blob/48bc61c112ee0a5dce28d7001727e3bc7f875735/faults/ahu/AHU-0013/card.md",
+        "commit": "48bc61c112ee0a5dce28d7001727e3bc7f875735",
+        "relationship": "related-physical-idea",
+        "scope": "Links compare physical ideas and explicit source differences; no numerical equivalence, native availability, field diagnosis or standards conformance is implied. OCL graph preconditions remain host responsibilities; OBA evaluates its declared pipeline gates.",
+        "differences": [
+          "OBA compares averaged SAT to the current setpoint and accepts a cooling command equal to its full-command threshold. OCL uses instantaneous SAT and a strict full-command comparison."
+        ]
+      }
+    ],
     "notes": "Full cooling capacity warning without target-error criterion. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
     "cardDetails": [
       {
@@ -447,7 +645,7 @@
       "apar.r15"
     ],
     "externalVariants": [],
-    "openControlLibrary": null,
+    "openControlLibrary": [],
     "notes": "Outdoor air below fixed economizer changeover while operating at minimum outdoor air. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
     "cardDetails": [
       {
@@ -464,7 +662,20 @@
       "g36.mzvav.fc12"
     ],
     "externalVariants": [],
-    "openControlLibrary": null,
+    "openControlLibrary": [
+      {
+        "id": "AHU-0012",
+        "cardId": "g36.mzvav.fc12",
+        "title": "SAT too high vs MAT in cooling",
+        "url": "https://github.com/jscott3201/open-control-library/blob/48bc61c112ee0a5dce28d7001727e3bc7f875735/faults/ahu/AHU-0012/card.md",
+        "commit": "48bc61c112ee0a5dce28d7001727e3bc7f875735",
+        "relationship": "related-physical-idea",
+        "scope": "Links compare physical ideas and explicit source differences; no numerical equivalence, native availability, field diagnosis or standards conformance is implied. OCL graph preconditions remain host responsibilities; OBA evaluates its declared pipeline gates.",
+        "differences": [
+          "OBA compares separately averaged SAT and MAT with separate sensor and fan-rise parameters, including equality. OCL compares their instantaneous difference strictly against a single 5 K threshold."
+        ]
+      }
+    ],
     "notes": "Cooling-path temperature rise, evaluated in APAR minimum-outdoor mode. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
     "cardDetails": [
       {
@@ -485,7 +696,7 @@
       "apar.r17"
     ],
     "externalVariants": [],
-    "openControlLibrary": null,
+    "openControlLibrary": [],
     "notes": "Supply/return-zone comparison with return-fan correction. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
     "cardDetails": [
       {
@@ -502,7 +713,21 @@
       "g36.mzvav.fc06"
     ],
     "externalVariants": [],
-    "openControlLibrary": null,
+    "openControlLibrary": [
+      {
+        "id": "AHU-0006",
+        "cardId": "g36.mzvav.fc06",
+        "title": "OA fraction deviation",
+        "url": "https://github.com/jscott3201/open-control-library/blob/48bc61c112ee0a5dce28d7001727e3bc7f875735/faults/ahu/AHU-0006/card.md",
+        "commit": "48bc61c112ee0a5dce28d7001727e3bc7f875735",
+        "relationship": "related-physical-idea",
+        "scope": "Links compare physical ideas and explicit source differences; no numerical equivalence, native availability, field diagnosis or standards conformance is implied. OCL graph preconditions remain host responsibilities; OBA evaluates its declared pipeline gates.",
+        "differences": [
+          "OBA derives the required outdoor fraction from current active minimum outdoor flow divided by current total flow. The OCL graph uses a configurable constant fraction, default 0.15.",
+          "OBA tests averaged inlet-temperature separation inclusively and also validates current denominator and flow eligibility. The OCL graph tests instantaneous separation strictly and publishes a separate evaluability output."
+        ]
+      }
+    ],
     "notes": "Minimum-outdoor fraction mismatch, using the explicitly later-corroborated Rule18 completion. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
     "cardDetails": [
       {
@@ -524,7 +749,20 @@
       "g36.mzvav.fc13"
     ],
     "externalVariants": [],
-    "openControlLibrary": null,
+    "openControlLibrary": [
+      {
+        "id": "AHU-0013",
+        "cardId": "g36.mzvav.fc13",
+        "title": "SAT too high at full cooling",
+        "url": "https://github.com/jscott3201/open-control-library/blob/48bc61c112ee0a5dce28d7001727e3bc7f875735/faults/ahu/AHU-0013/card.md",
+        "commit": "48bc61c112ee0a5dce28d7001727e3bc7f875735",
+        "relationship": "related-physical-idea",
+        "scope": "Links compare physical ideas and explicit source differences; no numerical equivalence, native availability, field diagnosis or standards conformance is implied. OCL graph preconditions remain host responsibilities; OBA evaluates its declared pipeline gates.",
+        "differences": [
+          "OBA compares averaged SAT to the current setpoint and accepts a cooling command equal to its full-command threshold. OCL uses instantaneous SAT and a strict full-command comparison."
+        ]
+      }
+    ],
     "notes": "Full cooling with SAT error, APAR minimum-outdoor mode. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
     "cardDetails": [
       {
@@ -546,7 +784,20 @@
       "g36.mzvav.fc13"
     ],
     "externalVariants": [],
-    "openControlLibrary": null,
+    "openControlLibrary": [
+      {
+        "id": "AHU-0013",
+        "cardId": "g36.mzvav.fc13",
+        "title": "SAT too high at full cooling",
+        "url": "https://github.com/jscott3201/open-control-library/blob/48bc61c112ee0a5dce28d7001727e3bc7f875735/faults/ahu/AHU-0013/card.md",
+        "commit": "48bc61c112ee0a5dce28d7001727e3bc7f875735",
+        "relationship": "related-physical-idea",
+        "scope": "Links compare physical ideas and explicit source differences; no numerical equivalence, native availability, field diagnosis or standards conformance is implied. OCL graph preconditions remain host responsibilities; OBA evaluates its declared pipeline gates.",
+        "differences": [
+          "OBA compares averaged SAT to the current setpoint and accepts a cooling command equal to its full-command threshold. OCL uses instantaneous SAT and a strict full-command comparison."
+        ]
+      }
+    ],
     "notes": "Full cooling warning without target-error criterion. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
     "cardDetails": [
       {
@@ -567,7 +818,7 @@
       "apar.r21"
     ],
     "externalVariants": [],
-    "openControlLibrary": null,
+    "openControlLibrary": [],
     "notes": "Simultaneous heating, cooling and intermediate mixing control. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
     "cardDetails": [
       {
@@ -583,7 +834,7 @@
       "apar.r22"
     ],
     "externalVariants": [],
-    "openControlLibrary": null,
+    "openControlLibrary": [],
     "notes": "Simultaneous commanded heating and cooling. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
     "cardDetails": [
       {
@@ -599,7 +850,7 @@
       "apar.r23"
     ],
     "externalVariants": [],
-    "openControlLibrary": null,
+    "openControlLibrary": [],
     "notes": "Heating with mixing beyond minimum-reference demand. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
     "cardDetails": [
       {
@@ -615,7 +866,7 @@
       "apar.r24"
     ],
     "externalVariants": [],
-    "openControlLibrary": null,
+    "openControlLibrary": [],
     "notes": "Mechanical cooling with intermediate mixing demand in residual mode. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
     "cardDetails": [
       {
@@ -633,7 +884,32 @@
       "g36.mzvav.fc13"
     ],
     "externalVariants": [],
-    "openControlLibrary": null,
+    "openControlLibrary": [
+      {
+        "id": "AHU-0007",
+        "cardId": "g36.mzvav.fc07",
+        "title": "SAT too low at full heating",
+        "url": "https://github.com/jscott3201/open-control-library/blob/48bc61c112ee0a5dce28d7001727e3bc7f875735/faults/ahu/AHU-0007/card.md",
+        "commit": "48bc61c112ee0a5dce28d7001727e3bc7f875735",
+        "relationship": "related-physical-idea",
+        "scope": "Links compare physical ideas and explicit source differences; no numerical equivalence, native availability, field diagnosis or standards conformance is implied. OCL graph preconditions remain host responsibilities; OBA evaluates its declared pipeline gates.",
+        "differences": [
+          "OBA compares averaged SAT to the current setpoint and accepts a heating command equal to its full-command threshold. OCL uses instantaneous SAT and a strict full-command comparison."
+        ]
+      },
+      {
+        "id": "AHU-0013",
+        "cardId": "g36.mzvav.fc13",
+        "title": "SAT too high at full cooling",
+        "url": "https://github.com/jscott3201/open-control-library/blob/48bc61c112ee0a5dce28d7001727e3bc7f875735/faults/ahu/AHU-0013/card.md",
+        "commit": "48bc61c112ee0a5dce28d7001727e3bc7f875735",
+        "relationship": "related-physical-idea",
+        "scope": "Links compare physical ideas and explicit source differences; no numerical equivalence, native availability, field diagnosis or standards conformance is implied. OCL graph preconditions remain host responsibilities; OBA evaluates its declared pipeline gates.",
+        "differences": [
+          "OBA compares averaged SAT to the current setpoint and accepts a cooling command equal to its full-command threshold. OCL uses instantaneous SAT and a strict full-command comparison."
+        ]
+      }
+    ],
     "notes": "General supply-target mismatch; no full-valve prerequisite. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
     "cardDetails": [
       {
@@ -660,7 +936,20 @@
       "g36.mzvav.fc02"
     ],
     "externalVariants": [],
-    "openControlLibrary": null,
+    "openControlLibrary": [
+      {
+        "id": "AHU-0002",
+        "cardId": "g36.mzvav.fc02",
+        "title": "Mixed air temperature too low",
+        "url": "https://github.com/jscott3201/open-control-library/blob/48bc61c112ee0a5dce28d7001727e3bc7f875735/faults/ahu/AHU-0002/card.md",
+        "commit": "48bc61c112ee0a5dce28d7001727e3bc7f875735",
+        "relationship": "related-physical-idea",
+        "scope": "Links compare physical ideas and explicit source differences; no numerical equivalence, native availability, field diagnosis or standards conformance is implied. OCL graph preconditions remain host responsibilities; OBA evaluates its declared pipeline gates.",
+        "differences": [
+          "OBA applies separate mixed, return and outdoor sensor allowances before comparing independently averaged inputs. OCL compares instantaneous MAT against the raw inlet minimum with a single 2 K allowance."
+        ]
+      }
+    ],
     "notes": "Mixed temperature below physical mixing envelope; APAR raw min then one allowance, G36 adjusts each sensor before min. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
     "cardDetails": [
       {
@@ -682,7 +971,20 @@
       "g36.mzvav.fc03"
     ],
     "externalVariants": [],
-    "openControlLibrary": null,
+    "openControlLibrary": [
+      {
+        "id": "AHU-0003",
+        "cardId": "g36.mzvav.fc03",
+        "title": "Mixed air temperature too high",
+        "url": "https://github.com/jscott3201/open-control-library/blob/48bc61c112ee0a5dce28d7001727e3bc7f875735/faults/ahu/AHU-0003/card.md",
+        "commit": "48bc61c112ee0a5dce28d7001727e3bc7f875735",
+        "relationship": "related-physical-idea",
+        "scope": "Links compare physical ideas and explicit source differences; no numerical equivalence, native availability, field diagnosis or standards conformance is implied. OCL graph preconditions remain host responsibilities; OBA evaluates its declared pipeline gates.",
+        "differences": [
+          "OBA applies separate mixed, return and outdoor sensor allowances before comparing independently averaged inputs. OCL compares instantaneous MAT against the raw inlet maximum with a single 2 K allowance."
+        ]
+      }
+    ],
     "notes": "Mixed temperature above mixing envelope; same adjustment distinction. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
     "cardDetails": [
       {
@@ -704,7 +1006,21 @@
       "g36.mzvav.fc04"
     ],
     "externalVariants": [],
-    "openControlLibrary": null,
+    "openControlLibrary": [
+      {
+        "id": "AHU-0004",
+        "cardId": "g36.mzvav.fc04",
+        "title": "Excessive operating state changes per hour",
+        "url": "https://github.com/jscott3201/open-control-library/blob/48bc61c112ee0a5dce28d7001727e3bc7f875735/faults/ahu/AHU-0004/card.md",
+        "commit": "48bc61c112ee0a5dce28d7001727e3bc7f875735",
+        "relationship": "related-physical-idea",
+        "scope": "Links compare physical ideas and explicit source differences; no numerical equivalence, native availability, field diagnosis or standards conformance is implied. OCL graph preconditions remain host responsibilities; OBA evaluates its declared pipeline gates.",
+        "differences": [
+          "OBA counts timestamped transitions with its own window and gap policy. OCL estimates a count from change pulses and a moving average, with a scale tied to the host sample interval.",
+          "OBA defaults to 1800 s confirmation; the OCL graph defaults to 3600 s persistence and delegates startup-window validity to its host."
+        ]
+      }
+    ],
     "notes": "Excessive operating-mode changes; different classifiers, defaults and timing/context policies. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
     "cardDetails": [
       {
@@ -715,6 +1031,66 @@
       {
         "id": "g36.mzvav.fc04",
         "title": "Frequent AHU operating-state transitions",
+        "status": "reviewed"
+      }
+    ]
+  },
+  {
+    "faultIdea": "Temperature drop across an inactive cooling coil",
+    "cards": [
+      "g36.mzvav.fc14"
+    ],
+    "externalVariants": [],
+    "openControlLibrary": [
+      {
+        "id": "AHU-0014",
+        "cardId": "g36.mzvav.fc14",
+        "title": "Inactive cooling coil temperature drop",
+        "url": "https://github.com/jscott3201/open-control-library/blob/48bc61c112ee0a5dce28d7001727e3bc7f875735/faults/ahu/AHU-0014/card.md",
+        "commit": "48bc61c112ee0a5dce28d7001727e3bc7f875735",
+        "relationship": "related-physical-idea",
+        "scope": "Links compare physical ideas and explicit source differences; no numerical equivalence, native availability, field diagnosis or standards conformance is implied. OCL graph preconditions remain host responsibilities; OBA evaluates its declared pipeline gates.",
+        "differences": [
+          "OBA requires commissioned entering and leaving cooling-coil references and independently averages them. The OCL graph binds its two inputs to MAT and SAT, so the measured air path can differ.",
+          "OBA uses separate sensor uncertainties and an included-fan correction with an inclusive boundary. OCL uses one combined 4.1623 K drop threshold with a strict boundary."
+        ]
+      }
+    ],
+    "notes": "Related coil-screening concepts require their own commissioned measurement paths, uncertainties and timing. A matching physical idea does not establish equivalent verdicts or identify a leaking valve.",
+    "cardDetails": [
+      {
+        "id": "g36.mzvav.fc14",
+        "title": "Temperature drop across an inactive cooling-coil measurement path",
+        "status": "reviewed"
+      }
+    ]
+  },
+  {
+    "faultIdea": "Temperature rise across an inactive heating coil",
+    "cards": [
+      "g36.mzvav.fc15"
+    ],
+    "externalVariants": [],
+    "openControlLibrary": [
+      {
+        "id": "AHU-0015",
+        "cardId": "g36.mzvav.fc15",
+        "title": "Inactive heating coil temperature rise",
+        "url": "https://github.com/jscott3201/open-control-library/blob/48bc61c112ee0a5dce28d7001727e3bc7f875735/faults/ahu/AHU-0015/card.md",
+        "commit": "48bc61c112ee0a5dce28d7001727e3bc7f875735",
+        "relationship": "related-physical-idea",
+        "scope": "Links compare physical ideas and explicit source differences; no numerical equivalence, native availability, field diagnosis or standards conformance is implied. OCL graph preconditions remain host responsibilities; OBA evaluates its declared pipeline gates.",
+        "differences": [
+          "OBA requires commissioned entering and leaving heating-coil references and independently averages them. The OCL graph binds its two inputs to MAT and SAT, so the measured air path can differ.",
+          "OBA uses separate sensor uncertainties and an included-fan correction with an inclusive boundary. OCL uses one combined 4.1623 K rise threshold with a strict boundary."
+        ]
+      }
+    ],
+    "notes": "Related coil-screening concepts require their own commissioned measurement paths, uncertainties and timing. A matching physical idea does not establish equivalent verdicts or identify a leaking valve.",
+    "cardDetails": [
+      {
+        "id": "g36.mzvav.fc15",
+        "title": "Temperature rise across an inactive heating-coil measurement path",
         "status": "reviewed"
       }
     ]

@@ -3,16 +3,20 @@
 import json
 from pathlib import Path
 
+from scripts.ocl_crosswalk import load_references, resolve_references
+
 
 def resolve_crosswalk(root: Path, cards: list[dict]) -> list[dict]:
     path = root / "rules/crosswalk.yaml"
     if not path.exists():
         return []
     rows = json.loads(path.read_text())
+    ocl = load_references(root) if any(row.get("openControlLibrary") for row in rows) else {}
     catalog = {card["id"]: card for card in cards}
     if len(catalog) != len(cards):
         raise ValueError("Duplicate catalog card in crosswalk resolution")
     for idea in rows:
+        idea["openControlLibrary"] = resolve_references(idea, ocl)
         unknown = set(idea["cards"]) - catalog.keys()
         if unknown:
             raise ValueError(f"Crosswalk references unknown catalog cards: {sorted(unknown)}")

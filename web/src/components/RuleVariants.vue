@@ -48,6 +48,23 @@ const ideas = computed(() =>
           </li>
         </ul>
       </section>
+      <section v-for="reference in idea.openControlLibrary" :key="reference.id">
+        <h4>
+          <a :href="reference.url">
+            Open Control Library {{ reference.id }}: {{ reference.title }}
+          </a>
+        </h4>
+        <p>
+          Compared with
+          <a :href="`#rules/${reference.cardId}`">{{ reference.cardId }}</a>.
+        </p>
+        <p>{{ reference.scope }}</p>
+        <ul>
+          <li v-for="difference in reference.differences" :key="difference">
+            {{ difference }}
+          </li>
+        </ul>
+      </section>
     </article>
   </section>
 </template>

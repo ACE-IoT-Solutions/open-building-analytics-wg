@@ -1,0 +1,119 @@
+{
+  "source": "open-control-library",
+  "commit": "48bc61c112ee0a5dce28d7001727e3bc7f875735",
+  "registrySha256": "20b58ed4731a837c0fd4d41457cc5f49566c46cb570cffb5f413891b3ffa04ac",
+  "relationship": "related-physical-idea",
+  "scope": "Links compare physical ideas and explicit source differences; no numerical equivalence, native availability, field diagnosis or standards conformance is implied. OCL graph preconditions remain host responsibilities; OBA evaluates its declared pipeline gates.",
+  "references": [
+    {
+      "code": "AHU-0001",
+      "card": "g36.mzvav.fc01",
+      "differences": [
+        "OBA uses a trailing pressure mean and a fan-speed command of at least 94% at its defaults. OCL compares instantaneous pressure and measured speed strictly above 99%.",
+        "OBA evaluates fan proof and group-mode suppression. Those gates are host preconditions for the OCL graph."
+      ]
+    },
+    {
+      "code": "AHU-0002",
+      "card": "g36.mzvav.fc02",
+      "differences": [
+        "OBA applies separate mixed, return and outdoor sensor allowances before comparing independently averaged inputs. OCL compares instantaneous MAT against the raw inlet minimum with a single 2 K allowance."
+      ]
+    },
+    {
+      "code": "AHU-0003",
+      "card": "g36.mzvav.fc03",
+      "differences": [
+        "OBA applies separate mixed, return and outdoor sensor allowances before comparing independently averaged inputs. OCL compares instantaneous MAT against the raw inlet maximum with a single 2 K allowance."
+      ]
+    },
+    {
+      "code": "AHU-0004",
+      "card": "g36.mzvav.fc04",
+      "differences": [
+        "OBA counts timestamped transitions with its own window and gap policy. OCL estimates a count from change pulses and a moving average, with a scale tied to the host sample interval.",
+        "OBA defaults to 1800 s confirmation; the OCL graph defaults to 3600 s persistence and delegates startup-window validity to its host."
+      ]
+    },
+    {
+      "code": "AHU-0005",
+      "card": "g36.mzvav.fc05",
+      "differences": [
+        "OBA compares separately averaged SAT and MAT with separate sensor and fan-rise parameters, including equality. OCL compares the instantaneous MAT-minus-SAT gap strictly against one combined threshold."
+      ]
+    },
+    {
+      "code": "AHU-0006",
+      "card": "g36.mzvav.fc06",
+      "differences": [
+        "OBA derives the required outdoor fraction from current active minimum outdoor flow divided by current total flow. The OCL graph uses a configurable constant fraction, default 0.15.",
+        "OBA tests averaged inlet-temperature separation inclusively and also validates current denominator and flow eligibility. The OCL graph tests instantaneous separation strictly and publishes a separate evaluability output."
+      ]
+    },
+    {
+      "code": "AHU-0007",
+      "card": "g36.mzvav.fc07",
+      "differences": [
+        "OBA compares averaged SAT to the current setpoint and accepts a heating command equal to its full-command threshold. OCL uses instantaneous SAT and a strict full-command comparison."
+      ]
+    },
+    {
+      "code": "AHU-0008",
+      "card": "g36.mzvav.fc08",
+      "differences": [
+        "OBA computes the root-sum-square allowance from separate parameters and uses independently averaged SAT and MAT. OCL uses instantaneous temperatures and a precomputed 3.1623 K combined allowance."
+      ]
+    },
+    {
+      "code": "AHU-0009",
+      "card": "g36.mzvav.fc09",
+      "differences": [
+        "OBA compares averaged outdoor temperature with separate outdoor, supply and fan-rise allowances. OCL compares the instantaneous outdoor-minus-setpoint gap against a single 1 K threshold."
+      ]
+    },
+    {
+      "code": "AHU-0010",
+      "card": "g36.mzvav.fc10",
+      "differences": [
+        "OBA computes the root-sum-square allowance from separate parameters and independently averages MAT and outdoor temperature. OCL compares instantaneous temperatures against a precomputed 3.1623 K allowance."
+      ]
+    },
+    {
+      "code": "AHU-0011",
+      "card": "g36.mzvav.fc11",
+      "differences": [
+        "OBA uses averaged outdoor temperature and separate outdoor, supply and fan-rise allowances. OCL compares the instantaneous setpoint-minus-outdoor gap against a single 3 K threshold."
+      ]
+    },
+    {
+      "code": "AHU-0012",
+      "card": "g36.mzvav.fc12",
+      "differences": [
+        "OBA compares separately averaged SAT and MAT with separate sensor and fan-rise parameters, including equality. OCL compares their instantaneous difference strictly against a single 5 K threshold."
+      ]
+    },
+    {
+      "code": "AHU-0013",
+      "card": "g36.mzvav.fc13",
+      "differences": [
+        "OBA compares averaged SAT to the current setpoint and accepts a cooling command equal to its full-command threshold. OCL uses instantaneous SAT and a strict full-command comparison."
+      ]
+    },
+    {
+      "code": "AHU-0014",
+      "card": "g36.mzvav.fc14",
+      "differences": [
+        "OBA requires commissioned entering and leaving cooling-coil references and independently averages them. The OCL graph binds its two inputs to MAT and SAT, so the measured air path can differ.",
+        "OBA uses separate sensor uncertainties and an included-fan correction with an inclusive boundary. OCL uses one combined 4.1623 K drop threshold with a strict boundary."
+      ]
+    },
+    {
+      "code": "AHU-0015",
+      "card": "g36.mzvav.fc15",
+      "differences": [
+        "OBA requires commissioned entering and leaving heating-coil references and independently averages them. The OCL graph binds its two inputs to MAT and SAT, so the measured air path can differ.",
+        "OBA uses separate sensor uncertainties and an included-fan correction with an inclusive boundary. OCL uses one combined 4.1623 K rise threshold with a strict boundary."
+      ]
+    }
+  ]
+}

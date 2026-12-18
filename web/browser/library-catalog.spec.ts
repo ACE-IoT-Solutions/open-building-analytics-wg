@@ -2,6 +2,38 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import type { Catalog } from "../src/lib/catalog";
 
+test("G36 variants link all fifteen pinned OCL codes with comparison limits", async ({
+  page,
+}) => {
+  const commit = "48bc61c112ee0a5dce28d7001727e3bc7f875735";
+  for (let number = 1; number <= 15; number += 1) {
+    const card = `g36.mzvav.fc${String(number).padStart(2, "0")}`;
+    const code = `AHU-${String(number).padStart(4, "0")}`;
+    await page.goto(`/#rules/${card}`);
+    const variants = page.getByRole("region", { name: "Rule variants" });
+    const reference = variants.getByRole("link", {
+      name: new RegExp(`Open Control Library ${code}:`),
+    });
+    await expect(reference.first()).toBeVisible();
+    for (const link of await reference.all()) {
+      await expect(link).toHaveAttribute(
+        "href",
+        `https://github.com/jscott3201/open-control-library/blob/${commit}/faults/ahu/${code}/card.md`,
+      );
+    }
+    await expect(
+      variants.getByRole("link", { name: card, exact: true }).first(),
+    ).toHaveAttribute("href", `#rules/${card}`);
+    await expect(variants).toContainText("no numerical equivalence");
+    if (number === 4)
+      await expect(variants).toContainText("host sample interval");
+    if (number === 6)
+      await expect(variants).toContainText("configurable constant fraction");
+    if (number === 14 || number === 15)
+      await expect(variants).toContainText("measured air path can differ");
+  }
+});
+
 test("library facets combine and reset using real catalog metadata", async ({
   page,
   request,
