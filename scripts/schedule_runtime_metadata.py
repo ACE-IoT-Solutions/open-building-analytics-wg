@@ -165,7 +165,7 @@ def validate_custody(root: Path) -> list[str]:
 
 
 def preserves_generated_index(root: Path, relative: str, original_sha: str) -> bool:
-    """Accept only frozen generated116/118 postimages; unknown edits still fail."""
+    """Accept frozen generated indexes, including the reviewed123-card catalog."""
     return (
         relative == "rules/index.yaml"
         and original_sha == "326cf123f418067546d69ae80dbff83b4729680db69ec52512b3de1678236b55"
@@ -175,5 +175,7 @@ def preserves_generated_index(root: Path, relative: str, original_sha: str) -> b
             "2ee7ba5a476b7842c2769c45bd2c37cd1114780ab7cecf11085c98e00b3a3c0a",
             "e314c16af0afaa1be5cdf44394f2db8be0c4d81a4953e72924e8e4721a5e8276",
             "e66408e91118a02b012b8d2ef7a1e88ba8a62fe51933ff69df27b0db366a5f8b",
+            # Exact123-card output; per-row review in utility public admission evidence.
+            "d9cece2c31ec1652edbea4904cb1033ba3dda35beeae92b9358db3b442dce780",
         }
     )

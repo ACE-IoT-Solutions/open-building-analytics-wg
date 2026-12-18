@@ -41,7 +41,12 @@ jobs; `make conformance` refreshes Python, Rust and both SQL engines, then runs
 The profile target runs Python and Rust for the registered SZVAV, minimum outdoor air and
 chilled water contracts. It also checks condenser-water public availability and refreshes its
 Python/Rust reports when admitted; those are separate from global source-rule cells. The current
-four profile pairs total eight reports. PostgreSQL must be available through `OBA_POSTGRES_DSN` for the full
+four profile pairs total eight reports. A ninth report covers the separately admitted
+[utility SI aggregate profile](../docs/evidence/utility-si-public-admission-20261218/README.md).
+Its explicit `make conformance-utility-si` target requires `OBA_UTILITY_PYTHON` pointing
+to an interpreter with the installed SDK, owned PostgreSQL 17.12 socket/user and a
+fresh raw-output directory; it does not start a server or select the editable source SDK.
+PostgreSQL must be available through `OBA_POSTGRES_DSN` for the full
 target; the profile target alone does not require a database.
 These seven reports represent six language columns. Native coverage differs by family and engine;
 the [matrix](matrix.md) is authoritative. In particular, Source PostgreSQL profiles do not imply

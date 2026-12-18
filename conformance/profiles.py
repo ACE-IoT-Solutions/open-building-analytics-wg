@@ -216,9 +216,12 @@ def validate_report(report, root):
     jsonschema.validate(
         report, loads((root / "conformance/profile-results.schema.json").read_bytes())
     )
-    if report["language"] not in {"python", "rust"}:
-        raise ValueError("Unsupported profile report language")
     profile = report["evaluationProfile"]
+    allowed = {"sql"} if profile == "oba-utility-si-pg17.12-v1" else {"python", "rust"}
+    if report["language"] not in allowed:
+        raise ValueError("Unsupported profile report language")
+    if profile == "oba-utility-si-pg17.12-v1" and report.get("engine") != "PostgreSQL17.12":
+        raise ValueError("Utility report requires its named PostgreSQL17.12 engine")
     manifest, reference = membership(root, profile)
     if report["membershipManifest"] != reference:
         raise ValueError("Profile report references a different membership manifest")

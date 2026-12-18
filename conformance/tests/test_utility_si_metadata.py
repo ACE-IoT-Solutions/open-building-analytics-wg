@@ -39,12 +39,26 @@ def test_two_cards_have_exact_roles_and_seven_kinds():
 
 def test_private_proof_does_not_promote_public_capabilities():
     for slug in ("util-interval", "util-monthly"):
-        card = json.loads((ROOT / ("rules/openfdd/" + slug + "/card.yaml")).read_bytes())
+        draft = ROOT / "docs/evidence/utility-si-public-admission-20261218/_generated/before"
+        card = json.loads((draft / ("rules/openfdd/" + slug + "/card.yaml")).read_bytes())
         assert card["outputs"]["conformanceLevel"] == 1
         for language, entry in card["implementations"].items():
             assert entry["status"] == "not_implemented" and entry["path"] is None
             child = entry["profiles"]["oba-utility-si-pg17.12-v1"]
             assert child["status"] == "not_implemented" and child["path"] is None
+
+
+def test_public_sql_admission_preserves_global_and_other_language_gaps():
+    for slug in ("util-interval", "util-monthly"):
+        card = json.loads((ROOT / ("rules/openfdd/" + slug + "/card.yaml")).read_bytes())
+        for language, entry in card["implementations"].items():
+            assert entry["status"] == "not_implemented" and entry["path"] is None
+            child = entry["profiles"]["oba-utility-si-pg17.12-v1"]
+            if language == "sql":
+                assert child["status"] == "implemented"
+                assert child["path"] == f"packages/sql/utility_si/rules/{slug}.sql"
+            else:
+                assert child["status"] == "not_implemented" and child["path"] is None
 
 
 def test_complete_utility_cards_validate_against_real_parent_schema():

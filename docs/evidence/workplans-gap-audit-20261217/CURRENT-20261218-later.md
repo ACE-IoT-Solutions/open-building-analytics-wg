@@ -11,3 +11,20 @@ The [Rust SPIKE seam proof](../../plans/rust-sensor-sweeps-native-20261217/spike
 The [installed SI utility qualification](../utility-si-installed-qualification-20261218/README.md) records 17 preaccess guards plus fourteen complete private aggregate results and six conversion checks against actual installed artifacts. The first observer failure and manufacture metadata failure remain preserved, with narrowly reviewed corrections. The [canonical draft integration](../utility-si-canonical-integration-20261218/README.md) adds the two cards, optional SI roles, closed schema branch, fourteen vector sets and literal JSON publication. Public installed qualification/admission, pure native Python obligations, wider domains and final language/report integration remain open. The distinct SI profile does not replace original source-unit evidence. Regeneration now reports 463 stale failing cells, 206 not implemented and 69 not expressible; saved scientific reports remain unchanged.
 
 The [three raw zone predicates and calendar](../zone-three-raw-qualification-20261218/README.md) passed their sole 94-control execution, including seventeen expected natural errors, and independent saved/portable reviews. The [complete zone pipeline](../zone-three-full-source-review-20261218/README.md) subsequently passed 36 saved original parity returns and 25 independent hand cases, including all nineteen logical result fields and typed sidecars. Canonical bindings and catalog credit remain open. This full-pipeline cohort uses pandas 3.1.1, a distinct epoch from the raw pandas 3.1.2 run; it does not establish arbitrary-domain equivalence. Wider language breadth, legacy migration, source/page reviews, performance, packaging/release and owner-held publication gates remain required by the original plans.
+
+Subsequent [public utility admission](../utility-si-public-admission-20261218/README.md)
+qualifies the actual installed named PostgreSQL aggregate profile: seventeen preaccess
+guards and fourteen whole typed aggregate/SQL cases passed, with independent saved
+reviews. Exact qualified metadata and the unmodified actual report are integrated;
+both SQL profile cells verify 7/7. Global and other-language gaps remain unchanged.
+The report reader and direct matrix path now validate SQL's exact profile/engine and
+reject partial or duplicated evidence. Historical manufacture failures remain preserved.
+
+The [complete private SPIKE composite](../sensor-spike-whole-composite-native-20261218/README.md)
+adds full-pipeline evidence beyond the earlier seam proof. One 26-case invocation
+accepted 23 before a compact caller-index publication mismatch; its scientific values
+and actual clocks already matched. A source-grounded publication correction passed
+the failed case and the two untouched cases once. This is explicitly 23 old plus 3 new,
+not one artifact's fresh 26 or public/full sensor-domain qualification. Full portable
+stream and original source-epoch lineage checks passed. The other three sensor pipelines
+and their request/index/domain owners remain in private source development.

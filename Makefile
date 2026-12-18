@@ -1,7 +1,7 @@
-.PHONY: lint test conformance conformance-profiles conformance-cw-primary web wasm python rust sql cards axon cdl
+.PHONY: lint test conformance conformance-profiles conformance-cw-primary conformance-utility-si web wasm python rust sql cards axon cdl
 
 OBA_CDL_CLI ?= cdl
-PROFILE_REPORTS := $(foreach profile,szvav oa1 chw1,$(foreach language,python rust,conformance/profile-results/$(profile)-$(language).json)) $(wildcard conformance/profile-results/cw3-python.json conformance/profile-results/cw3-rust.json)
+PROFILE_REPORTS := $(foreach profile,szvav oa1 chw1,$(foreach language,python rust,conformance/profile-results/$(profile)-$(language).json)) $(wildcard conformance/profile-results/cw3-python.json conformance/profile-results/cw3-rust.json conformance/profile-results/utility-si-sql.json)
 
 lint:
 	uv run python scripts/sync_rust_package.py --check
@@ -93,6 +93,12 @@ conformance-profiles:
 conformance-cw-primary:
 	uv run python -m open_building_analytics.conformance --profile openfdd-condenser-water-pandas-16b34032-v1 --out conformance/profile-results/cw3-python.json
 	uv run cargo run -p oba-cli -- profile-conformance --profile openfdd-condenser-water-pandas-16b34032-v1 --out conformance/profile-results/cw3-rust.json
+
+# Use an installed SDK artifact and an explicitly owned PostgreSQL17.12 server.
+# RAW_OUT must be fresh: the runner refuses to overwrite an existing campaign.
+conformance-utility-si:
+	@test -x "$(OBA_UTILITY_PYTHON)" -a -n "$(OBA_UTILITY_SQL_SOCKET)" -a -n "$(OBA_UTILITY_SQL_USER)" -a -n "$(OBA_UTILITY_RAW_OUT)" || (echo 'Set OBA_UTILITY_PYTHON to the installed SDK interpreter; set OBA_UTILITY_SQL_SOCKET, OBA_UTILITY_SQL_USER and fresh OBA_UTILITY_RAW_OUT'; exit 1)
+	"$(OBA_UTILITY_PYTHON)" -B -m conformance.profile_runner --profile oba-utility-si-pg17.12-v1 --language sql --sql-socket "$(OBA_UTILITY_SQL_SOCKET)" --sql-port "$(or $(OBA_UTILITY_SQL_PORT),5432)" --sql-user "$(OBA_UTILITY_SQL_USER)" --raw-out "$(OBA_UTILITY_RAW_OUT)" --out conformance/profile-results/utility-si-sql.json
 
 wasm:
 	bash scripts/build-wasm.sh

@@ -1,5 +1,9 @@
 # Utility SI draft integration
 
+This records the initial draft epoch. Subsequent
+[installed public admission](../utility-si-public-admission-20261218/README.md)
+qualifies the two SQL aggregate capabilities under their named profile only.
+
 Two original draft cards register seven independent vector kinds each for interval and
 monthly utility aggregates. Their optional history roles distinguish provided energy in
 joules from forward power in watts. Requests contain separate relations; the portal
