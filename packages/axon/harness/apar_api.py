@@ -11,6 +11,7 @@ from packages.axon.harness.apar_metadata import authority, strict_card
 from packages.axon.harness.apar_policy import NOTES, PATH
 from packages.axon.harness.run import csv_number, execute_script
 from packages.axon.harness.source_transport import SourceError, literal
+from scripts.apar_sql_custody import before_sql_bytes
 
 IDS = tuple(f"apar.r{number:02}" for number in range(1, 29))
 
@@ -60,11 +61,19 @@ def selected_card(repository: Path, rule_id: Any) -> dict:
     ):
         raise APARError("not_implemented", "/ruleId", "APAR Axon capability unavailable")
     baseline = authority()["cards"][rule_id]
+    try:
+        relative = path.relative_to(repository).as_posix()
+        reviewed = json.loads(before_sql_bytes(repository, relative, path.read_bytes()))
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        raise APARError("invalid_configuration", "/card", "Unreviewed SQL capability") from error
     old = baseline["implementations"]["axon"]
     permitted = {**old, "status": target["status"], "path": target["path"]}
     if target.get("notes") == NOTES:
         permitted["notes"] = NOTES
-    peeled = {**card, "implementations": {**implementations, "axon": old}}
+    peeled = {
+        **reviewed,
+        "implementations": {**reviewed["implementations"], "axon": old},
+    }
     if not same(target, permitted) or not same(peeled, baseline):
         raise APARError("invalid_configuration", "/card", "Physical card differs from authority")
     return card

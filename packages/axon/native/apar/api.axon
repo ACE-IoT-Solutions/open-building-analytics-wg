@@ -9,10 +9,22 @@ obaAparPreflight: (identity) => do
   permitted: originalTarget.set("status",target["status"]).set("path",target["path"])
   if (target["notes"] == obaAparAdmissionNotes()) permitted = permitted.set("notes",target["notes"])
   if (not obaAparEqual(target,permitted)) obaAparFail("invalid_configuration","/card/implementations/axon","Only reviewed Axon capability metadata may differ from authority")
-  peeled: card.set("implementations",card["implementations"].set("axon",originalTarget))
+  reviewed: obaAparForeignSQLInverse(card,baseline,identity)
+  peeled: reviewed.set("implementations",reviewed["implementations"].set("axon",originalTarget))
   if (not obaAparEqual(peeled,baseline)) obaAparFail("invalid_configuration","/card","Compiled APAR definition differs from immutable authority")
   return {card:card,record:obaAparRecord(identity)}
 end
+// Exact foreign metadata only; current operands, parameters and scientific code stay intact.
+obaAparForeignSQLInverse: (card,baseline,identity) => do
+  if (not isStr(identity) or not obaAparIds().contains(identity)) obaAparFail("not_implemented","/ruleId","Unknown exact APAR selector")
+  original: baseline["implementations"]["sql"]
+  actual: card["implementations"]["sql"]
+  if (obaAparEqual(actual,original)) return card
+  expected: original.set("status","implemented").set("path","packages/sql/apar/rules/"+identity.replace("apar.","")+".sql").set("notes",obaAparForeignSQLNotes())
+  if (not obaAparEqual(actual,expected)) obaAparFail("invalid_configuration","/card/implementations/sql","Unreviewed SQL capability")
+  return card.set("implementations",card["implementations"].set("sql",original))
+end
+obaAparForeignSQLNotes: () => "Handwritten native SQL APAR batch screening with explicit hardware/context binding and backend profiles; current corpus-bound reports determine verification. No streaming or field-validation claim."
 obaAparEvaluateClock: (request,clockKind) => do
   identity: if (isDict(request)) request["ruleId"] else null
   selected: obaAparPreflight(identity)

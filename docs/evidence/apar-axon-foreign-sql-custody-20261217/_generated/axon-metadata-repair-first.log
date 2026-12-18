@@ -1,0 +1,33 @@
+...................F                                                     [100%]
+=================================== FAILURES ===================================
+__________ test_native_metadata_source_requires_closed_foreign_record __________
+
+    def test_native_metadata_source_requires_closed_foreign_record():
+        source = (ROOT / PATH).read_text()
+        assert "reviewed: obaAparForeignSQLInverse(card,baseline,identity)" in source
+        assert "if (not obaAparEqual(peeled,baseline))" in source
+        assert '.set("status","implemented")' in source
+        assert 'identity.replace("apar.","")' in source
+        assert "if (not obaAparEqual(actual,expected))" in source
+        assert "No streaming or field-validation claim." in source
+        # This static mirror supplements source review; native execution is held.
+        for n in range(1, 29):
+            card = json.loads(
+                (ROOT / sql.PLAN / f"card-proposed/rules/apar/r{n:02}/card.yaml").read_bytes()
+            )
+            assert card["implementations"]["sql"]["notes"] == sql.NOTES
+>       assert (
+            hashlib.sha256((ROOT / "packages/axon/native/apar/authority.json").read_bytes()).hexdigest()
+            == "d6a5cf7bb269ee232620b02c4941bb14696b55aa4747d7c6c7ccd5c859eee2"
+        )
+E       AssertionError: assert 'd6a5cf7bb269...7ccd5c859eee2' == 'd6a5cf7bb269...7ccd5c859eee2'
+E         
+E         Skipping 38 identical leading characters in diff, use -v to show
+E         - aa4747d7c6c7ccd5c859eee2
+E         + aa4747d7c6b6c7ccd5c859eee2
+E         ?          ++
+
+packages/axon/tests/test_apar_foreign_sql_metadata.py:121: AssertionError
+=========================== short test summary info ============================
+FAILED packages/axon/tests/test_apar_foreign_sql_metadata.py::test_native_metadata_source_requires_closed_foreign_record
+1 failed, 19 passed in 0.90s
