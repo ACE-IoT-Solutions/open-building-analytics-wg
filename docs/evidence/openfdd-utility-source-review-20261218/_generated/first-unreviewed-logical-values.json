@@ -1,0 +1,862 @@
+{
+  "status": "Unreviewed hand source-wire starter examples, not canonical vectors or qualification",
+  "sourceCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd",
+  "sourceUnits": {
+    "energy": "kWh",
+    "power": "kW"
+  },
+  "examples": [
+    {
+      "sourceRuleId": "UTIL-INTERVAL",
+      "id": "healthy",
+      "prospectiveKind": "healthy",
+      "sourceWireInput": {
+        "history": [
+          {
+            "timestampUtc": "2024-01-01T00:00:00Z",
+            "electricEnergyKwh": 10,
+            "electricPowerKw": null
+          }
+        ],
+        "utilityInterval": [
+          {
+            "timestampUtc": "2024-01-01T00:00:00Z",
+            "electricEnergyKwh": 10
+          }
+        ]
+      },
+      "sourceControls": {
+        "MAX_GAP_HOURS": 1,
+        "UTIL_INTERVAL_MAE": 5
+      },
+      "expectedSourceRows": [
+        {
+          "equipment_id": "__UTIL_INTERVAL__",
+          "fault_hours": 0.0,
+          "covered_hours": null,
+          "fault_pct": null
+        }
+      ],
+      "basis": "hand-derived from exact pinned SELECT; no query or candidate executed",
+      "derivation": "One matched error is zero; zero is not above five."
+    },
+    {
+      "sourceRuleId": "UTIL-INTERVAL",
+      "id": "fault",
+      "prospectiveKind": "fault",
+      "sourceWireInput": {
+        "history": [
+          {
+            "timestampUtc": "2024-01-01T00:00:00Z",
+            "electricEnergyKwh": 1,
+            "electricPowerKw": null
+          }
+        ],
+        "utilityInterval": [
+          {
+            "timestampUtc": "2024-01-01T00:00:00Z",
+            "electricEnergyKwh": 7
+          }
+        ]
+      },
+      "sourceControls": {
+        "MAX_GAP_HOURS": 1,
+        "UTIL_INTERVAL_MAE": 5
+      },
+      "expectedSourceRows": [
+        {
+          "equipment_id": "__UTIL_INTERVAL__",
+          "fault_hours": 720.0,
+          "covered_hours": null,
+          "fault_pct": null
+        }
+      ],
+      "basis": "hand-derived from exact pinned SELECT; no query or candidate executed",
+      "derivation": "Absolute error6 exceeds5, although only one observed timestamp exists."
+    },
+    {
+      "sourceRuleId": "UTIL-INTERVAL",
+      "id": "boundary",
+      "prospectiveKind": "boundary",
+      "sourceWireInput": {
+        "history": [
+          {
+            "timestampUtc": "2024-01-01T00:00:00Z",
+            "electricEnergyKwh": 1,
+            "electricPowerKw": null
+          }
+        ],
+        "utilityInterval": [
+          {
+            "timestampUtc": "2024-01-01T00:00:00Z",
+            "electricEnergyKwh": 6
+          }
+        ]
+      },
+      "sourceControls": {
+        "MAX_GAP_HOURS": 1,
+        "UTIL_INTERVAL_MAE": 5
+      },
+      "expectedSourceRows": [
+        {
+          "equipment_id": "__UTIL_INTERVAL__",
+          "fault_hours": 0.0,
+          "covered_hours": null,
+          "fault_pct": null
+        }
+      ],
+      "basis": "hand-derived from exact pinned SELECT; no query or candidate executed",
+      "derivation": "Absolute error5 equals the strict threshold5."
+    },
+    {
+      "sourceRuleId": "UTIL-INTERVAL",
+      "id": "missing",
+      "prospectiveKind": "missing",
+      "sourceWireInput": {
+        "history": [
+          {
+            "timestampUtc": "2024-01-01T00:00:00Z",
+            "electricEnergyKwh": null,
+            "electricPowerKw": null
+          }
+        ],
+        "utilityInterval": [
+          {
+            "timestampUtc": "2024-01-01T00:00:00Z",
+            "electricEnergyKwh": 7
+          }
+        ]
+      },
+      "sourceControls": {
+        "MAX_GAP_HOURS": 1,
+        "UTIL_INTERVAL_MAE": 5
+      },
+      "expectedSourceRows": [
+        {
+          "equipment_id": "__UTIL_INTERVAL__",
+          "fault_hours": 0.0,
+          "covered_hours": null,
+          "fault_pct": null
+        }
+      ],
+      "basis": "hand-derived from exact pinned SELECT; no query or candidate executed",
+      "derivation": "Both BAS roles NULL remove the row before LEAD. Empty joined AVG is NULL; CASE falls through to0."
+    },
+    {
+      "sourceRuleId": "UTIL-INTERVAL",
+      "id": "gap-over",
+      "prospectiveKind": "gap",
+      "sourceWireInput": {
+        "history": [
+          {
+            "timestampUtc": "2024-01-01T00:00:00Z",
+            "electricEnergyKwh": null,
+            "electricPowerKw": 1
+          },
+          {
+            "timestampUtc": "2024-01-01T01:00:00.000001Z",
+            "electricEnergyKwh": null,
+            "electricPowerKw": 1
+          }
+        ],
+        "utilityInterval": [
+          {
+            "timestampUtc": "2024-01-01T00:00:00Z",
+            "electricEnergyKwh": 1
+          }
+        ]
+      },
+      "sourceControls": {
+        "MAX_GAP_HOURS": 1,
+        "UTIL_INTERVAL_MAE": 0.5
+      },
+      "expectedSourceRows": [
+        {
+          "equipment_id": "__UTIL_INTERVAL__",
+          "fault_hours": 720.0,
+          "covered_hours": null,
+          "fault_pct": null
+        }
+      ],
+      "basis": "hand-derived from exact pinned SELECT; no query or candidate executed",
+      "derivation": "3600.000001s exceeds3600; fallback BAS energy0 versus utility1 yields MAE1>.5."
+    },
+    {
+      "sourceRuleId": "UTIL-INTERVAL",
+      "id": "gap-equal",
+      "prospectiveKind": "gap",
+      "sourceWireInput": {
+        "history": [
+          {
+            "timestampUtc": "2024-01-01T00:00:00Z",
+            "electricEnergyKwh": null,
+            "electricPowerKw": 1
+          },
+          {
+            "timestampUtc": "2024-01-01T01:00:00Z",
+            "electricEnergyKwh": null,
+            "electricPowerKw": 1
+          }
+        ],
+        "utilityInterval": [
+          {
+            "timestampUtc": "2024-01-01T00:00:00Z",
+            "electricEnergyKwh": 1
+          }
+        ]
+      },
+      "sourceControls": {
+        "MAX_GAP_HOURS": 1,
+        "UTIL_INTERVAL_MAE": 0.5
+      },
+      "expectedSourceRows": [
+        {
+          "equipment_id": "__UTIL_INTERVAL__",
+          "fault_hours": 0.0,
+          "covered_hours": null,
+          "fault_pct": null
+        }
+      ],
+      "basis": "hand-derived from exact pinned SELECT; no query or candidate executed",
+      "derivation": "3600s is included;1kW*3600/3600=1kWh and error0."
+    },
+    {
+      "sourceRuleId": "UTIL-INTERVAL",
+      "id": "gate-off",
+      "prospectiveKind": "gate_off",
+      "sourceWireInput": {
+        "history": [
+          {
+            "timestampUtc": "2024-01-01T00:00:00Z",
+            "electricEnergyKwh": 100,
+            "electricPowerKw": null
+          }
+        ],
+        "utilityInterval": []
+      },
+      "sourceControls": {
+        "MAX_GAP_HOURS": 1,
+        "UTIL_INTERVAL_MAE": 5
+      },
+      "expectedSourceRows": [
+        {
+          "equipment_id": "__UTIL_INTERVAL__",
+          "fault_hours": 0.0,
+          "covered_hours": null,
+          "fault_pct": null
+        }
+      ],
+      "basis": "hand-derived from exact pinned SELECT; no query or candidate executed",
+      "derivation": "No non-NULL utility rows selects literal0. This is not an equipment run gate or physical health verdict."
+    },
+    {
+      "sourceRuleId": "UTIL-INTERVAL",
+      "id": "filtered-irregular",
+      "prospectiveKind": "irregular",
+      "sourceWireInput": {
+        "history": [
+          {
+            "timestampUtc": "2024-01-01T00:00:00Z",
+            "electricEnergyKwh": null,
+            "electricPowerKw": 10
+          },
+          {
+            "timestampUtc": "2024-01-01T00:30:00Z",
+            "electricEnergyKwh": null,
+            "electricPowerKw": null
+          },
+          {
+            "timestampUtc": "2024-01-01T01:00:00Z",
+            "electricEnergyKwh": null,
+            "electricPowerKw": 10
+          }
+        ],
+        "utilityInterval": [
+          {
+            "timestampUtc": "2024-01-01T00:00:00Z",
+            "electricEnergyKwh": 10
+          }
+        ]
+      },
+      "sourceControls": {
+        "MAX_GAP_HOURS": 1,
+        "UTIL_INTERVAL_MAE": 5
+      },
+      "expectedSourceRows": [
+        {
+          "equipment_id": "__UTIL_INTERVAL__",
+          "fault_hours": 0.0,
+          "covered_hours": null,
+          "fault_pct": null
+        }
+      ],
+      "basis": "hand-derived from exact pinned SELECT; no query or candidate executed",
+      "derivation": "NULL/NULL middle row is filtered before LEAD;10kW*3600/3600=10kWh."
+    },
+    {
+      "sourceRuleId": "UTIL-INTERVAL",
+      "id": "unmatched",
+      "prospectiveKind": "missing",
+      "sourceWireInput": {
+        "history": [
+          {
+            "timestampUtc": "2024-01-01T00:00:00Z",
+            "electricEnergyKwh": 1,
+            "electricPowerKw": null
+          }
+        ],
+        "utilityInterval": [
+          {
+            "timestampUtc": "2024-01-01T01:00:00Z",
+            "electricEnergyKwh": 100
+          }
+        ]
+      },
+      "sourceControls": {
+        "MAX_GAP_HOURS": 1,
+        "UTIL_INTERVAL_MAE": 5
+      },
+      "expectedSourceRows": [
+        {
+          "equipment_id": "__UTIL_INTERVAL__",
+          "fault_hours": 0.0,
+          "covered_hours": null,
+          "fault_pct": null
+        }
+      ],
+      "basis": "hand-derived from exact pinned SELECT; no query or candidate executed",
+      "derivation": "Exact inner join is empty despite nonempty utility input. NULL AVG does not exceed5."
+    },
+    {
+      "sourceRuleId": "UTIL-INTERVAL",
+      "id": "duplicate-utility",
+      "prospectiveKind": "irregular",
+      "sourceWireInput": {
+        "history": [
+          {
+            "timestampUtc": "2024-01-01T00:00:00Z",
+            "electricEnergyKwh": 0,
+            "electricPowerKw": null
+          }
+        ],
+        "utilityInterval": [
+          {
+            "timestampUtc": "2024-01-01T00:00:00Z",
+            "electricEnergyKwh": 0
+          },
+          {
+            "timestampUtc": "2024-01-01T00:00:00Z",
+            "electricEnergyKwh": 9
+          }
+        ]
+      },
+      "sourceControls": {
+        "MAX_GAP_HOURS": 1,
+        "UTIL_INTERVAL_MAE": 5
+      },
+      "expectedSourceRows": [
+        {
+          "equipment_id": "__UTIL_INTERVAL__",
+          "fault_hours": 0.0,
+          "covered_hours": null,
+          "fault_pct": null
+        }
+      ],
+      "basis": "hand-derived from exact pinned SELECT; no query or candidate executed",
+      "derivation": "Both utility rows join: mean(0,9)=4.5<=5. Deduplication would change the contract."
+    },
+    {
+      "sourceRuleId": "UTIL-INTERVAL",
+      "id": "duplicate-bas-energy",
+      "prospectiveKind": "irregular",
+      "sourceWireInput": {
+        "history": [
+          {
+            "timestampUtc": "2024-01-01T00:00:00Z",
+            "electricEnergyKwh": 0,
+            "electricPowerKw": null
+          },
+          {
+            "timestampUtc": "2024-01-01T00:00:00Z",
+            "electricEnergyKwh": 9,
+            "electricPowerKw": null
+          }
+        ],
+        "utilityInterval": [
+          {
+            "timestampUtc": "2024-01-01T00:00:00Z",
+            "electricEnergyKwh": 0
+          }
+        ]
+      },
+      "sourceControls": {
+        "MAX_GAP_HOURS": 1,
+        "UTIL_INTERVAL_MAE": 5
+      },
+      "expectedSourceRows": [
+        {
+          "equipment_id": "__UTIL_INTERVAL__",
+          "fault_hours": 0.0,
+          "covered_hours": null,
+          "fault_pct": null
+        }
+      ],
+      "basis": "hand-derived from exact pinned SELECT; no query or candidate executed",
+      "derivation": "Provided BAS energies make tie order irrelevant here; both errors are retained, mean4.5."
+    },
+    {
+      "sourceRuleId": "UTIL-INTERVAL",
+      "id": "energy-precedence",
+      "prospectiveKind": "fault",
+      "sourceWireInput": {
+        "history": [
+          {
+            "timestampUtc": "2024-01-01T00:00:00Z",
+            "electricEnergyKwh": 1,
+            "electricPowerKw": 1e+308
+          },
+          {
+            "timestampUtc": "2024-01-01T01:00:00Z",
+            "electricEnergyKwh": 1,
+            "electricPowerKw": 1e+308
+          }
+        ],
+        "utilityInterval": [
+          {
+            "timestampUtc": "2024-01-01T00:00:00Z",
+            "electricEnergyKwh": 7
+          }
+        ]
+      },
+      "sourceControls": {
+        "MAX_GAP_HOURS": 1,
+        "UTIL_INTERVAL_MAE": 5
+      },
+      "expectedSourceRows": [
+        {
+          "equipment_id": "__UTIL_INTERVAL__",
+          "fault_hours": 720.0,
+          "covered_hours": null,
+          "fault_pct": null
+        }
+      ],
+      "basis": "hand-derived from exact pinned SELECT; no query or candidate executed",
+      "derivation": "Provided energy wins COALESCE; unselected power multiplication must not overflow. Source-wire-only magnitude; SI representation remains open."
+    },
+    {
+      "sourceRuleId": "UTIL-MONTHLY",
+      "id": "healthy",
+      "prospectiveKind": "healthy",
+      "sourceWireInput": {
+        "history": [
+          {
+            "timestampUtc": "2024-01-01T00:00:00Z",
+            "electricEnergyKwh": 100,
+            "electricPowerKw": null
+          }
+        ],
+        "utilityMonthly": [
+          {
+            "billingPeriod": "2024-01",
+            "electricEnergyKwh": 100
+          }
+        ]
+      },
+      "sourceControls": {
+        "MAX_GAP_HOURS": 1,
+        "UTIL_PCT_ERR": 10
+      },
+      "expectedSourceRows": [
+        {
+          "equipment_id": "__UTIL_MONTHLY__",
+          "fault_hours": 0.0,
+          "covered_hours": null,
+          "fault_pct": null
+        }
+      ],
+      "basis": "hand-derived from exact pinned SELECT; no query or candidate executed",
+      "derivation": "Equal monthly energy gives0percent."
+    },
+    {
+      "sourceRuleId": "UTIL-MONTHLY",
+      "id": "fault",
+      "prospectiveKind": "fault",
+      "sourceWireInput": {
+        "history": [
+          {
+            "timestampUtc": "2024-01-01T00:00:00Z",
+            "electricEnergyKwh": 80,
+            "electricPowerKw": null
+          }
+        ],
+        "utilityMonthly": [
+          {
+            "billingPeriod": "2024-01",
+            "electricEnergyKwh": 100
+          }
+        ]
+      },
+      "sourceControls": {
+        "MAX_GAP_HOURS": 1,
+        "UTIL_PCT_ERR": 10
+      },
+      "expectedSourceRows": [
+        {
+          "equipment_id": "__UTIL_MONTHLY__",
+          "fault_hours": 720.0,
+          "covered_hours": null,
+          "fault_pct": null
+        }
+      ],
+      "basis": "hand-derived from exact pinned SELECT; no query or candidate executed",
+      "derivation": "20/100*100 rounds to20percent, above10."
+    },
+    {
+      "sourceRuleId": "UTIL-MONTHLY",
+      "id": "boundary",
+      "prospectiveKind": "boundary",
+      "sourceWireInput": {
+        "history": [
+          {
+            "timestampUtc": "2024-01-01T00:00:00Z",
+            "electricEnergyKwh": 90,
+            "electricPowerKw": null
+          }
+        ],
+        "utilityMonthly": [
+          {
+            "billingPeriod": "2024-01",
+            "electricEnergyKwh": 100
+          }
+        ]
+      },
+      "sourceControls": {
+        "MAX_GAP_HOURS": 1,
+        "UTIL_PCT_ERR": 10
+      },
+      "expectedSourceRows": [
+        {
+          "equipment_id": "__UTIL_MONTHLY__",
+          "fault_hours": 0.0,
+          "covered_hours": null,
+          "fault_pct": null
+        }
+      ],
+      "basis": "hand-derived from exact pinned SELECT; no query or candidate executed",
+      "derivation": "10/100 is nearest binary64 .1; multiplying by100 rounds to exactly10, not above10."
+    },
+    {
+      "sourceRuleId": "UTIL-MONTHLY",
+      "id": "missing",
+      "prospectiveKind": "missing",
+      "sourceWireInput": {
+        "history": [],
+        "utilityMonthly": [
+          {
+            "billingPeriod": "2024-01",
+            "electricEnergyKwh": 100
+          }
+        ]
+      },
+      "sourceControls": {
+        "MAX_GAP_HOURS": 1,
+        "UTIL_PCT_ERR": 10
+      },
+      "expectedSourceRows": [
+        {
+          "equipment_id": "__UTIL_MONTHLY__",
+          "fault_hours": 720.0,
+          "covered_hours": null,
+          "fault_pct": null
+        }
+      ],
+      "basis": "hand-derived from exact pinned SELECT; no query or candidate executed",
+      "derivation": "Missing BAS month coalesces to0; utility100 produces100percent."
+    },
+    {
+      "sourceRuleId": "UTIL-MONTHLY",
+      "id": "gap-over",
+      "prospectiveKind": "gap",
+      "sourceWireInput": {
+        "history": [
+          {
+            "timestampUtc": "2024-01-01T00:00:00Z",
+            "electricEnergyKwh": null,
+            "electricPowerKw": 10
+          },
+          {
+            "timestampUtc": "2024-01-01T01:00:00.000001Z",
+            "electricEnergyKwh": null,
+            "electricPowerKw": 10
+          }
+        ],
+        "utilityMonthly": [
+          {
+            "billingPeriod": "2024-01",
+            "electricEnergyKwh": 10
+          }
+        ]
+      },
+      "sourceControls": {
+        "MAX_GAP_HOURS": 1,
+        "UTIL_PCT_ERR": 10
+      },
+      "expectedSourceRows": [
+        {
+          "equipment_id": "__UTIL_MONTHLY__",
+          "fault_hours": 720.0,
+          "covered_hours": null,
+          "fault_pct": null
+        }
+      ],
+      "basis": "hand-derived from exact pinned SELECT; no query or candidate executed",
+      "derivation": "Over-gap and final fallback holds both0; utility10 gives100percent."
+    },
+    {
+      "sourceRuleId": "UTIL-MONTHLY",
+      "id": "gap-equal",
+      "prospectiveKind": "gap",
+      "sourceWireInput": {
+        "history": [
+          {
+            "timestampUtc": "2024-01-01T00:00:00Z",
+            "electricEnergyKwh": null,
+            "electricPowerKw": 10
+          },
+          {
+            "timestampUtc": "2024-01-01T01:00:00Z",
+            "electricEnergyKwh": null,
+            "electricPowerKw": 10
+          }
+        ],
+        "utilityMonthly": [
+          {
+            "billingPeriod": "2024-01",
+            "electricEnergyKwh": 10
+          }
+        ]
+      },
+      "sourceControls": {
+        "MAX_GAP_HOURS": 1,
+        "UTIL_PCT_ERR": 10
+      },
+      "expectedSourceRows": [
+        {
+          "equipment_id": "__UTIL_MONTHLY__",
+          "fault_hours": 0.0,
+          "covered_hours": null,
+          "fault_pct": null
+        }
+      ],
+      "basis": "hand-derived from exact pinned SELECT; no query or candidate executed",
+      "derivation": "Exactly3600s integrates10kWh; final nonexistent hold adds0."
+    },
+    {
+      "sourceRuleId": "UTIL-MONTHLY",
+      "id": "gate-off",
+      "prospectiveKind": "gate_off",
+      "sourceWireInput": {
+        "history": [
+          {
+            "timestampUtc": "2024-01-01T00:00:00Z",
+            "electricEnergyKwh": 100,
+            "electricPowerKw": null
+          }
+        ],
+        "utilityMonthly": [
+          {
+            "billingPeriod": "2024-01",
+            "electricEnergyKwh": 0
+          }
+        ]
+      },
+      "sourceControls": {
+        "MAX_GAP_HOURS": 1,
+        "UTIL_PCT_ERR": 10
+      },
+      "expectedSourceRows": [
+        {
+          "equipment_id": "__UTIL_MONTHLY__",
+          "fault_hours": 0.0,
+          "covered_hours": null,
+          "fault_pct": null
+        }
+      ],
+      "basis": "hand-derived from exact pinned SELECT; no query or candidate executed",
+      "derivation": "Utility<=0 selects raw0 without division."
+    },
+    {
+      "sourceRuleId": "UTIL-MONTHLY",
+      "id": "utc-months",
+      "prospectiveKind": "irregular",
+      "sourceWireInput": {
+        "history": [
+          {
+            "timestampUtc": "2024-01-31T23:59:59Z",
+            "electricEnergyKwh": 100,
+            "electricPowerKw": null
+          },
+          {
+            "timestampUtc": "2024-02-01T00:00:00Z",
+            "electricEnergyKwh": 200,
+            "electricPowerKw": null
+          }
+        ],
+        "utilityMonthly": [
+          {
+            "billingPeriod": "2024-01",
+            "electricEnergyKwh": 100
+          },
+          {
+            "billingPeriod": "2024-02",
+            "electricEnergyKwh": 200
+          }
+        ]
+      },
+      "sourceControls": {
+        "MAX_GAP_HOURS": 1,
+        "UTIL_PCT_ERR": 10
+      },
+      "expectedSourceRows": [
+        {
+          "equipment_id": "__UTIL_MONTHLY__",
+          "fault_hours": 0.0,
+          "covered_hours": null,
+          "fault_pct": null
+        }
+      ],
+      "basis": "hand-derived from exact pinned SELECT; no query or candidate executed",
+      "derivation": "UTC month keys split the provided energies; both bills match."
+    },
+    {
+      "sourceRuleId": "UTIL-MONTHLY",
+      "id": "empty",
+      "prospectiveKind": "missing",
+      "sourceWireInput": {
+        "history": [],
+        "utilityMonthly": []
+      },
+      "sourceControls": {
+        "MAX_GAP_HOURS": 1,
+        "UTIL_PCT_ERR": 10
+      },
+      "expectedSourceRows": [
+        {
+          "equipment_id": "__UTIL_MONTHLY__",
+          "fault_hours": null,
+          "covered_hours": null,
+          "fault_pct": null
+        }
+      ],
+      "basis": "hand-derived from exact pinned SELECT; no query or candidate executed",
+      "derivation": "No joined rows makes SUM(raw_fault) NULL. NULL*720 remains NULL, not0."
+    },
+    {
+      "sourceRuleId": "UTIL-MONTHLY",
+      "id": "duplicate-bills",
+      "prospectiveKind": "irregular",
+      "sourceWireInput": {
+        "history": [
+          {
+            "timestampUtc": "2024-01-01T00:00:00Z",
+            "electricEnergyKwh": 0,
+            "electricPowerKw": null
+          }
+        ],
+        "utilityMonthly": [
+          {
+            "billingPeriod": "2024-01",
+            "electricEnergyKwh": 100
+          },
+          {
+            "billingPeriod": "2024-01",
+            "electricEnergyKwh": 100
+          }
+        ]
+      },
+      "sourceControls": {
+        "MAX_GAP_HOURS": 1,
+        "UTIL_PCT_ERR": 10
+      },
+      "expectedSourceRows": [
+        {
+          "equipment_id": "__UTIL_MONTHLY__",
+          "fault_hours": 1440.0,
+          "covered_hours": null,
+          "fault_pct": null
+        }
+      ],
+      "basis": "hand-derived from exact pinned SELECT; no query or candidate executed",
+      "derivation": "Two bad utility records each contribute1;2*720=1440. Bill deduplication is not permitted."
+    },
+    {
+      "sourceRuleId": "UTIL-MONTHLY",
+      "id": "february-proxy",
+      "prospectiveKind": "fault",
+      "sourceWireInput": {
+        "history": [
+          {
+            "timestampUtc": "2024-02-01T00:00:00Z",
+            "electricEnergyKwh": 0,
+            "electricPowerKw": null
+          }
+        ],
+        "utilityMonthly": [
+          {
+            "billingPeriod": "2024-02",
+            "electricEnergyKwh": 100
+          }
+        ]
+      },
+      "sourceControls": {
+        "MAX_GAP_HOURS": 1,
+        "UTIL_PCT_ERR": 10
+      },
+      "expectedSourceRows": [
+        {
+          "equipment_id": "__UTIL_MONTHLY__",
+          "fault_hours": 720.0,
+          "covered_hours": null,
+          "fault_pct": null
+        }
+      ],
+      "basis": "hand-derived from exact pinned SELECT; no query or candidate executed",
+      "derivation": "One bad February bill contributes the fixed720, not the leap-month696 elapsed hours."
+    },
+    {
+      "sourceRuleId": "UTIL-MONTHLY",
+      "id": "null-bill",
+      "prospectiveKind": "missing",
+      "sourceWireInput": {
+        "history": [
+          {
+            "timestampUtc": "2024-01-01T00:00:00Z",
+            "electricEnergyKwh": 100,
+            "electricPowerKw": null
+          }
+        ],
+        "utilityMonthly": [
+          {
+            "billingPeriod": "2024-01",
+            "electricEnergyKwh": null
+          }
+        ]
+      },
+      "sourceControls": {
+        "MAX_GAP_HOURS": 1,
+        "UTIL_PCT_ERR": 10
+      },
+      "expectedSourceRows": [
+        {
+          "equipment_id": "__UTIL_MONTHLY__",
+          "fault_hours": null,
+          "covered_hours": null,
+          "fault_pct": null
+        }
+      ],
+      "basis": "hand-derived from exact pinned SELECT; no query or candidate executed",
+      "derivation": "NULL utility energy is filtered; empty SUM remains NULL."
+    }
+  ],
+  "calls": 0
+}
