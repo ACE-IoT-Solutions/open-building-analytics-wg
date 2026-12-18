@@ -1,0 +1,20 @@
+650:     if apply_quality and req_cov and worst_req <= 0.0:
+651:         return skipped(
+652:             rule.id,
+653:             equipment_id,
+654:             [r for r in rule.required_roles if r in quality.roles and quality.roles[r].valid_coverage <= 0],
+655:             notes="SKIPPED — no valid samples after quality normalization",
+656:             site_id=sid,
+657:             building_id=bid,
+658:             equipment_type=eq_type,
+659:             params_fingerprint=fp,
+660:         )
+661:     pre_quality = d
+662:     if apply_quality:
+663:         d = apply_normalized(d, quality, attach_raw_and_flags=False)
+664:         if rule.id == "HW-OAT-1":
+665:             # #1782: proof that quality nulled entirely (a sentinel on a dead sensor) is no proof: skipped, never a PASS
+666:             gone = _missing_roles(rule, d)
+667:             if gone:
+668:                 return skipped(
+669:                     rule.id,

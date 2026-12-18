@@ -1,0 +1,23 @@
+355: def apply_normalized(
+356:     df: pd.DataFrame,
+357:     quality: FrameQuality,
+358:     *,
+359:     attach_raw_and_flags: bool = True,
+360: ) -> pd.DataFrame:
+361:     """Replace analog columns with normalized values.
+362: 
+363:     One ``assign`` (no per-column insert) so Building 100 frames do not
+364:     fragment and balloon RAM. Set ``attach_raw_and_flags=False`` for FDD
+365:     runs that only need gated values.
+366:     """
+367:     assigns: dict[str, pd.Series] = {}
+368:     for role, rq in quality.roles.items():
+369:         assigns[role] = rq.normalized
+370:         if attach_raw_and_flags:
+371:             raw_col = f"raw:{role}"
+372:             if raw_col not in df.columns:
+373:                 assigns[raw_col] = rq.raw
+374:             assigns[f"quality:{role}"] = rq.valid.astype("int8")
+375:     if not assigns:
+376:         return df
+377:     return df.assign(**assigns)

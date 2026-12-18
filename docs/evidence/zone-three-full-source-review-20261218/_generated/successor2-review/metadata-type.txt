@@ -1,0 +1,14 @@
+170: def normalize_equipment_type(raw: str | None) -> str:
+171:     """Normalize aliases (heatPump, RTU, …) to cookbook types. Empty → \"\"."""
+172:     if raw is None:
+173:         return ""
+174:     s = str(raw).strip()
+175:     if not s:
+176:         return ""
+177:     key = "".join(ch for ch in s.upper() if ch.isalnum())
+178:     if key in _TYPE_ALIASES:
+179:         return _TYPE_ALIASES[key]
+180:     compact = {"".join(ch for ch in a if ch.isalnum()): c for a, c in _TYPE_ALIASES.items()}
+181:     if key in compact:
+182:         return compact[key]
+183:     return s.upper()

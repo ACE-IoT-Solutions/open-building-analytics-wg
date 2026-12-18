@@ -1,0 +1,56 @@
+32: def _eligible_hold_seconds(index: pd.Index) -> pd.Series | None:
+33:     """Forward seconds until the next timestamp.
+34: 
+35:     The last sample is 0. A gap longer than one hour is 0 (unknown), not a
+36:     clipped hold and not a median fill. Duplicate timestamps contribute 0.
+37:     """
+38:     if not isinstance(index, pd.DatetimeIndex) or len(index) == 0:
+39:         return None
+40:     current = index.to_series()
+41:     delta = current.shift(-1).sub(current).dt.total_seconds()
+42:     held = delta.where((delta > 0.0) & (delta <= ELAPSED_MAX_GAP_SECONDS), 0.0)
+43:     return held.fillna(0.0)
+44: 
+45: 
+46: def confirm_fault(raw: pd.Series, *, poll_seconds: float, confirm_seconds: float = 300.0) -> pd.Series:
+47:     """Require the raw fault to persist for ``confirm_seconds`` of eligible time.
+48: 
+49:     Eligible time is the forward delta when it is positive and at most one hour.
+50:     A longer gap is unknown: it is not fault time and it starts a new streak.
+51:     The last sample has no forward interval. A non-datetime index falls back to
+52:     row counts using ``poll_seconds``.
+53:     """
+54:     raw = raw.fillna(False).astype(bool)
+55:     if confirm_seconds <= 0:
+56:         return raw
+57: 
+58:     held = _eligible_hold_seconds(raw.index)
+59:     if held is not None:
+60:         current = raw.index.to_series()
+61:         delta = current.shift(-1).sub(current).dt.total_seconds()
+62:         gap_after = (delta > ELAPSED_MAX_GAP_SECONDS).fillna(False)
+63:         prev_gap = gap_after.shift(1, fill_value=False).astype(bool)
+64:         new_streak = raw.ne(raw.shift()) | prev_gap
+65:         groups = new_streak.cumsum()
+66:         contrib = held.where(raw, 0.0)
+67:         cum = contrib.groupby(groups).cumsum()
+68:         return raw & (cum >= float(confirm_seconds))
+69: 
+70:     rows = max(1, int(np.ceil(confirm_seconds / max(poll_seconds, 1))))
+71:     groups = (raw != raw.shift()).cumsum()
+72:     streak = raw.groupby(groups).cumcount() + 1
+73:     return raw & (streak >= rows)
+74: 
+75: 
+76: def hours_true(mask: pd.Series, poll_seconds: float) -> float:
+77:     """Hours under a boolean mask.
+78: 
+79:     A datetime index sums eligible forward holds. The last sample adds nothing,
+80:     and a gap longer than one hour adds nothing. A non-datetime index uses
+81:     ``poll_seconds`` per true row.
+82:     """
+83:     m = mask.fillna(False).astype(bool)
+84:     held = _eligible_hold_seconds(m.index)
+85:     if held is not None:
+86:         return float((m.astype(float) * (held / 3600.0)).sum())
+87:     return float(m.sum()) * poll_seconds / 3600.0

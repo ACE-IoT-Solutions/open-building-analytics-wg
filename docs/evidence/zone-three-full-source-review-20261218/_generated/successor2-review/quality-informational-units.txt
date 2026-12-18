@@ -1,0 +1,25 @@
+311: def assess_frame(
+312:     df: pd.DataFrame,
+313:     roles: Iterable[str] | None = None,
+314:     *,
+315:     sentinels: Iterable[float] = DEFAULT_SENTINELS,
+316: ) -> FrameQuality:
+317:     cols = list(roles) if roles is not None else [c for c in df.columns if c != "timestamp_utc"]
+318:     sentinels = tuple(sentinels)
+319:     role_units = df.attrs.get("role_units") or {}
+320:     fq = FrameQuality()
+321:     any_valid = pd.Series(False, index=df.index)
+322:     totals = {"valid": 0, "invalid": 0}
+323:     merged_reasons: dict[str, int] = {}
+324:     for role in cols:
+325:         if role not in df.columns:
+326:             continue
+327:         rq = normalize_role_series(
+328:             df[role],
+329:             role,
+330:             sentinels=sentinels,
+331:             declared_unit=role_units.get(role),
+332:         )
+333:         fq.roles[role] = rq
+334:         any_valid = any_valid | rq.valid
+335:         totals["valid"] += rq.valid_sample_count

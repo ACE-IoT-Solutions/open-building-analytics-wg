@@ -1,0 +1,27 @@
+185: 
+186:     nulls = raw.isna()
+187:     reason = reason.mask(nulls, REASON_NULL)
+188:     valid = valid & ~nulls
+189: 
+190:     if family in {"status", "command"} or family in STATUS_ROLES or family in COMMAND_ROLES:
+191:         # Status/command: 0/1 (and 0–100 cmd) are legitimate. Occupancy calendars
+192:         # use occupied/unoccupied strings — those are not NON_NUMERIC.
+193:         num = pd.to_numeric(raw, errors="coerce")
+194:         occ_ok = raw.map(
+195:             lambda x: str(x).strip().lower()
+196:             in {
+197:                 "occupancy_status",
+198:                 "unoccupied",
+199:                 "occ",
+200:                 "unocc",
+201:                 "true",
+202:                 "false",
+203:                 "on",
+204:                 "off",
+205:                 "yes",
+206:                 "no",
+207:             }
+208:         )
+209:         non_num = (
+210:             (~nulls)
+211:             & num.isna()
