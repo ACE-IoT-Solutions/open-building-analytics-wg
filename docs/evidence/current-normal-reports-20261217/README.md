@@ -1,31 +1,56 @@
 # Current normal conformance runs
 
-At source epoch `c2d4dcbf`, actual normal producers passed:
+Actual producers at the joint metadata checkpoint passed the following current
+ordinary obligations. Original report bytes were copied without restamping.
 
-| Producer | Implemented rules | Passing cases |
-| --- | ---: | ---: |
-| Python 3.13.14 | 97 | 3,405 |
-| PostgreSQL 17.12 | 37 | 1,577 |
-| DuckDB | 16 | 1,005 |
-| Compiled Axon library | 59 | 1,769 |
-| Generated CDL with native executor | 16 | 1,005 |
+| Producer | Implemented rules | Passing cases | Scope |
+| --- | ---: | ---: | --- |
+| Python 3.13 | 97 | 3,405 | Installed qualified source artifact |
+| Rust 1.85 | 97 | 3,405 | Extracted qualified crate and maintained CLI |
+| PostgreSQL 17.12 | 65 | 1,928 | Installed SQL artifact, including APAR28 |
+| DuckDB 2.0.1 | 44 | 1,356 | Installed SQL artifact, including APAR28 |
+| R 4.6.2 | 97 | 3,405 | Fresh default package; previous-R run pending |
+| Generated CDL | 16 | 1,005 | Actual native executor built with Rust 1.99 |
 
-Each result was schema-checked, checked for unique membership and empty passing
-differences, and compared with the current producer corpus digest before copying.
-The SQL, Axon and CDL reports are refreshed in `conformance/results`. Python's
-report is retained at its external path in `_generated/receipt.json`: the pending
-CHW authority change also changes Python package metadata, so a final current run
-is still required. No old report digest was rewritten to create these results.
+The fresh Axon run remains pending: its rebuilt library exposed a metadata guard
+that did not yet recognize the approved SQL capability overlay. The narrow guard
+repair and metadata controls are committed at `993df327`; its fresh native run
+will be accepted separately. The historical Axon report is not current evidence.
 
-Commands and outputs are retained in `/tmp/oba-normal-*-current-20261217*`.
-The CDL run's complete graphs, execution metadata and exact executed binary remain
-in `/tmp/oba-normal-cdl-artifacts-current-20261217`. Its actual runtime was rustc
-1.99.0, recorded in every result; this run alone does not establish the minimum
-supported toolchain. Axon metadata generation checked unchanged; its library was
-rebuilt from maintained source before execution, with the previous artifact kept
-in `/tmp/oba-axon-before-rebuild-current-20261217`.
+The parent checked report schemas, unique rule/case identities, empty differences,
+current producer digests, exact declared rule sets, and complete required matrix
+membership before accepting R and CDL. See
+[_generated/current-r-cdl-accepted.json](_generated/current-r-cdl-accepted.json).
+The earlier four-producer and named-profile checks remain in
+[_generated/joint-current-reports.json](_generated/joint-current-reports.json).
+All eight named Python/Rust reports (SZVAV253, OA101, CHW66, CW21 per language)
+are disjoint from ordinary obligations.
 
-PostgreSQL used a new task-owned Unix-socket-only cluster and stopped successfully
-after the report. The current 85-rule R report remains bound to its independently
-qualified source digest. Rust and the six named profile reports still require
-final-source verification before the matrix and portal are refreshed.
+For current R, fresh build/install/check passed with 2,041 test assertions and two
+explicit skips of now-empty unavailable-rule loops. All three installed inline
+SVGs rendered offline with JavaScript disabled and no HTTP requests. The parent
+independently reread the raw work archive and checked all 16,111 frozen source
+files, 785 installed files and exact executed report/actuals bytes; see
+[_generated/r-current-parent-archive-review.json](_generated/r-current-parent-archive-review.json).
+
+The maintained R producer captured 1,109 complete raw outputs. The parent compared
+950 original cases to unchanged authorities with exact JSON kinds, array order,
+key membership and binary64 bits. ECON error cases compare declared error fields,
+allowing the existing additional diagnostic message/SQLSTATE. Schedule authorities
+were independently projected from pinned original typed observations; their
+secondary hand-summary check retains the original frozen absolute `1e-9` policy,
+and exact source-versus-hand rounding differences are recorded. No expected value
+or tolerance changed. The additional 159 raw outputs and 2,296 older regression-only
+rows are not presented as extra independent witnesses. See
+[_generated/r-current-parent-saved-review.json](_generated/r-current-parent-saved-review.json).
+
+CDL retains its actual executed binary, graphs and source/compiler receipts under
+`/Users/acedrew/.cache/oba-axon-cdl-ordinary-b738-20261217/cdl-artifacts`.
+Rust 1.99 does not establish minimum Rust 1.85 compatibility for that executor.
+Current R closed with no source or installed drift and stopped its owned container;
+previous R 4.5.3 has passed its fresh check but its ordinary run is still pending.
+Earlier source epochs and first setup failures remain preserved; their receipts
+in this directory are historical evidence rather than current report claims.
+
+The original six-workplan goal remains incomplete. These are educational reference
+screening rules, not commissioned controls or field-validation evidence.
