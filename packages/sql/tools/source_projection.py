@@ -38,6 +38,11 @@ PRIMITIVES = (
     "README.md",
 )
 CONTROL_NAMES = (
+    "spec/rule-card.schema.json",
+    "scripts/source_sql_custody.py",
+    "scripts/source_sql_schema.py",
+    "docs/plans/source-sql-admission-20261218/_generated/schema-before.json.gz",
+    "docs/plans/source-sql-admission-20261218/_generated/schema-proposed.json.gz",
     "packages/sql/tools/produce_source_artifact.py",
     "packages/sql/tools/source_projection.py",
     *(

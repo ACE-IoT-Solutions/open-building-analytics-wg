@@ -29,6 +29,10 @@ def prepare(root, selected, args):
         return None
     if phases != {"production"}:
         raise ValueError("Source SQL requires exact all-twelve phase")
+    from scripts.source_sql_schema import metadata_phase
+
+    if metadata_phase(root) != "proposed":
+        raise ValueError("Production requires coherent reviewed SQL metadata")
     if not args.source_python or not args.source_projection or not args.source_projection_sha256:
         raise ValueError(
             "Source SQL requires explicit installed Python and reviewed current projection"

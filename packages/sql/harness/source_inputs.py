@@ -13,6 +13,11 @@ ROOTS = (
     "source_transport",
 )
 CONTROLS = (
+    "spec/rule-card.schema.json",
+    "scripts/source_sql_custody.py",
+    "scripts/source_sql_schema.py",
+    "docs/plans/source-sql-admission-20261218/_generated/schema-before.json.gz",
+    "docs/plans/source-sql-admission-20261218/_generated/schema-proposed.json.gz",
     "LICENSE",
     "packages/sql/source_layout.py",
     "packages/sql/source_artifact.py",

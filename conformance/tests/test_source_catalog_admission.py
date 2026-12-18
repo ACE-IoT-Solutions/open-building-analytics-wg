@@ -35,13 +35,14 @@ SCREENING_IDS = {
 
 def assert_exact_sql_card(identifier):
     import hashlib
-    from scripts import apar_sql_custody, vpacc_sql_custody, aircx_sql_custody
+    from scripts import apar_sql_custody, vpacc_sql_custody, aircx_sql_custody, source_sql_custody
 
     family, name = identifier.split(".", 1)
     owner = {
         "apar": apar_sql_custody,
         "vpacc": vpacc_sql_custody,
         "aircx": aircx_sql_custody,
+        "openfdd": source_sql_custody,
     }[family]
     relative = "rules/" + family + "/" + name + "/card.yaml"
     row = owner.inventory(ROOT)[relative]
@@ -119,6 +120,10 @@ def test_metadata_catalogs_include_all_definitions_with_explicit_capabilities():
     from packages.sql.harness.aircx import validate_batch
 
     sql_ids = VPACC_IDS | (AIRCX_IDS if validate_batch(ROOT) == "positive" else set())
+    from scripts.source_sql_schema import metadata_phase
+
+    if metadata_phase(ROOT) == "proposed":
+        sql_ids |= ECONOMIZER_IDS | RESET_TRIM_IDS | SCHEDULE_IDS
     for identifier in AIRCX_IDS | ECONOMIZER_IDS | VPACC_IDS | RESET_TRIM_IDS | SCHEDULE_IDS:
         card = describe(identifier)
         assert card == sql.describe(identifier) == axon.describe(ROOT, identifier)
@@ -132,6 +137,11 @@ def test_metadata_catalogs_include_all_definitions_with_explicit_capabilities():
                         if identifier in VPACC_IDS
                         else "packages/r/R/aircx-api.R"
                     )
+                elif (
+                    language == "sql"
+                    and identifier in ECONOMIZER_IDS | RESET_TRIM_IDS | SCHEDULE_IDS
+                ):
+                    assert_exact_sql_card(identifier)
                 elif language == "r":
                     from scripts.r12_card_custody import historical_bytes
 
