@@ -1,0 +1,1 @@
+Window0..3600 was actually fetched and declared. Pandas whole empty frame is skipped before stale compute. SQL declared series adds its window endpoints without requiring a returned sensor sample/unit, giving1800 fault/3600 covered. t retains complete original hand0.5/1 aggregate, not a manufactured new oracle.

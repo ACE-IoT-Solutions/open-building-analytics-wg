@@ -1,0 +1,1 @@
+Pandas object Boolean values are accepted by pd.to_numeric and lie within0..64; plot values keep Boolean kind. SQL declared DOUBLE wire cell rejects Boolean before backend access; this is the prospective typed transport boundary, not original arbitrary Python-carrier equivalence.

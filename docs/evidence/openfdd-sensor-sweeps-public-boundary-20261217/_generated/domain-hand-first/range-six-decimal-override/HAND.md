@@ -1,0 +1,1 @@
+lo0,hi1.0000001: pandas midpoint/halfwidth retains an upper threshold above1.00000005. Original SQL renderer rounds midpoint/halfwidth0.50000005 to0.5 each, upper1.0; each nonfinal hold faults. The separation5e-8 is much larger than binary64 rounding. Pandas0 versus SQL0.5 fault hours, both0.5 eligible hours; no common threshold is substituted.

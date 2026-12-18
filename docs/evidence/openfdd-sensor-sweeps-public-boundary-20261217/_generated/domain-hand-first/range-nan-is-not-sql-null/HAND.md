@@ -1,0 +1,1 @@
+Pandas NaN is missing and the all-NaN role skips. PostgreSQL NaN IS NOT NULL and orders above ordinary DOUBLE numbers; original range upper comparison faults its two positive holds. Preserve distinct NaN/NULL transport and policy; no IEEE false-comparison substitution for PostgreSQL.

@@ -1,0 +1,1 @@
+Raw object strings satisfy original pandas generic .notna guard; pd.to_numeric(errors=coerce) leaves no assessed values, so PASS/0 with empty sweep evidence. Plot strings remain exact. Typed SQL wire rejects text as a DOUBLE value; this prospective wire guard is NOT an original-query evaluation.
