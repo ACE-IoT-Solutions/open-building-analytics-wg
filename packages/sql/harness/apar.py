@@ -104,7 +104,7 @@ class Installed:
 def compare(actual, expected):
     """Independent Level2 three-field scope; preserve stronger five-field evidence separately."""
     if type(actual) is not dict or set(actual) != {
-        "ruleId",
+        "timeline",
         "raw",
         "confirmed",
         "summary",

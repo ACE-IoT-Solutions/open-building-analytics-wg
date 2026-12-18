@@ -1,0 +1,33 @@
+--- a/packages/sql/harness/apar.py
++++ b/packages/sql/harness/apar.py
+@@ -104,7 +104,7 @@
+ def compare(actual, expected):
+     """Independent Level2 three-field scope; preserve stronger five-field evidence separately."""
+     if type(actual) is not dict or set(actual) != {
+-        "ruleId",
++        "timeline",
+         "raw",
+         "confirmed",
+         "summary",
+--- a/packages/sql/harness/run.py
++++ b/packages/sql/harness/run.py
+@@ -359,8 +359,6 @@
+                         )
+                     actual = apar_installed.evaluate(card, case, case_path, apar_stream)
+                     errors = apar.compare(actual, expected)
+-                    if type(actual) is not dict or actual.get("ruleId") != card["id"]:
+-                        errors.append("APAR public envelope rule identity differs")
+                     results.append(
+                         {
+                             "ruleId": card["id"],
+--- a/conformance/tests/test_apar_sql_production_admission.py
++++ b/conformance/tests/test_apar_sql_production_admission.py
+@@ -180,7 +180,7 @@
+ 
+ def test_three_field_compare_keeps_kinds_keys_order_bits():
+     e: dict[str, Any] = dict(raw=[False, None], confirmed=[True, None], summary={"seconds": -0.0})
+-    a = dict(e, ruleId="apar.r01", diagnostics=[])
++    a = dict(e, timeline={}, diagnostics=[])
+     assert apar.compare(a, e) == []
+     for bad in [
+         dict(a, raw=[0, None]),

@@ -165,6 +165,7 @@ def test_native_first_stdout_survives_decode_failure(tmp_path, monkeypatch):
     p.write_bytes(b'{"aparBinding":{},"params":{"x":-0}}')
 
     def run(command, **_):
+        assert command[command.index("--rule") + 1] == "apar.r01"
         assert Path(command[command.index("--params") + 1]).read_bytes() == b'{"x":-0}'
         assert command[command.index("--input") + 1] == str(tmp_path / "input.csv")
         return SimpleNamespace(returncode=0, stdout=b"{broken native JSON", stderr=b"first stderr")
@@ -174,13 +175,14 @@ def test_native_first_stdout_survives_decode_failure(tmp_path, monkeypatch):
     with pytest.raises(ValueError):
         actor.evaluate({"id": "apar.r01"}, {"id": "original"}, p, stream)
     saved = json.loads(stream.getvalue())
+    assert saved["ruleId"] == "apar.r01" and saved["caseId"] == "original"
     assert bytes.fromhex(saved["stdoutHex"]) == b"{broken native JSON"
     assert bytes.fromhex(saved["stderrHex"]) == b"first stderr"
 
 
 def test_three_field_compare_keeps_kinds_keys_order_bits():
     e: dict[str, Any] = dict(raw=[False, None], confirmed=[True, None], summary={"seconds": -0.0})
-    a = dict(e, ruleId="apar.r01", diagnostics=[])
+    a = dict(e, timeline={}, diagnostics=[])
     assert apar.compare(a, e) == []
     for bad in [
         dict(a, raw=[0, None]),

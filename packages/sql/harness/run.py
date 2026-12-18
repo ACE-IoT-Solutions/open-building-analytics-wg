@@ -359,8 +359,6 @@ def main() -> int:
                         )
                     actual = apar_installed.evaluate(card, case, case_path, apar_stream)
                     errors = apar.compare(actual, expected)
-                    if type(actual) is not dict or actual.get("ruleId") != card["id"]:
-                        errors.append("APAR public envelope rule identity differs")
                     results.append(
                         {
                             "ruleId": card["id"],
