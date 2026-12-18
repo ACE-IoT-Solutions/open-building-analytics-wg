@@ -164,6 +164,9 @@ def main() -> int:
                 # Byte-exact runtime copies of the reviewed generated six-rule registry.
                 "packages/python/src/open_building_analytics/economizer_screening/_registry.json",
                 "packages/rust/crates/oba-rules/src/economizer_screening/bindings/registry.json",
+                # Byte-exact native SQL copy of that generated registry; handwritten
+                # rule queries, orchestration and transport remain subject to the limit.
+                "packages/sql/economizer/resources/registry.json",
                 # Same byte-exact trusted registry copy; native admission and package
                 # provenance verify its fixed digest before use. Handwritten R is checked.
                 "packages/r/inst/economizer/registry.json",
