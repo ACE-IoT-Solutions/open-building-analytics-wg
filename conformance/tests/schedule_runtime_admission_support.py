@@ -159,6 +159,9 @@ def copy_custody_inputs(source, target):
     paths.update(aircx_sql_paths(source))
     paths.add(source / "scripts/aircx_sql_custody.py")
     paths.update(r12_paths(source))
+    from scripts.ocl_metadata_custody import custody_paths as ocl_paths
+
+    paths.update(ocl_paths(source))
     paths.add(source / "scripts/r12_card_custody.py")
     from scripts.aircx_sql_schema import EVIDENCE as aircx_sql_schema_evidence
 
@@ -224,7 +227,9 @@ def r12_paths(root):
     rows = json.loads(body)["records"]
     if len(rows) != 22 or len({r["path"] for r in rows}) != 22:
         raise ValueError("R12 fixture membership differs")
-    paths = [root / index]
+    from scripts.source_sql_custody import custody_paths as source_sql_paths
+
+    paths = [root / index, *source_sql_paths(root)]
     for row in rows:
         for lane, key in (("before", "beforeSha256"), ("proposed", "proposedSha256")):
             relative = EVIDENCE / lane / row["path"]

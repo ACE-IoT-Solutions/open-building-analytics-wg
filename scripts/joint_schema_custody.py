@@ -13,6 +13,7 @@ from scripts.r12_schema_admission import before_r12_schema
 from scripts.apar_sql_schema import before_apar_sql_schema
 from scripts.vpacc_sql_schema import before_vpacc_sql_schema
 from scripts.aircx_sql_schema import before_aircx_sql_schema
+from scripts.source_sql_schema import before_source_sql_schema
 
 EVIDENCE = Path("docs/evidence/joint-r17-apar-schema-chw-recut-20261217/_generated")
 RAW_BEFORE = "defbe0c8a5580782f86aaab792b3b5d1ceca36ecb27de2fbee8e780ea9c3ce0f"
@@ -29,7 +30,7 @@ def witness(name, expected):
 
 def before_joint_schema(document):
     """Unknown full-document changes stay untouched and fail historical custody."""
-    result = before_symbol_isolation(before_aircx_sql_schema(document))
+    result = before_symbol_isolation(before_aircx_sql_schema(before_source_sql_schema(document)))
     result = before_r_screening(
         before_primary_cw(
             before_r12_schema(before_apar_sql_schema(before_vpacc_sql_schema(result)))

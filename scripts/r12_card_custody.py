@@ -44,10 +44,13 @@ def preserves_metadata(root, relative, original_sha):
             return False
         before = safe_file(root, EVIDENCE / "before" / relative)
         after = safe_file(root, EVIDENCE / "proposed" / relative)
+        current = safe_file(root, relative)
+        if current != after:
+            from scripts.source_sql_custody import before_sql_bytes
+
+            current = before_sql_bytes(root, relative, current)
         return (
-            sha(before) == original_sha
-            and sha(after) == row["proposedSha256"]
-            and safe_file(root, relative) == after
+            sha(before) == original_sha and sha(after) == row["proposedSha256"] and current == after
         )
     except (OSError, ValueError, KeyError, TypeError):
         return False

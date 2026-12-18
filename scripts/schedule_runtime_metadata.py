@@ -132,6 +132,7 @@ def validate_custody(root: Path) -> list[str]:
     from scripts.vpacc_r_custody import preserves_card as preserves_vpacc_r_card
     from scripts.r_screening_admission import preserves_notes as preserves_screening_notes
     from scripts.r12_card_custody import preserves_metadata as preserves_r12_metadata
+    from scripts.ocl_metadata_custody import preserves_metadata as preserves_ocl_metadata
 
     new = before_profiles(before_sql(new))
     new["properties"]["pipeline"]["oneOf"] = new["properties"]["pipeline"]["oneOf"][:-1]
@@ -156,6 +157,7 @@ def validate_custody(root: Path) -> list[str]:
             and not preserves_vpacc_r_card(root, path, expected)
             and not preserves_screening_notes(root, path, expected)
             and not preserves_r12_metadata(root, path, expected)
+            and not preserves_ocl_metadata(root, path, expected)
             and not preserves_generated_index(root, path, expected)
         ):
             errors.append(f"Preexisting protected file changed: {path}")

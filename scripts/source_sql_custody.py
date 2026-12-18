@@ -109,3 +109,40 @@ def preserves_card(root, relative, original_sha):
         return sha(before_sql_bytes(root, relative, current)) == original_sha
     except (OSError, ValueError, KeyError, TypeError):
         return False
+
+
+def card_phase(root):
+    """Require all twelve complete cards to share one reviewed admission phase."""
+    phases = set()
+    for relative, row in inventory(root).items():
+        before, after = pair(root, row)
+        current = safe_file(root, relative)
+        if current == before:
+            phases.add("before")
+        elif current == after:
+            phases.add("proposed")
+        else:
+            raise ValueError("Unreviewed source SQL card change")
+    if len(phases) != 1:
+        raise ValueError("Partial source SQL card admission")
+    return phases.pop()
+
+
+def custody_paths(root):
+    """Authenticate and enumerate the complete isolated metadata witness closure."""
+    from scripts.source_sql_schema import image
+
+    root = Path(root)
+    inventory(root)
+    for name in ("before", "proposed"):
+        image(root, name)
+    return (
+        [root / PLAN / "proposal.json"]
+        + [
+            root / PLAN / lane / relative
+            for relative in sorted(CARDS)
+            for lane in ("before", "after")
+        ]
+        + [root / PLAN / ("schema-" + name + ".json.gz") for name in ("before", "proposed")]
+        + [root / "scripts/source_sql_custody.py", root / "scripts/source_sql_schema.py"]
+    )

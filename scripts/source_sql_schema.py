@@ -46,3 +46,15 @@ def before_source_sql_schema(document, root=None):
         return deepcopy(document)
     repository = Path(root) if root is not None else Path(__file__).resolve().parents[1]
     return image(repository, "before")
+
+
+def metadata_phase(root):
+    """The twelve exact card bodies and complete schema must change together."""
+    from scripts.source_sql_custody import card_phase
+
+    phase = card_phase(root)
+    current = json.loads(safe_file(root, "spec/rule-card.schema.json"))
+    wanted = BEFORE if phase == "before" else AFTER
+    if canonical(current) != wanted:
+        raise ValueError("Source SQL card/schema admission phases differ")
+    return phase
