@@ -11,10 +11,11 @@ import { randomUUID } from "node:crypto";
 import { NestedSession } from "./nested";
 import { awaitCleanupThenStop } from "./quiescence";
 import { ScriptRealmHandshake } from "./script-realm";
+import { startWorkerSampling } from "./worker-start";
 import type { Capture as WorkerMetadata } from "./events";
 interface Target {
   session: NestedSession;
-  realm: ScriptRealmHandshake;
+  realm?: ScriptRealmHandshake;
   targetId: string;
   waiting: boolean;
   profilerToken: string;
@@ -32,17 +33,20 @@ export class InspectorCapture {
     private root: CDPSession,
     private pageSession: CDPSession,
     private folder: string,
+    private mode: "script-realm" | "wall",
   ) {}
   static async start(
     browser: Browser,
     context: BrowserContext,
     page: Page,
     folder: string,
+    mode: "script-realm" | "wall" = "script-realm",
   ) {
     const value = new InspectorCapture(
       await browser.newBrowserCDPSession(),
       await context.newCDPSession(page),
       folder,
+      mode,
     );
     try {
       await value.begin();
@@ -74,7 +78,10 @@ export class InspectorCapture {
       const token = randomUUID();
       const target: Target = {
         session,
-        realm: new ScriptRealmHandshake(session, e.targetInfo.url, token),
+        realm:
+          this.mode === "script-realm"
+            ? new ScriptRealmHandshake(session, e.targetInfo.url, token)
+            : undefined,
         targetId: e.targetInfo.targetId,
         waiting: e.waitingForDebugger,
         profilerToken: token,
@@ -108,22 +115,14 @@ export class InspectorCapture {
   }
   private async install(target: Target) {
     try {
-      await target.session.send("Runtime.enable");
-      await target.session.send("Debugger.enable");
-      await target.session.send("Debugger.setPauseOnExceptions", {
-        state: "none",
+      await startWorkerSampling(target.session, target.realm, () => {
+        target.profilerStarted = true;
+        this.protocol.push({
+          stage: "profiler-start-ack",
+          targetId: target.targetId,
+          mode: this.mode,
+        });
       });
-      await target.session.send("Profiler.enable");
-      await target.session.send("Profiler.setSamplingInterval", {
-        interval: 1000,
-      });
-      await target.session.send("Profiler.start");
-      target.profilerStarted = true;
-      this.protocol.push({
-        stage: "profiler-start-ack",
-        targetId: target.targetId,
-      });
-      await target.realm.armAndResume(target.profilerStarted);
     } catch (error) {
       this.errors.push(target.targetId + ":" + String(error));
       await target.session
@@ -140,8 +139,8 @@ export class InspectorCapture {
       try {
         if (target.detached)
           throw Error("Target terminated before complete capture");
-        const realm = await target.realm.finish();
-        if (!realm.acknowledged)
+        const realm = await target.realm?.finish();
+        if (realm && !realm.acknowledged)
           this.errors.push(
             target.targetId + ":" + JSON.stringify(realm.errors),
           );
@@ -191,6 +190,8 @@ export class InspectorCapture {
     }
     await this.finishTrace().catch((e) => this.errors.push(String(e)));
     const result = {
+      mode: this.mode,
+      cpuAttributionAllowed: false,
       errors: this.errors,
       protocol: this.protocol,
       samplingIntervalUs: 1000,
@@ -198,17 +199,24 @@ export class InspectorCapture {
         ({ session: _session, realm, ...target }) => {
           void _session;
           const bodyCovered =
-            realm.snapshot().acknowledged &&
+            realm?.snapshot().acknowledged &&
             target.waiting &&
             target.profilerStarted &&
             target.metadata?.profilerTokenAtPrelude === target.profilerToken;
           return {
             ...target,
-            scriptRealm: realm.snapshot(),
+            ...(realm ? { scriptRealm: realm.snapshot() } : {}),
             coldCPU: {
-              status: bodyCovered ? "original-worker-body-covered" : "HOLD",
+              status:
+                this.mode === "wall"
+                  ? "UNQUALIFIED"
+                  : bodyCovered
+                    ? "original-worker-body-covered"
+                    : "HOLD",
               scope:
-                "Actual script-realm call-frame token acknowledged before resume and first prelude body; browser/bootstrap/import parsing CPU unclaimed",
+                this.mode === "wall"
+                  ? "Partial post-Profiler.start sampling interval only; original-body/process-cold and complete/exclusive CPU attribution unqualified"
+                  : "Actual script-realm call-frame token acknowledged before resume and first prelude body; browser/bootstrap/import parsing CPU unclaimed",
             },
           };
         },

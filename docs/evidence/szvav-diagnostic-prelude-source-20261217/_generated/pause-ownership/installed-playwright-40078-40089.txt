@@ -1,0 +1,12 @@
+40078:           this._client.send("Log.enable", {}),
+40079:           lifecycleEventsEnabled = this._client.send("Page.setLifecycleEventsEnabled", { enabled: true }),
+40080:           this._client.send("Runtime.enable", {}),
+40081:           this._client.send("Page.addScriptToEvaluateOnNewDocument", {
+40082:             source: "",
+40083:             worldName: this._crPage.utilityWorldName
+40084:           }),
+40085:           this._crPage._networkManager.addSession(this._client, void 0, this._isMainFrame()),
+40086:           this._client.send("Target.setAutoAttach", { autoAttach: true, waitForDebuggerOnStart: true, flatten: true })
+40087:         ];
+40088:         if (this._page.isStorageStatePage) {
+40089:           promises2.push(this._client.send("Network.setBypassServiceWorker", { bypass: true }));

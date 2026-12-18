@@ -1,0 +1,15 @@
+41326:       async newCDPSession(page) {
+41327:         let targetId = null;
+41328:         if (page instanceof Page) {
+41329:           targetId = page.delegate._targetId;
+41330:         } else if (page instanceof Frame) {
+41331:           const session = page._page.delegate.localRootSession(page._id);
+41332:           if (!session)
+41333:             throw new Error(`This frame does not have a separate CDP session, it is a part of the parent frame's session`);
+41334:           targetId = session._targetId;
+41335:         } else {
+41336:           throw new Error("page: expected Page or Frame");
+41337:         }
+41338:         const rootSession = await this._browser._clientRootSession();
+41339:         return rootSession.attachToTarget(targetId);
+41340:       }

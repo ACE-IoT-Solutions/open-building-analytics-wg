@@ -1,0 +1,53 @@
+40292:       }
+40293:       _onAttachedToTarget(parentSession, event) {
+40294:         if (this._bufferedAttachedToTargetEvents) {
+40295:           this._bufferedAttachedToTargetEvents.push(event);
+40296:           return;
+40297:         }
+40298:         const session = parentSession.createChildSession(event.sessionId);
+40299:         if (event.targetInfo.type === "iframe") {
+40300:           const targetId = event.targetInfo.targetId;
+40301:           const frameSession = new _FrameSession(this._crPage, session, targetId, this, event.targetInfo.parentFrameId);
+40302:           this._crPage._sessions.set(targetId, frameSession);
+40303:           frameSession._initialize(false).catch((e) => e);
+40304:           return;
+40305:         }
+40306:         if (event.targetInfo.type === "service_worker") {
+40307:           void parentSession._sendMayFail("Target.detachFromTarget", { sessionId: event.sessionId });
+40308:           return;
+40309:         }
+40310:         if (event.targetInfo.type !== "worker") {
+40311:           session.detach().catch(() => {
+40312:           });
+40313:           return;
+40314:         }
+40315:         this._initializeWorker(session, event);
+40316:       }
+40317:       _initializeWorker(session, event) {
+40318:         const url3 = event.targetInfo.url;
+40319:         const worker = new Worker(this._page, url3);
+40320:         this._page.addWorker(event.sessionId, worker);
+40321:         this._workerSessions.set(event.sessionId, session);
+40322:         session.once("Runtime.executionContextCreated", async (event2) => {
+40323:           worker.createExecutionContext(new CRExecutionContext(session, event2.context));
+40324:         });
+40325:         if (this._crPage._browserContext._browser.majorVersion() >= 143)
+40326:           session.on("Inspector.workerScriptLoaded", () => worker.workerScriptLoaded());
+40327:         else
+40328:           worker.workerScriptLoaded();
+40329:         void session._sendMayFail("Runtime.enable");
+40330:         const options = this._crPage._browserContext._options;
+40331:         if (options.userAgent || options.locale)
+40332:           this._updateUserAgent(session).catch(() => {
+40333:           });
+40334:         const workerFrame = event.targetInfo.parentFrameId ? this._page.frameManager.frame(event.targetInfo.parentFrameId) : this._localRoot();
+40335:         this._crPage._networkManager.addSession(session, workerFrame ?? void 0).catch(() => {
+40336:         });
+40337:         void session._sendMayFail("Runtime.runIfWaitingForDebugger");
+40338:         void session._sendMayFail("Target.setAutoAttach", { autoAttach: true, waitForDebuggerOnStart: true, flatten: true });
+40339:         session.on("Target.attachedToTarget", (event2) => this._onAttachedToTarget(session, event2));
+40340:         session.on("Target.detachedFromTarget", (event2) => this._onDetachedFromTarget(session, event2));
+40341:         session.on("Runtime.consoleAPICalled", (event2) => {
+40342:           const args = event2.args.map((o) => createHandle(worker.existingExecutionContext, o));
+40343:           this._page.addConsoleMessage(worker, event2.type, args, stackTraceToLocation(event2.stackTrace), void 0, event2.timestamp);
+40344:         });
