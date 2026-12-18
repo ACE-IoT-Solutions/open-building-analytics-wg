@@ -36,3 +36,14 @@ The parent review is `/tmp/oba-sql-eight-native-parent-saved-review-20261218`.
 Portable sealing, coherent twelve-rule integration, public production artifacts,
 canonical capability changes and current report generation remain separate work.
 No capability, card, corpus, dependency lock or published report changed here.
+
+The complete saved proof is sealed at
+`/tmp/oba-sql-eight-private-native-portable-20261218/sql-eight-private-native-proof.tar.gz`,
+SHA256 `8d73c1430565a2a165295e0107026e6679def6234f76a750e31d3c16c8ebc2a5`
+(29,804,736 bytes). Root independently streamed all 12,278 safe regular payloads,
+103,188,153 expanded payload bytes, and the exact embedded manifest. Every declared
+hash and size matches. Archive transport modes are normalized to 0644; this review
+does not infer original physical executable modes or a directly runnable extracted
+environment. Source, raw results, actual artifacts/installs, selected runtime
+preimages and parent reviews are retained. Stopped PostgreSQL data remains external.
+The two archive receipts retain the distinct author and parent review scopes.
