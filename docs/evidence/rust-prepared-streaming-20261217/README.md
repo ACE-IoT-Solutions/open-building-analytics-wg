@@ -22,7 +22,7 @@ Rust 1.85 results:
   This is regression evidence; the unchanged independent expectations are checked separately.
 - The standard current CLI conformance producer passed 3,405/3,405 cases using the existing
   expected files and acceptance policy, including its existing batch/stream comparisons.
-- Composite workspace coverage passed 414 unique native tests, with strict workspace Clippy
+- Composite workspace coverage passed 404 unique native tests, with strict workspace Clippy
   and formatting. Native-host WASM crate tests are included; this is not a WASM build claim.
   Workspace doc targets contained zero tests.
 
@@ -44,3 +44,11 @@ report, dependency/runtime custody and complete manifest. `_generated/archive.js
 the compressed full manifest is committed without the binary archive. `seal.py` performs
 saved-file custody checks only. No source oracle, browser/timing campaign, installed/extracted
 SDK recut or global availability promotion is claimed by this task.
+
+Saved-only count correction: the original 1011f01d receipt and sealed archive said 414.
+The remaining integration logs total 82, rather than the hand-counted 92. The exact
+composite is `(317 - 4) + 5 + 82 + 1 + 3 = 404`; four initially passing catalog tests
+are counted once through the corrected five-test target. No target was omitted or replayed.
+The original archive/receipt remain unchanged. `_generated/count-correction.json` pins
+the saved logs and corrected calculation; Root's independent single workspace invocation
+also observed 404 passes.

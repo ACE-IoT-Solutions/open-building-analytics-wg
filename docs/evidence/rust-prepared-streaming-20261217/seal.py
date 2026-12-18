@@ -3,6 +3,7 @@
 import gzip
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import tarfile
@@ -79,7 +80,14 @@ def main():
         "originalCanonicalCases": sum(inputs["ruleCaseCounts"].values()),
         "ordinaryConformance": {"pass": 3405, "total": 3405,
                                 "corpusDigest": report["corpusDigest"]},
-        "uniqueNativeTestsComposite": 414,
+        "uniqueNativeTestsComposite": sum(
+            int(count)
+            for name in ["workspace-tests-first.log", "workspace-remaining-first.log",
+                         "catalog-corrected-first.log", "prepared-1005-first.log",
+                         "wasm-native-tests-first.log"]
+            for count in re.findall(r"test result: (?:ok|FAILED)\. (\d+) passed;",
+                                    (PROOF / name).read_text())
+        ) - 4,  # Four first-run catalog successes repeat in corrected catalog5.
         "workspaceFirstCommandAllGreen": False,
         "firstFailures": ["test-only E0382 before first execution",
                           "catalog APAR SQL availability assumption after 267 library passes"],
