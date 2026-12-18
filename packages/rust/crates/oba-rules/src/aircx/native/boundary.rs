@@ -146,6 +146,13 @@ pub fn configure(id: &str, b: &Value, params: Option<&Value>) -> Result<Configur
             {
                 "unsupported_topology"
             }
+            "/binding/economizerMethod"
+                if b["economizerMethod"].as_str().is_some_and(|method| {
+                    method != "differential-dry-bulb" && method != "fixed-high-limit"
+                }) =>
+            {
+                "unsupported_topology"
+            }
             _ => "invalid_configuration",
         };
         return Err(fail(code, path));

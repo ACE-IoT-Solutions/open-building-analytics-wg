@@ -1,6 +1,6 @@
 # Native canonical streaming on an edge process
 
-The16canonical native rules (G36 MZVAVFC01–15 and sensor flatline) share the same
+The 16 canonical native rules (G36 MZVAV FC01–15 and sensor flatline) share the same
 normalized fold in batch and streaming. Dedicated retrospective Source, APAR, AIRCx,
 VPACC, unitary, schedule/reset and aggregate profiles retain their own batch contracts.
 Catalog availability alone does not make a rule streamable. These are educational
@@ -44,7 +44,7 @@ assert_eq!(state.accepted(), 2);
 Capacity counts accepted physical rows across ALL chunks, including off/unknown rows;
 synthetic control cuts do not consume that row budget. At initialization, N rows reserve
 N original outputs/diagnostics and `(MAX_CONTROL_EVENTS+1)*N` timeline/history/window points.
-The shared scheduler constant is3: commissioning start/end and mode expiry. No sampling-density
+The shared scheduler constant is 3: commissioning start/end and mode expiry. No sampling-density
 or minimum poll assumption is made, and no window evidence/series is silently discarded.
 Checked overflow or storage reservation failure is an initialization error.
 

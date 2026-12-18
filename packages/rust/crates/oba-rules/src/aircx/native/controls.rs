@@ -67,6 +67,22 @@ fn all_condition_empty_configuration_admission() {
     }
 }
 #[test]
+fn economizer_selector_distinguishes_unsupported_method_from_wrong_kind() {
+    let id = "aircx.econ.insufficient-economizing";
+    for (method, code) in [
+        (json!("unsupported-method"), "unsupported_topology"),
+        (Value::Null, "invalid_configuration"),
+        (json!(42), "invalid_configuration"),
+    ] {
+        let mut b = binding(id, "economizer");
+        b["economizerMethod"] = method;
+        let error = boundary::configure(id, &b, Some(&json!({"unknown": true})))
+            .err()
+            .unwrap();
+        assert_eq!(error, (code, "/binding/economizerMethod".into()));
+    }
+}
+#[test]
 fn reserved_identity_precedes_parameters_and_columns() {
     let id = "aircx.air.low-sat";
     let mut b = binding(id, "airside");
