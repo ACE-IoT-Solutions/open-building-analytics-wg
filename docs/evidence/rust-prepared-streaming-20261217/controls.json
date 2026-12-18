@@ -1,0 +1,89 @@
+{
+  "scope": "pre-implementation typedRust/resource controls, not JSONwire or new sciencegoldens",
+  "controls": [
+    {
+      "id": "zero-capacity",
+      "N": 0,
+      "typedTimes": [
+        0
+      ],
+      "expectedError": "CapacityExceeded",
+      "state": "unchanged empty"
+    },
+    {
+      "id": "capacity-atomic",
+      "N": 1,
+      "typedTimes": [
+        0,
+        1
+      ],
+      "expectedError": "CapacityExceeded onsecond",
+      "state": "first observation retained only"
+    },
+    {
+      "id": "clock-before-exhaustion",
+      "N": 1,
+      "typedTimes": [
+        0,
+        0
+      ],
+      "expectedError": "NonIncreasingTimestamp onsecond",
+      "state": "unchanged afterfirst"
+    },
+    {
+      "id": "nonfinite-before-capacity",
+      "N": 0,
+      "typedTimes": [
+        "typed-f64-NaN"
+      ],
+      "expectedError": "NonFiniteTimestamp",
+      "state": "unchanged empty"
+    },
+    {
+      "id": "checked-capacity-overflow",
+      "N": "usize::MAX/(MAX_CONTROL_EVENTS+1)+1",
+      "expectedError": "initialization capacity overflow"
+    },
+    {
+      "id": "three-cuts",
+      "ruleId": "g36.mzvav.fc01",
+      "N": 2,
+      "timestamps": [
+        0,
+        300
+      ],
+      "params": {
+        "testModeStartedAt": 60,
+        "testModeDurationSeconds": 120,
+        "modeDelaySeconds": 300,
+        "smoothingSeconds": 0,
+        "confirmationSeconds": 0
+      },
+      "modeChangedAt": -60,
+      "expectedTimeline": [
+        0,
+        60,
+        180,
+        240,
+        300
+      ],
+      "basis": "teststart60/end180 and modeexpiry(-60+300)=240 are strictlyinterior; originalrow300 last"
+    },
+    {
+      "id": "dense-window",
+      "N": 1024,
+      "clock": "i*0.000001",
+      "expected": "no allocatoroperations; complete originalbatch/step outputs identical; no density assumption"
+    },
+    {
+      "id": "profiler-allocation-positive",
+      "operation": "allocate+black_box+drop8byteVec insideguard",
+      "expected": "count_total>0,bytes_total>0,current0"
+    },
+    {
+      "id": "profiler-deallocation-positive",
+      "operation": "drop preallocated8byteVec insideguard",
+      "expected": "count_total0,count_current<0,bytes_current<0"
+    }
+  ]
+}
