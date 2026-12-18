@@ -14,7 +14,7 @@ from typing import Any
 from .contracts import PATHS, PROFILES, RULES, SweepError, profile, selection
 
 OWNER = Path(__file__).parent
-CONTRACTS_SHA = "9537bdd29bc740b04ace8dfc9feaf0df61b6e47e6b677d4684501c47377a7975"
+CONTRACTS_SHA = "f69fbff23c4f4d537781e0570e2c12e991982737672c21affcc8a1ba82c8cc28"
 MESSAGE = "Native sensor metadata is invalid"
 
 
@@ -113,7 +113,11 @@ def card(selected: str) -> dict[str, Any]:
         if not target.exists():
             raise SweepError("not_implemented", "/ruleId", "Native sensor sweep is not admitted")
         result = read_object(cards, relative)
-        if result.get("id") != selected:
+        if (
+            result.get("id") != selected
+            or type(result.get("revision")) is not int
+            or result["revision"] < 1
+        ):
             raise invalid()
         return result
     except SweepError:
@@ -230,12 +234,28 @@ def preflight(rule_id: object, profile_id: object) -> str:
         raise invalid()
     if status == "not_implemented":
         inactive = {**expected, "status": "not_implemented", "path": None}
-        if not same_metadata(capability, inactive):
+        if not same_metadata(capability, inactive) or not same_metadata(
+            body["implementations"], descriptor.get("defaultImplementations")
+        ):
             raise invalid()
         raise SweepError("not_implemented", "/ruleId", "Native sensor sweep is not admitted")
     if status not in {"implemented", "verified"} or not same_metadata(
         {**capability, "status": "implemented"}, expected
     ):
+        raise invalid()
+    implementations = body["implementations"]
+    python = implementations["python"]
+    normalized = {
+        **implementations,
+        "python": {
+            **python,
+            "profiles": {
+                **python["profiles"],
+                expected_profile: {**capability, "status": "implemented"},
+            },
+        },
+    }
+    if not same_metadata(normalized, descriptor.get("activeImplementations")):
         raise invalid()
     # Only trusted, hash-authenticated descriptor fields are indexed below.
     try:

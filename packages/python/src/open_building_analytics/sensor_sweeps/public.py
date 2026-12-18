@@ -11,7 +11,11 @@ from .contracts import POLICY, SweepError
 
 def failure(profile_id: object, error: SweepError) -> dict:
     return dict(
-        profileId=profile_id if type(profile_id) is str else None,
+        profileId=(
+            profile_id
+            if type(profile_id) is str and not any(0xD800 <= ord(c) <= 0xDFFF for c in profile_id)
+            else None
+        ),
         policyId=POLICY,
         error=dict(code=error.code, path=error.path, message=error.message),
     )

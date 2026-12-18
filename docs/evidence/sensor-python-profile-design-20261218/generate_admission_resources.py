@@ -63,6 +63,10 @@ def main():
         profiles[selected] = {
             "profileId": row["profileId"],
             "activeCapability": child,
+            "activeImplementations": card["implementations"],
+            "defaultImplementations": json.loads(
+                (PROPOSAL / "postimages/rules/openfdd" / slug / "card.yaml").read_bytes()
+            )["implementations"],
             "scientificCardSha256": row["scientificCardSha256"],
             "authorityId": child["authorityId"],
             "authorityIndex": receipt["authorityIndex"],
@@ -83,7 +87,7 @@ def main():
     start = text.index("CONTRACTS_SHA = ")
     end = text.index("\n", start)
     code.write_text(text[:start] + 'CONTRACTS_SHA = "' + sha(contracts) + '"' + text[end:])
-    out = PROPOSAL / "admission-proposal"
+    out = PROPOSAL / "admission-proposal-corrected2"
     out.mkdir(exist_ok=False)
     (out / "positive-activation.json").write_bytes(activation_bytes)
     (out / "profile-contracts.json").write_bytes(contracts)
