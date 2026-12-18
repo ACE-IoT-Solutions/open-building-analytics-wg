@@ -1,0 +1,60 @@
+{
+  "scope": "Independent metadata phase/source lineage controls, no scientific input/output change",
+  "cases": [
+    {
+      "id": "default-nim-source",
+      "phase": "default",
+      "canonicalDigest": "default",
+      "expected": "accept"
+    },
+    {
+      "id": "private-nim-source",
+      "phase": "private-positive",
+      "canonicalDigest": "default",
+      "expected": "accept"
+    },
+    {
+      "id": "production-promoted-source",
+      "phase": "production",
+      "canonicalDigest": "production",
+      "expected": "accept"
+    },
+    {
+      "id": "private-consistently-relabelled-production",
+      "phase": "production",
+      "canonicalDigest": "default",
+      "expected": "refuse"
+    },
+    {
+      "id": "production-consistently-relabelled-private",
+      "phase": "private-positive",
+      "canonicalDigest": "production",
+      "expected": "refuse"
+    },
+    {
+      "id": "canonical-source-path-alias",
+      "phase": "production",
+      "mutate": "source points at proposal preimage path instead of exact rules/openfdd/<selected>/card.yaml",
+      "expected": "refuse"
+    },
+    {
+      "id": "private-production-images-disagree",
+      "phase": "production",
+      "mutate": "private-positive digest differs from production digest",
+      "expected": "refuse"
+    },
+    {
+      "id": "before-witness-digest-disagrees",
+      "phase": "default",
+      "mutate": "sourceFiles[exact before witness] differs from images.default",
+      "expected": "refuse"
+    },
+    {
+      "id": "proposed-witness-digest-disagrees",
+      "phase": "production",
+      "mutate": "sourceFiles[exact after witness] differs from images.production",
+      "expected": "refuse"
+    }
+  ],
+  "sourceWitness": "e4 manufacturer card_image enforces canonical NIM for default/private and canonical implemented for production; proposal.json independently pins exact before/post images; runtime must retain this attribution."
+}

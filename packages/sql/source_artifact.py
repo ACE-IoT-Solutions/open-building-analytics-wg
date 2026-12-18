@@ -55,6 +55,45 @@ def manifest(base):
     return value
 
 
+def card_lineage(projection, selected, phase):
+    row = projection["cards"][selected]
+    if type(row) is not dict or set(row) != {"source", "before", "proposed", "path", "images"}:
+        raise ValueError("Installed card lineage shape differs")
+    canonical = "rules/openfdd/" + selected.removeprefix("openfdd.") + "/card.yaml"
+    witness = "docs/plans/source-sql-admission-20261218/_generated/"
+    if (
+        row["source"] != canonical
+        or row["path"] != PATHS[selected]
+        or row["before"] != witness + "before/" + canonical
+        or row["proposed"] != witness + "after/" + canonical
+    ):
+        raise ValueError("Installed card lineage path differs")
+    images = row["images"]
+    if type(images) is not dict or set(images) != set(PHASES):
+        raise ValueError("Installed card phase-image membership differs")
+    if any(
+        type(value) is not str
+        or len(value) != 64
+        or any(c not in "0123456789abcdef" for c in value)
+        for value in images.values()
+    ):
+        raise ValueError("Installed card phase-image digest is malformed")
+    if (
+        images["private-positive"] != images["production"]
+        or images["default"] == images["production"]
+    ):
+        raise ValueError("Installed card phase-image consistency differs")
+    sources = projection["sourceFiles"]
+    if (
+        sources.get(row["before"]) != images["default"]
+        or sources.get(row["proposed"]) != images["production"]
+    ):
+        raise ValueError("Installed card independent witness digest differs")
+    expected = images["production"] if phase == "production" else images["default"]
+    if sources.get(canonical) != expected:
+        raise ValueError("Installed canonical card source phase differs")
+
+
 def verify(base=None, *, expected_projection=None, expected_manifest=None):
     base = Path(__file__).parent if base is None else Path(base)
     value = manifest(base)
@@ -143,6 +182,7 @@ def verify(base=None, *, expected_projection=None, expected_manifest=None):
     if type(pins) is not dict or set(pins) != set(IDS):
         raise ValueError("Installed twelve-card membership differs")
     for selected in IDS:
+        card_lineage(projection, selected, value["phase"])
         raw = (base / "cards" / (selected + ".json")).read_bytes()
         if (
             digest(raw) != pins[selected]

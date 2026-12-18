@@ -69,13 +69,27 @@ def fixture(tmp_path, phase):
         before = (WITNESS / "before" / origin).read_bytes()
         after = (WITNESS / "after" / origin).read_bytes()
         raw = before if phase == "default" else after
+        canonical = "rules/openfdd/" + selected[8:] + "/card.yaml"
+        witness = "docs/plans/source-sql-admission-20261218/_generated/"
+        before_path, after_path = witness + "before/" + canonical, witness + "after/" + canonical
         projection["cards"][selected] = {
+            "source": canonical,
+            "path": LAYOUT.PATHS[selected],
+            "before": before_path,
+            "proposed": after_path,
             "images": {
                 "default": ARTIFACT.digest(before),
                 "private-positive": ARTIFACT.digest(after),
                 "production": ARTIFACT.digest(after),
-            }
+            },
         }
+        projection["sourceFiles"].update(
+            {
+                canonical: ARTIFACT.digest(after if phase == "production" else before),
+                before_path: ARTIFACT.digest(before),
+                after_path: ARTIFACT.digest(after),
+            }
+        )
         path = base / "cards" / (selected + ".json")
         path.parent.mkdir(exist_ok=True)
         path.write_bytes(raw)
@@ -233,3 +247,49 @@ def test_inspector_refuses_wrong_distribution_metadata(tmp_path, monkeypatch, fi
     assert prefix.with_suffix(".stdout").read_bytes() == observed.stdout
     assert prefix.with_suffix(".exit.json").exists()
     assert not prefix.with_suffix(".receipt.json").exists()
+
+
+@pytest.mark.parametrize(
+    "start,target", (("private-positive", "production"), ("production", "private-positive"))
+)
+def test_consistent_phase_relabelling_retains_canonical_source(tmp_path, start, target):
+    base = fixture(tmp_path, start)
+    value = json.loads((base / "source-provenance.json").read_bytes())
+    value.update(
+        phase=target, production=target == "production", privateFixture=target == "private-positive"
+    )
+    write(base / "source-provenance.json", value)
+    seal(base, target)
+    with pytest.raises(ValueError, match="canonical card source phase"):
+        ARTIFACT.verify(base)
+
+
+@pytest.mark.parametrize(
+    "mutation", ("source-alias", "private-image", "before-witness", "after-witness")
+)
+def test_resigned_lineage_cannot_change_card_source_mapping(tmp_path, mutation):
+    phase = "default" if mutation == "before-witness" else "production"
+    base = fixture(tmp_path, phase)
+    projection = json.loads((base / "source-projection.json").read_bytes())
+    row = projection["cards"]["openfdd.econ-1"]
+    if mutation == "source-alias":
+        row["source"] = "forged/source-card.yaml"
+        projection["sourceFiles"][row["source"]] = row["images"]["production"]
+    elif mutation == "private-image":
+        row["images"]["private-positive"] = "0" * 64
+    elif mutation == "before-witness":
+        projection["sourceFiles"][row["before"]] = "0" * 64
+    else:
+        projection["sourceFiles"][row["proposed"]] = "0" * 64
+    write(base / "source-projection.json", projection)
+    value = json.loads((base / "source-provenance.json").read_bytes())
+    value.update(
+        projectionSha256=ARTIFACT.digest((base / "source-projection.json").read_bytes()),
+        sourceFiles=projection["sourceFiles"],
+    )
+    write(base / "source-provenance.json", value)
+    seal(base, phase)
+    with pytest.raises(
+        ValueError, match="lineage path|phase-image consistency|independent witness"
+    ):
+        ARTIFACT.verify(base)
