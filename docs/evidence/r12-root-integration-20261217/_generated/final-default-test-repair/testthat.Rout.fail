@@ -1,0 +1,61 @@
+
+R version 4.6.2 (2026-10-29) -- "Diversified Portfolio"
+Copyright (C) 2026 The R Foundation for Statistical Computing
+Platform: aarch64-unknown-linux-gnu
+
+R is free software and comes with ABSOLUTELY NO WARRANTY.
+You are welcome to redistribute it under certain conditions.
+Type 'license()' or 'licence()' for distribution details.
+
+R is a collaborative project with many contributors.
+Type 'contributors()' for more information and
+'citation()' on how to cite R or R packages in publications.
+
+Type 'demo()' for some demos, 'help()' for on-line help, or
+'help.start()' for an HTML browser interface to help.
+Type 'q()' to quit R.
+
+> library(testthat)
+> library(openbuildinganalytics)
+> test_check("openbuildinganalytics")
+Saving _problems/test-catalog-219.R
+Saving _problems/test-catalog-222.R
+Saving _problems/test-catalog-226.R
+[ FAIL 3 | WARN 0 | SKIP 2 | PASS 2029 ]
+
+══ Skipped tests (2) ═══════════════════════════════════════════════════════════
+• empty test (2): 'test-economizer-native.R:37:1',
+  'test-schedule-reset-native.R:49:1'
+
+══ Failed tests ════════════════════════════════════════════════════════════════
+── Failure ('test-catalog.R:219:5'): RESET/TRIM metadata refuses before inspecting poisoned input ──
+Expected `card$implementations$r$status` to be identical to "not_implemented".
+Differences:
+`actual`:   "implemented"    
+`expected`: "not_implemented"
+
+── Failure ('test-catalog.R:222:5'): RESET/TRIM metadata refuses before inspecting poisoned input ──
+Expected `.oba_r_admitted(card)` to be FALSE.
+Differences:
+`actual`:   TRUE 
+`expected`: FALSE
+
+── Error ('test-catalog.R:223:5'): RESET/TRIM metadata refuses before inspecting poisoned input ──
+<oba_schedule_reset_error/error/condition>
+Error: 
+Backtrace:
+    ▆
+ 1. ├─testthat::expect_error(...) at test-catalog.R:223:5
+ 2. │ └─testthat:::expect_condition_matching_(...)
+ 3. │   └─testthat:::quasi_capture(...)
+ 4. │     ├─testthat (local) .capture(...)
+ 5. │     │ └─base::withCallingHandlers(...)
+ 6. │     └─rlang::eval_bare(quo_get_expr(.quo), quo_get_env(.quo))
+ 7. └─openbuildinganalytics::oba_run(...)
+ 8.   └─openbuildinganalytics:::.oba_sr_generic(rule_id, FALSE)
+ 9.     └─openbuildinganalytics:::.oba_sr_error(...)
+
+[ FAIL 3 | WARN 0 | SKIP 2 | PASS 2029 ]
+Error:
+! Test failures.
+Execution halted

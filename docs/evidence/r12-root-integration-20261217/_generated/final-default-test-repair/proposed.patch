@@ -1,0 +1,39 @@
+--- a/packages/r/tests/testthat/test-catalog.R
++++ b/packages/r/tests/testthat/test-catalog.R
+@@ -216,13 +216,28 @@
+ test_that("RESET/TRIM metadata refuses before inspecting poisoned input", {
+   for (id in paste0("openfdd.", c("reset-1", "trim-1"))) {
+     card <- oba_describe(id)
+-    expect_identical(card$implementations$r$status, "not_implemented")
+     expect_identical(card$implementations$python$status, "implemented")
+     expect_identical(card$implementations$rust$status, "implemented")
+-    expect_false(.oba_r_admitted(card))
+-    expect_error(
+-      oba_run(id, stop("poisoned frame evaluated"), list(bad = TRUE)),
+-      class = "oba_not_implemented"
+-    )
+-  }
+-})
++    if (.oba_r_admitted(card)) {
++      expect_identical(card$implementations$r$status, "implemented")
++      expect_identical(
++        card$implementations$r$path,
++        paste0("packages/r/R/", sub("^openfdd[.]", "", id), ".R")
++      )
++      error <- tryCatch(
++        oba_run(id, stop("poisoned frame evaluated"), stop("poisoned parameters evaluated")),
++        oba_schedule_reset_error = base::identity
++      )
++      expect_s3_class(error, "oba_schedule_reset_error")
++      expect_identical(error$code, "batch_only")
++      expect_identical(error$path, "/rule_id")
++    } else {
++      expect_identical(card$implementations$r$status, "not_implemented")
++      expect_false(.oba_r_admitted(card))
++      expect_error(
++        oba_run(id, stop("poisoned frame evaluated"), list(bad = TRUE)),
++        class = "oba_not_implemented"
++      )
++    }
++  }
++})
