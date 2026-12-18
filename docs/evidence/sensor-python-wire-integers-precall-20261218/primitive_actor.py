@@ -15,6 +15,7 @@ def main():
     parser.add_argument("--extras", type=Path, required=True)
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--extras-only", action="store_true")
     args = parser.parse_args()
     args.out.mkdir(exist_ok=False)
     assert sys.get_int_max_str_digits() == 4300
@@ -24,7 +25,8 @@ def main():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     controls = json.loads(args.controls.read_bytes())["cases"]
-    controls += json.loads(args.extras.read_bytes())["cases"]
+    extras = json.loads(args.extras.read_bytes())["cases"]
+    controls = extras if args.extras_only else controls + extras
     count = 0
     with (args.out / "actual-first.jsonl").open("x") as ledger:
         for row in controls:
@@ -108,7 +110,7 @@ def main():
                 token = row["inputUtf8"]
                 value = module.parse_integer(token)
                 actual.update(integerHex=hex(value), canonical=module.integer_text(value))
-                expected = row["expected"].get(
+                expected = row.get("expected", {}).get(
                     "ownedCanonicalDecimal", row.get("expectedCanonical")
                 )
 
