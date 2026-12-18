@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from scripts.r12_schema_admission import R12_PATHS
+from scripts.source_sql_custody import PATHS as SQL_PATHS
 
 from scripts.schedule_runtime_source_locations import source_path
 
@@ -50,6 +51,8 @@ def validate_schedule_runtime(path: Path, root: Path) -> list[str]:
     }
     if card["id"] in R12_PATHS:
         native["r"] = R12_PATHS[card["id"]]
+    if card["id"] in SQL_PATHS:
+        native["sql"] = SQL_PATHS[card["id"]]
     for language, impl in card["implementations"].items():
         unavailable = impl["status"] == "not_implemented" and impl["path"] is None
         implemented = (

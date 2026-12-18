@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from scripts.r12_schema_admission import R12_PATHS
+from scripts.source_sql_custody import PATHS as SQL_PATHS
 
 PROFILE = "openfdd-reset-trim-pg17.12-fixed-v1"
 EVIDENCE = "docs/evidence/openfdd-reset-trim-authority-20261215"
@@ -32,6 +33,8 @@ def validate_reset_trim(path: Path, root: Path) -> list[str]:
     }
     if card["id"] in R12_PATHS:
         native["r"] = R12_PATHS[card["id"]]
+    if card["id"] in SQL_PATHS:
+        native["sql"] = SQL_PATHS[card["id"]]
     for language, capability in card["implementations"].items():
         unavailable = capability["path"] is None and capability["status"] == "not_implemented"
         implemented = (

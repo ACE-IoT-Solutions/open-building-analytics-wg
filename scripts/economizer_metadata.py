@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 from scripts.r12_schema_admission import R12_PATHS
+from scripts.source_sql_custody import PATHS as SQL_PATHS
 from typing import Any, cast
 
 import jsonschema
@@ -53,6 +54,8 @@ def validate_economizer(path: Path, root: Path) -> list[str]:
     }
     if card["id"] in R12_PATHS:
         native_paths["r"] = R12_PATHS[card["id"]]
+    if card["id"] in SQL_PATHS:
+        native_paths["sql"] = SQL_PATHS[card["id"]]
     for language, cap in card["implementations"].items():
         unavailable = cap["path"] is None and cap["status"] == "not_implemented"
         admitted = (
