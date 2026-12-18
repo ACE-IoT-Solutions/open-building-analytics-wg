@@ -37,3 +37,9 @@ Shared `pyproject.toml`, lock files, production packages and canonical cards rem
 unchanged. The proposed 678 scientific/control calls have not run. Owned timezone
 cache behavior, public/native sensor qualification, current ordinary 97-rule and
 named-profile refreshes, and canonical admission retain their separate gates.
+
+A read-only matrix rebuild still accepts all seven ordinary and eight named-profile
+reports under the unchanged production dependencies. Its 121 scientific rule cells
+match the existing matrix exactly; only `buildCommit` differs. This is evidence
+that the documentation/prototype work did not invalidate those production reports,
+not evidence for running the production packages with the prototype dependencies.
