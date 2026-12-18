@@ -29,5 +29,14 @@ nonreturning-helper annotations. This move preserves those original source bytes
 The integration stage must correct the checker environment and type annotations
 before claiming clean types or qualifying a changed production artifact.
 
+The later annotation correction passes explicit Pyrefly checking of all 26
+modules and the length validator using the actual Python 3.13 interpreter.
+Three files gained nullable transport annotations, nonreturning-helper metadata
+and identity casts after existing runtime checks. A saved AST comparison against
+the exact transfer commit matches after removing only typing imports, annotations,
+identity casts and equivalent tuple initialization. `type-annotation-review.json`
+and `type_annotation_review.py` retain that source-only review. It does not relabel
+the original installed prototype as a qualification of this changed checkout.
+
 Related evidence: [artifact preparation](../reset-econ-sql-artifact-preparation-20261218/README.md)
 and [independent native review](../reset-econ-sql-native-parent-20261218/README.md).

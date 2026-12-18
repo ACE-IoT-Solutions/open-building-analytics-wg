@@ -1,6 +1,7 @@
 """Owned SQL I/O; no detector arithmetic, fallback, public error rewriting, or Source calls."""
 
 from contextlib import contextmanager
+from typing import Any
 
 from . import diagnostics
 
@@ -8,8 +9,9 @@ from . import diagnostics
 class Connection:
     def __init__(self, raw, backend):
         self.raw, self.backend = raw, backend
-        self.cursor = None
-        self.sql, self.parameters = None, None
+        self.cursor: Any = None
+        self.sql: str | None = None
+        self.parameters: Any = None
 
     def execute(self, sql, parameters=()):
         self.sql, self.parameters = sql, parameters

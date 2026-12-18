@@ -1,6 +1,8 @@
 """Lossless interning AFTER complete admission; equality only, no scientific ordering."""
 
 from dataclasses import dataclass
+from collections.abc import Iterable
+from typing import Any, cast
 
 
 @dataclass(frozen=True)
@@ -30,11 +32,13 @@ def intern(equipment_labels):
     return Identities(tuple(originals), tuple(ids))
 
 
-def restore_timeline(native_rows, original_count):
+def restore_timeline(
+    native_rows: Iterable[dict[str, Any]], original_count: int
+) -> list[dict[str, Any]]:
     """Native row_id must be a permutation. Restoring input order is transport only."""
     if type(original_count) is not int or original_count < 0:
         raise ValueError("Invalid original row count")
-    result = [None] * original_count
+    result: list[dict[str, Any] | None] = [None] * original_count
     for row in native_rows:
         row_id = row["row_id"]
         if type(row_id) is not int or not 0 <= row_id < original_count:
@@ -44,4 +48,4 @@ def restore_timeline(native_rows, original_count):
         result[row_id] = row
     if any(row is None for row in result):
         raise ValueError("Missing native row identity")
-    return result
+    return cast(list[dict[str, Any]], result)

@@ -5,6 +5,7 @@ from importlib import metadata as distributions
 import json
 from pathlib import Path
 import sys
+from typing import Any, NoReturn, cast
 
 from packaging.version import Version
 
@@ -27,7 +28,7 @@ class Refusal(ValueError):
         super().__init__(code)
 
 
-def _invalid():
+def _invalid() -> NoReturn:
     raise Refusal("invalid_configuration", "/card")
 
 
@@ -114,6 +115,7 @@ def preflight(selected, backend):
     sql = implementations.get("sql") if type(implementations) is dict else None
     if type(sql) is not dict:
         _invalid()
+    sql = cast(dict[str, Any], sql)
     if manifest["phase"] == "default":
         if sql.get("status") != "not_implemented" or sql.get("path") is not None:
             _invalid()
