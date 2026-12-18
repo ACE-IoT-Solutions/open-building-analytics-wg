@@ -22,6 +22,14 @@ Together with the separately refreshed 21 condenser-water cases per language,
 all eight maintained Python/Rust named-profile reports are current. These remain
 separate from global capabilities.
 
+The freshly compiled native CDL report passes 1,005 original cases for sixteen
+rules, with independently checked source membership, golden output fields,
+current digest and used binary identity. The rebuilt Axon library passes 1,769
+cases for 59 rules; parent review checks exact report membership and all 413
+original Source-profile golden bodies. Twenty strict foreign-SQL metadata tests
+pass. Prior Axon build/library files are preserved before rebuilding, and the
+complete newly used artifacts are retained after execution.
+
 The new pinned wasm-pack 0.15.1 build passes all 1,005 unchanged canonical vectors,
 saving full typed outputs before comparisons, and matches all 121 card metadata
 definitions. Its binary is 5,058,607 bytes, 1,152,904 with deterministic gzip.
@@ -39,6 +47,11 @@ jsonschema; it was corrected to use the qualified interpreter without numerical
 replay.
 
 External raw captures, generated WASM, commands and first logs remain in
-`/tmp/oba-current-production-reports-7e050009-first-20261218`. Other language
-reports, regenerated portal assets and rendered browser checks are separate
-work; no broad workplan completion follows from these checks.
+`/tmp/oba-current-production-reports-7e050009-first-20261218`. A complete portable
+proof binds 9,250 safe unique regular payloads and 1,380,684,389 expanded bytes;
+all modes, sizes and hashes were reread. Its SHA-256 is
+`1839d50507aa1c637772329fd37b4317aff737edea5898a93d0eb4856ff0d50f`;
+`_generated/portable-receipt.json` records its retained external path. The R
+refresh has [its own installed-package proof](../r97-current-parent-review-20261218/README.md).
+Regenerated portal assets and rendered browser checks remain separate; no broad
+workplan completion follows from these checks.
