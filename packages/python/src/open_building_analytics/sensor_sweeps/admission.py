@@ -103,6 +103,8 @@ def card(selected: str) -> dict[str, Any]:
     cards = package / "data"
     try:
         if not cards.exists() and not cards.is_symlink():
+            if len(package.parents) <= 3:
+                raise invalid()
             repository = package.parents[3]
             canonical = repository / "packages/python/src/open_building_analytics"
             if package != canonical or not (repository / "spec/VERSION").is_file():
