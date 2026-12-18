@@ -32,7 +32,7 @@ def run_case(*, python, rule, backend, request_bytes, directory, dsn=None):
     """
     if rule not in IDS or backend not in ("postgres", "duckdb"):
         raise ValueError("Unknown ordinary source SQL route")
-    directory = Path(directory)
+    directory = Path(directory).resolve()
     if directory.exists():
         raise FileExistsError("Refusing existing native source case output")
     directory.mkdir(parents=True)

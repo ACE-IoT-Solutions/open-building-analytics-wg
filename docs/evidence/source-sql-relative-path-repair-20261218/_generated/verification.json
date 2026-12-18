@@ -1,0 +1,56 @@
+{
+  "scope": "Path bridge unit/quality checks; no SQL/evaluator/Source calls",
+  "commands": [
+    {
+      "name": "tests",
+      "argv": [
+        "/Users/acedrew/aceiot-projects/open-building-analytics-wg/.venv/bin/python3.13",
+        "-m",
+        "pytest",
+        "packages/sql/tests/test_source_native_paths.py",
+        "packages/sql/tests/test_source_arguments.py",
+        "-q"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "/Users/acedrew/aceiot-projects/open-building-analytics-wg/.venv/bin/ruff",
+        "check",
+        "packages/sql/harness/source_native.py",
+        "packages/sql/tests/test_source_native_paths.py"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "format",
+      "argv": [
+        "/Users/acedrew/aceiot-projects/open-building-analytics-wg/.venv/bin/ruff",
+        "format",
+        "--check",
+        "packages/sql/harness/source_native.py",
+        "packages/sql/tests/test_source_native_paths.py"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "types",
+      "argv": [
+        "/Users/acedrew/aceiot-projects/open-building-analytics-wg/.venv/bin/pyrefly",
+        "check",
+        "packages/sql/harness/source_native.py"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "whitespace",
+      "argv": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit": 0
+    }
+  ]
+}
