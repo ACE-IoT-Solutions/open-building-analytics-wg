@@ -39,6 +39,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--site", type=Path, required=True)
     parser.add_argument("--dependencies", type=Path, required=True)
+    parser.add_argument("--dependency-manifest", type=Path, required=True)
+    parser.add_argument("--dependency-manifest-sha256", required=True)
     parser.add_argument("--inputs", type=Path, required=True)
     parser.add_argument("--comparison", type=Path, required=True)
     parser.add_argument("--comparison-sha256", required=True)
@@ -71,8 +73,26 @@ def main():
     package = args.site.resolve() / "open_building_analytics"
     before = ledger(package)
     deps_before = ledger(args.dependencies)
+    assert (
+        hashlib.sha256(args.dependency_manifest.read_bytes()).hexdigest()
+        == args.dependency_manifest_sha256
+    )
+    assert deps_before == json.loads(args.dependency_manifest.read_bytes())
     (args.out / "package-before.json").write_text(json.dumps(before, indent=2) + "\n")
     (args.out / "dependencies-before.json").write_text(json.dumps(deps_before, indent=2) + "\n")
+    (args.out / "runtime-before.json").write_text(
+        json.dumps(
+            {
+                "executable": sys.executable,
+                "version": sys.version,
+                "executablePin": pin(Path(sys.executable)),
+                "integerLimit": sys.get_int_max_str_digits(),
+                "flags": repr(sys.flags),
+            },
+            indent=2,
+        )
+        + "\n"
+    )
     sys.path[:0] = [str(args.site.resolve()), str(args.dependencies.resolve())]
     events = []
 
@@ -89,56 +109,76 @@ def main():
     api = import_module("open_building_analytics.sensor_sweeps.public")
     assert Path(api.__file__).resolve().parent == package / "sensor_sweeps"
     count = 0
-    with (args.out / "actual-first.jsonl").open("x") as output:
-        for row, values in frozen:
-            if args.carrier.startswith("csv") and "csv" not in row:
-                continue
-            selected = args.out / row["id"]
-            selected.mkdir(parents=True, exist_ok=False)
-            (selected / "request.json").write_bytes(values["request"])
-            (selected / "expected.json").write_bytes(values["expected"])
-            raw = values["request"] if args.carrier.startswith("json") else values["input"]
-            config = values.get("configuration")
-            if args.carrier.endswith("text"):
-                raw = raw.decode("utf-8")
-                config = config.decode("utf-8") if config is not None else None
-            try:
-                if args.carrier.startswith("json"):
-                    actual = api.evaluate_sensor_sweep_json(row["ruleId"], row["profileId"], raw)
-                else:
-                    actual = api.evaluate_sensor_sweep_csv(
-                        row["ruleId"], row["profileId"], raw, config
+    try:
+        with (args.out / "actual-first.jsonl").open("x") as output:
+            for row, values in frozen:
+                if args.carrier.startswith("csv") and "csv" not in row:
+                    continue
+                selected = args.out / row["id"]
+                selected.mkdir(parents=True, exist_ok=False)
+                (selected / "request.json").write_bytes(values["request"])
+                (selected / "expected.json").write_bytes(values["expected"])
+                raw = values["request"] if args.carrier.startswith("json") else values["input"]
+                config = values.get("configuration")
+                if args.carrier.endswith("text"):
+                    raw = raw.decode("utf-8")
+                    config = config.decode("utf-8") if config is not None else None
+                try:
+                    if args.carrier.startswith("json"):
+                        actual = api.evaluate_sensor_sweep_json(
+                            row["ruleId"], row["profileId"], raw
+                        )
+                    else:
+                        actual = api.evaluate_sensor_sweep_csv(
+                            row["ruleId"], row["profileId"], raw, config
+                        )
+                except Exception as error:
+                    (selected / "unexpected-exception.json").write_text(
+                        json.dumps(
+                            {
+                                "type": type(error).__module__ + "." + type(error).__qualname__,
+                                "message": str(error),
+                                "traceback": traceback.format_exc(),
+                            },
+                            indent=2,
+                        )
+                        + "\n"
                     )
-            except Exception as error:
-                (selected / "unexpected-exception.json").write_text(
-                    json.dumps(
-                        {
-                            "type": type(error).__module__ + "." + type(error).__qualname__,
-                            "message": str(error),
-                            "traceback": traceback.format_exc(),
-                        },
-                        indent=2,
-                    )
-                    + "\n"
+                    raise
+                # Preserve the actual owned return before serialization/projection
+                # or comparisons can fail. These are trusted locally produced files.
+                (selected / "native-return.pickle").write_bytes(pickle.dumps(actual, protocol=5))
+                body = json.dumps(actual, ensure_ascii=True, allow_nan=False).encode("utf-8")
+                (selected / "actual.json").write_bytes(body + b"\n")
+                record = {"caseId": row["id"], "actual": actual, "carrier": args.carrier}
+                output.write(json.dumps(record, allow_nan=False) + "\n")
+                output.flush()
+                issues = compare(
+                    actual,
+                    json.loads(values["expected"]),
+                    hand_hours=row["id"].startswith("original44/"),
                 )
-                raise
-            # Preserve the actual owned return before serialization/projection
-            # or comparisons can fail. These are trusted locally produced files.
-            (selected / "native-return.pickle").write_bytes(pickle.dumps(actual, protocol=5))
-            body = json.dumps(actual, ensure_ascii=True, allow_nan=False).encode("utf-8")
-            (selected / "actual.json").write_bytes(body + b"\n")
-            record = {"caseId": row["id"], "actual": actual, "carrier": args.carrier}
-            output.write(json.dumps(record, allow_nan=False) + "\n")
-            output.flush()
-            issues = compare(
-                actual,
-                json.loads(values["expected"]),
-                hand_hours=row["id"].startswith("original44/"),
+                (selected / "comparison.json").write_text(json.dumps({"issues": issues}) + "\n")
+                assert not issues, (row["id"], issues)
+                count += 1
+                (args.out / "progress.json").write_text(json.dumps({"passed": count}) + "\n")
+    finally:
+        package_after = ledger(package)
+        dependencies_after = ledger(args.dependencies)
+        (args.out / "package-after.json").write_text(json.dumps(package_after, indent=2) + "\n")
+        (args.out / "dependencies-after.json").write_text(
+            json.dumps(dependencies_after, indent=2) + "\n"
+        )
+        (args.out / "post.json").write_text(
+            json.dumps(
+                {
+                    "packageZeroDrift": package_after == before,
+                    "dependenciesZeroDrift": dependencies_after == deps_before,
+                    "integerLimit": sys.get_int_max_str_digits(),
+                }
             )
-            (selected / "comparison.json").write_text(json.dumps({"issues": issues}) + "\n")
-            assert not issues, (row["id"], issues)
-            count += 1
-            (args.out / "progress.json").write_text(json.dumps({"passed": count}) + "\n")
+            + "\n"
+        )
     assert ledger(package) == before
     assert ledger(args.dependencies) == deps_before
     (args.out / "complete.json").write_text(
