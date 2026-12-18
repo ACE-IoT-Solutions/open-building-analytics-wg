@@ -9,7 +9,7 @@ ordinary obligations. Original report bytes were copied without restamping.
 | Rust 1.85 | 97 | 3,405 | Extracted qualified crate and maintained CLI |
 | PostgreSQL 17.12 | 65 | 1,928 | Installed SQL artifact, including APAR28 |
 | DuckDB 2.0.1 | 44 | 1,356 | Installed SQL artifact, including APAR28 |
-| R 4.6.2 | 97 | 3,405 | Fresh default package; previous-R run pending |
+| R 4.6.2 | 97 | 3,405 | Fresh default package; R4.5.3 also97/3405 |
 | Compiled Axon | 59 | 1,769 | Fresh maintained library with strict metadata guards |
 | Generated CDL | 16 | 1,005 | Actual native executor built with Rust 1.99 |
 
@@ -51,8 +51,15 @@ rows are not presented as extra independent witnesses. See
 CDL retains its actual executed binary, graphs and source/compiler receipts under
 `/Users/acedrew/.cache/oba-axon-cdl-ordinary-b738-20261217/cdl-artifacts`.
 Rust 1.99 does not establish minimum Rust 1.85 compatibility for that executor.
-Current R closed with no source or installed drift and stopped its owned container;
-previous R 4.5.3 has passed its fresh check but its ordinary run is still pending.
+Both R 4.6.2 and R 4.5.3 closed with no source or installed drift and stopped
+their owned containers. Each fresh default package passed its check and all
+97/3,405 ordinary cases. The parent independently repeated the original950 saved
+review for the previous runtime and reread both raw work exports. The final
+portable proof contains32,456 exact payload files, independently stream-checked
+for safe unique paths, sizes, modes, hashes and its embedded ledger. See
+[_generated/r-previous-accepted.json](_generated/r-previous-accepted.json) and
+[_generated/r-dual-default-parent-portable-review.json](_generated/r-dual-default-parent-portable-review.json).
+The original60MB archive remains external; no large archive was added to Git.
 Earlier source epochs and first setup failures remain preserved; their receipts
 in this directory are historical evidence rather than current report claims.
 
