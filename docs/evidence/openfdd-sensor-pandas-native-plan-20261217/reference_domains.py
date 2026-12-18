@@ -78,17 +78,17 @@ def main():
                 result = []
                 original_error = None
                 for i, spec in enumerate(request['frames']):
+                    d = frame(pd, np, spec, limits)
+                    weather = frame(pd, np, spec['weather'], limits) if spec['weather'] is not None else None
                     try:
-                        d = frame(pd, np, spec, limits)
-                        weather = frame(pd, np, spec['weather'], limits) if spec['weather'] is not None else None
                         actual = runner.run_cookbook_rule(cb.RULES_BY_ID[IDS[request['ruleId']]], d,
                             equipment_id=spec['equipmentId'], equipment_kind=spec['equipmentKind'],
                             equipment_type=spec['equipmentType'], site_id=spec['siteId'],
                             building_id=spec['buildingId'], poll_seconds=spec['pollSeconds'],
                             params_by_rule=request['paramsByRule'], weather=weather, **request['context'])
                     except Exception as error:
-                        original_error = dict(className=type(error).__name__, module=type(error).__module__,
-                                              message=str(error), argsRepr=repr(error.args))
+                        original_error = dict(sourceType=type(error).__module__+'.'+type(error).__name__,
+                                              phase='original-call', message=str(error))
                         (case / 'original-error.json').write_text(json.dumps(original_error, indent=2)+'\n')
                         (case / 'original-error.traceback').write_text(traceback.format_exc())
                         if type(error).__name__ not in entry['allowedSourceErrors']:
@@ -101,7 +101,17 @@ def main():
                         stream.flush()
                     (case / ('frame-'+str(i)+'-actual-indices.json')).write_text(
                         json.dumps(result_indices(actual,pd,np), indent=2)+'\n')
-                    body = actual.to_dict()
+                    try:
+                        body = actual.to_dict()
+                    except Exception as error:
+                        original_error = dict(sourceType=type(error).__module__+'.'+type(error).__name__,
+                            phase='original-result-projection', message=str(error))
+                        (case / 'original-projection-error.json').write_text(json.dumps(original_error,indent=2)+'\n')
+                        (case / 'original-projection-error.traceback').write_text(traceback.format_exc())
+                        if type(error).__name__ not in entry['allowedSourceErrors']:
+                            raise
+                        errors += 1
+                        break
                     assert len(body) == 16
                     if actual.debug is not None:
                         raise RuntimeError('Unexpected debug data: original pickle retained')
@@ -112,7 +122,7 @@ def main():
                 envelope = dict(profileId=request['profileId'],
                     policyId='openfdd-sensor-sweeps-16b34032-pandas-product-v1', results=result)
                 if original_error is not None:
-                    envelope = dict(originalSourceError=original_error)
+                    envelope = dict(sourceRefusal=original_error)
                 output = (json.dumps(envelope, ensure_ascii=True, allow_nan=False)+'\n').encode()
                 (case / 'original-actual.json').write_bytes(output)
                 ledger.write(json.dumps(dict(caseId=entry['id'], inputSha256=entry['sha256'],
