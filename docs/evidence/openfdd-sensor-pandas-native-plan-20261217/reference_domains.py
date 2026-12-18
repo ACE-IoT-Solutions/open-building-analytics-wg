@@ -24,7 +24,7 @@ def main():
     assert sys.flags.hash_randomization == 0 and not sys.flags.ignore_environment
     # Reuse reviewed construction/verification helpers as observer source only.
     actors = Path('/tmp/oba-openfdd-sensor-reference-first-20261217/actors')
-    source, deps = Path(env['sourceRoot']), Path(env['dependencyRoot'])
+    source, deps = Path(env['sourceRoot']).resolve(), Path(env['dependencyRoot']).resolve()
     sys.path[:0] = [str(Path(__file__).resolve().parent), str(actors), str(source), str(deps)]
     from index_records import result_indices
     from preflight_imports import verify
