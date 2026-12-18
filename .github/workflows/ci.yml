@@ -75,6 +75,8 @@ jobs:
               - 'Makefile'
             sql:
               - 'packages/sql/**'
+              - '.github/**'
+              - 'Makefile'
               - 'pyproject.toml'
               - 'uv.lock'
               - 'conformance/**'
@@ -293,7 +295,7 @@ jobs:
             web/runner-context.txt
           if-no-files-found: ignore
   conformance:
-    needs: [changes, r, axon, cdl]
+    needs: [changes, cards, python, rust, sql, r, axon, cdl, web]
     if: always() && needs.changes.result == 'success'
     runs-on: ubuntu-24.04
     services:
@@ -305,16 +307,11 @@ jobs:
     env:
       OBA_POSTGRES_DSN: postgresql://oba:oba@localhost:5432/oba
     steps:
-      - name: Require a successful or legitimately skipped CDL check
-        if: needs.cdl.result != 'success' && needs.cdl.result != 'skipped'
-        run: exit 1
-      - name: Require a successful or legitimately skipped Axon check
-        if: needs.axon.result != 'success' && needs.axon.result != 'skipped'
-        run: exit 1
-      - name: Require a successful or legitimately skipped R check
-        if: needs.r.result != 'success' && needs.r.result != 'skipped'
-        run: exit 1
       - uses: actions/checkout@v4
+      - name: Require successful CI dependencies
+        run: python3 scripts/check_ci_dependencies.py
+        env:
+          OBA_CI_NEEDS: ${{ toJSON(needs) }}
       - uses: astral-sh/setup-uv@v6
         with: {enable-cache: true}
       - uses: dtolnay/rust-toolchain@stable

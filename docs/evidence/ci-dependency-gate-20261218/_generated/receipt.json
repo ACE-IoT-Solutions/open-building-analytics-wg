@@ -1,0 +1,108 @@
+{
+  "parent": "8858a240d2ccb62267800893c4e856f775746c9f",
+  "sourceHashes": {
+    ".github/workflows/ci.yml": "314373f5ad8ad4a3a804ff0a15d2d29f21e6478bd32d105bf019ba6508edec6e",
+    "scripts/check_ci_dependencies.py": "6f36f9e9c3f5be138aae6149ccb9ed342ba4187f43900bc5e7ef0b8d3e4f8c7b",
+    "conformance/tests/test_ci_dependencies.py": "9f728fb31bcb38fd035038533ff5265e44a44fd1e39c516a7a2d59c807e021f0"
+  },
+  "checks": [
+    {
+      "argv": [
+        "uv",
+        "run",
+        "--no-sync",
+        "pytest",
+        "conformance/tests/test_ci_dependencies.py",
+        "-q"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "actionlint",
+        ".github/workflows/ci.yml"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "uv",
+        "run",
+        "--no-sync",
+        "ruff",
+        "check",
+        "scripts/check_ci_dependencies.py",
+        "conformance/tests/test_ci_dependencies.py"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "uv",
+        "run",
+        "--no-sync",
+        "ruff",
+        "format",
+        "--check",
+        "scripts/check_ci_dependencies.py",
+        "conformance/tests/test_ci_dependencies.py"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "uv",
+        "run",
+        "--no-sync",
+        "pyrefly",
+        "check",
+        "scripts/check_ci_dependencies.py",
+        "conformance/tests/test_ci_dependencies.py"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "uv",
+        "run",
+        "--no-sync",
+        "python",
+        "scripts/check_file_length.py"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "uv",
+        "run",
+        "--no-sync",
+        "python",
+        "scripts/check_links.py"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "uv",
+        "run",
+        "--no-sync",
+        "python",
+        "conformance/build_matrix.py",
+        "--out",
+        "/tmp/oba-ci-dependency-gate-20261218/matrix.json",
+        "--markdown",
+        "/tmp/oba-ci-dependency-gate-20261218/matrix.md",
+        "--profile-reports",
+        "/private/tmp/oba-native-profiles-sql-portal-integration-20261216/conformance/profile-results/chw1-python.json",
+        "/private/tmp/oba-native-profiles-sql-portal-integration-20261216/conformance/profile-results/chw1-rust.json",
+        "/private/tmp/oba-native-profiles-sql-portal-integration-20261216/conformance/profile-results/cw3-python.json",
+        "/private/tmp/oba-native-profiles-sql-portal-integration-20261216/conformance/profile-results/cw3-rust.json",
+        "/private/tmp/oba-native-profiles-sql-portal-integration-20261216/conformance/profile-results/oa1-python.json",
+        "/private/tmp/oba-native-profiles-sql-portal-integration-20261216/conformance/profile-results/oa1-rust.json",
+        "/private/tmp/oba-native-profiles-sql-portal-integration-20261216/conformance/profile-results/szvav-python.json",
+        "/private/tmp/oba-native-profiles-sql-portal-integration-20261216/conformance/profile-results/szvav-rust.json"
+      ],
+      "exit": 0
+    }
+  ]
+}
