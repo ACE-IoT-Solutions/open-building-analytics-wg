@@ -13,6 +13,7 @@ sys.path.insert(0, str(ROOT))
 from scripts.chilled_water_presentation import presentation as chilled_water_presentation  # noqa: E402
 from scripts.cw_primary.presentation import presentation as cw_primary_presentation  # noqa: E402
 from scripts.build_catalog import synchronize  # noqa: E402 - direct-script repository bootstrap
+from scripts.crosswalk_data import resolve_crosswalk  # noqa: E402
 from scripts.unitary_fcu_presentation import presentation as fcu_presentation  # noqa: E402
 from scripts.unitary_szvav_presentation import presentation as szvav_presentation  # noqa: E402
 from scripts.unitary_figures import diagram, teaching_figures  # noqa: E402
@@ -228,8 +229,7 @@ def build():
     files["g36-state-rules.json"] = encoded(state_rules)
     for name, source in (("sources", "spec/sources.json"), ("roles", "spec/roles/oba-roles.json")):
         files[f"{name}.json"] = (ROOT / source).read_text()
-    crosswalk = ROOT / "rules/crosswalk.yaml"
-    files["crosswalk.json"] = crosswalk.read_text() if crosswalk.exists() else "[]\n"
+    files["crosswalk.json"] = encoded(resolve_crosswalk(ROOT, index))
     return files, public_files
 
 

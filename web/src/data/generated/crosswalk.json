@@ -14,11 +14,20 @@
           "Pinned Open-FDD temperature flatline tolerance defaults to0.055556degC; this dimensionless zero tolerance has no temperature-unit equivalence.",
           "This card excludes the current zero-duration reading from the held-forward range and treats incomplete window evidence as unknown; shared conformance is not claimed for the upstream variant."
         ],
-        "cardAvailable": false
+        "cardAvailable": false,
+        "cardTitle": null,
+        "cardStatus": null
       }
     ],
     "openControlLibrary": null,
-    "notes": "Only the named pinned upstream comparison has been reviewed. No open-control-library equivalence is asserted."
+    "notes": "Only the named pinned upstream comparison has been reviewed. No open-control-library equivalence is asserted.",
+    "cardDetails": [
+      {
+        "id": "oba.sensor.flatline",
+        "title": "Sensor value remains unchanged",
+        "status": "reviewed"
+      }
+    ]
   },
   {
     "faultIdea": "Frequent AHU operating-state transitions",
@@ -32,14 +41,23 @@
         "source": "openfdd-5.1.0",
         "differences": [
           "This card counts all state transitions in a trailing3600s window; pinned Open-FDD counts entries into each classified state by clock hour and uses the maximum per-state count.",
-          "This card receives validated state1\u20135; upstream derives four running states from damper/heating/cooling commands and applies upstream run-proof/mode gates.",
+          "This card receives validated state1–5; upstream derives four running states from damper/heating/cooling commands and applies upstream run-proof/mode gates.",
           "The default allowed count is7 here versus5 upstream. Confirmation is1800s here versus3600s upstream. The resulting verdicts are intentionally different."
         ],
-        "cardAvailable": false
+        "cardAvailable": true,
+        "cardTitle": "Open-FDD SQL variant: destination-state entries in completed UTC clock hours",
+        "cardStatus": "draft"
       }
     ],
     "openControlLibrary": null,
-    "notes": "Only the named pinned upstream comparison has been reviewed. No open-control-library equivalence is asserted."
+    "notes": "Only the named pinned upstream comparison has been reviewed. No open-control-library equivalence is asserted.",
+    "cardDetails": [
+      {
+        "id": "g36.mzvav.fc04",
+        "title": "Frequent AHU operating-state transitions",
+        "status": "reviewed"
+      }
+    ]
   },
   {
     "faultIdea": "Duct pressure below target at full fan command",
@@ -56,11 +74,20 @@
           "This card uses pressure allowance25Pa and fan threshold99-5=94%; pinned Open-FDD uses29.8608Pa and100-13=87%.",
           "This card defaults to1800s confirmation; pinned Open-FDD FC1 uses300s and additional upstream run-proof/operational gates."
         ],
-        "cardAvailable": false
+        "cardAvailable": true,
+        "cardTitle": "Open-FDD SQL variant: low duct pressure at near-full fan command",
+        "cardStatus": "draft"
       }
     ],
     "openControlLibrary": null,
-    "notes": "Only the named pinned upstream comparison has been reviewed. No open-control-library equivalence is asserted."
+    "notes": "Only the named pinned upstream comparison has been reviewed. No open-control-library equivalence is asserted.",
+    "cardDetails": [
+      {
+        "id": "g36.mzvav.fc01",
+        "title": "Duct pressure below target at full fan command",
+        "status": "reviewed"
+      }
+    ]
   },
   {
     "faultIdea": "Mixed-air temperature below its possible mixing range",
@@ -78,11 +105,20 @@
           "Pinned notebook renders raw-first, but pinned SQL/Pandas compare adjusted bounds. Counterexamples target notebook interpretation, not blanket native-upstream failures.",
           "Outdoor reference is an OBA local/shared binding; upstream local-intake scope is not silently broadened."
         ],
-        "cardAvailable": false
+        "cardAvailable": true,
+        "cardTitle": "Open-FDD SQL variant: current mixed air below the adjusted inlet envelope",
+        "cardStatus": "draft"
       }
     ],
     "openControlLibrary": null,
-    "notes": "Independent source/vector review pending; no native conformance claim."
+    "notes": "Independent source/vector review pending; no native conformance claim.",
+    "cardDetails": [
+      {
+        "id": "g36.mzvav.fc02",
+        "title": "Mixed-air temperature below its possible mixing range",
+        "status": "reviewed"
+      }
+    ]
   },
   {
     "faultIdea": "Mixed-air temperature above its possible mixing range",
@@ -100,11 +136,20 @@
           "Pinned notebook renders raw-first, but pinned SQL/Pandas compare adjusted bounds. Counterexamples target notebook interpretation, not blanket native-upstream failures.",
           "Outdoor reference is an OBA local/shared binding; upstream local-intake scope is not silently broadened."
         ],
-        "cardAvailable": false
+        "cardAvailable": true,
+        "cardTitle": "Open-FDD SQL variant: current mixed air above the adjusted inlet envelope",
+        "cardStatus": "draft"
       }
     ],
     "openControlLibrary": null,
-    "notes": "Independent source/vector review pending; no native conformance claim."
+    "notes": "Independent source/vector review pending; no native conformance claim.",
+    "cardDetails": [
+      {
+        "id": "g36.mzvav.fc03",
+        "title": "Mixed-air temperature above its possible mixing range",
+        "status": "reviewed"
+      }
+    ]
   },
   {
     "faultIdea": "APAR r1: Supply air too cool during heating",
@@ -114,7 +159,19 @@
     ],
     "externalVariants": [],
     "openControlLibrary": null,
-    "notes": "Did the heating path add enough temperature rise? APAR strict low comparison vs G36 inclusive error-adjusted sides. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted."
+    "notes": "Did the heating path add enough temperature rise? APAR strict low comparison vs G36 inclusive error-adjusted sides. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
+    "cardDetails": [
+      {
+        "id": "apar.r01",
+        "title": "Supply air too cool during heating",
+        "status": "draft"
+      },
+      {
+        "id": "g36.mzvav.fc05",
+        "title": "Supply air too cold in heating state",
+        "status": "reviewed"
+      }
+    ]
   },
   {
     "faultIdea": "APAR r2: Outdoor fraction differs from its heating minimum",
@@ -124,7 +181,19 @@
     ],
     "externalVariants": [],
     "openControlLibrary": null,
-    "notes": "Is estimated outdoor fraction near required minimum? APAR normalized target/EWMA ratio; G36 current thermal ratio with separate averaged separation/active-flow target. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted."
+    "notes": "Is estimated outdoor fraction near required minimum? APAR normalized target/EWMA ratio; G36 current thermal ratio with separate averaged separation/active-flow target. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
+    "cardDetails": [
+      {
+        "id": "apar.r02",
+        "title": "Outdoor fraction differs from its heating minimum",
+        "status": "draft"
+      },
+      {
+        "id": "g36.mzvav.fc06",
+        "title": "Outdoor-air fraction differs from the active minimum",
+        "status": "reviewed"
+      }
+    ]
   },
   {
     "faultIdea": "APAR r3: Heating capacity does not meet its target",
@@ -134,7 +203,19 @@
     ],
     "externalVariants": [],
     "openControlLibrary": null,
-    "notes": "Full heating command with unresolved SAT target error; different inclusive boundary/command allowance. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted."
+    "notes": "Full heating command with unresolved SAT target error; different inclusive boundary/command allowance. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
+    "cardDetails": [
+      {
+        "id": "apar.r03",
+        "title": "Heating capacity does not meet its target",
+        "status": "draft"
+      },
+      {
+        "id": "g36.mzvav.fc07",
+        "title": "Supply air too cold at full heating command",
+        "status": "reviewed"
+      }
+    ]
   },
   {
     "faultIdea": "APAR r4: Heating command remains near full capacity",
@@ -144,7 +225,19 @@
     ],
     "externalVariants": [],
     "openControlLibrary": null,
-    "notes": "Full heating capacity warning alone; no SAT-error requirement, so not an equivalent detection condition. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted."
+    "notes": "Full heating capacity warning alone; no SAT-error requirement, so not an equivalent detection condition. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
+    "cardDetails": [
+      {
+        "id": "apar.r04",
+        "title": "Heating command remains near full capacity",
+        "status": "draft"
+      },
+      {
+        "id": "g36.mzvav.fc07",
+        "title": "Supply air too cold at full heating command",
+        "status": "reviewed"
+      }
+    ]
   },
   {
     "faultIdea": "APAR r5: Outdoor air too warm for economizing",
@@ -154,7 +247,19 @@
     ],
     "externalVariants": [],
     "openControlLibrary": null,
-    "notes": "Outdoor air too warm for free cooling at SAT target; different aggregate allowances. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted."
+    "notes": "Outdoor air too warm for free cooling at SAT target; different aggregate allowances. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
+    "cardDetails": [
+      {
+        "id": "apar.r05",
+        "title": "Outdoor air too warm for economizing",
+        "status": "draft"
+      },
+      {
+        "id": "g36.mzvav.fc09",
+        "title": "Outdoor air too warm for free cooling at the current setpoint",
+        "status": "reviewed"
+      }
+    ]
   },
   {
     "faultIdea": "APAR r6: Supply air exceeds the return-fan reference in economizing",
@@ -163,7 +268,14 @@
     ],
     "externalVariants": [],
     "openControlLibrary": null,
-    "notes": "Supply/zone-return comparison corrected for return-fan heat. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted."
+    "notes": "Supply/zone-return comparison corrected for return-fan heat. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
+    "cardDetails": [
+      {
+        "id": "apar.r06",
+        "title": "Supply air exceeds the return-fan reference in economizing",
+        "status": "draft"
+      }
+    ]
   },
   {
     "faultIdea": "APAR r7: Economizing supply and mixed temperatures disagree",
@@ -173,7 +285,19 @@
     ],
     "externalVariants": [],
     "openControlLibrary": null,
-    "notes": "Supply and mixed temperatures inconsistent in free cooling; APAR single allowance vs G36 RSS. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted."
+    "notes": "Supply and mixed temperatures inconsistent in free cooling; APAR single allowance vs G36 RSS. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
+    "cardDetails": [
+      {
+        "id": "apar.r07",
+        "title": "Economizing supply and mixed temperatures disagree",
+        "status": "draft"
+      },
+      {
+        "id": "g36.mzvav.fc08",
+        "title": "Supply and mixed-air temperatures disagree in free cooling",
+        "status": "reviewed"
+      }
+    ]
   },
   {
     "faultIdea": "APAR r8: Outdoor air too cool for combined cooling",
@@ -183,7 +307,19 @@
     ],
     "externalVariants": [],
     "openControlLibrary": null,
-    "notes": "Outdoor air unnecessarily cold while mechanically cooling at full outdoor air. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted."
+    "notes": "Outdoor air unnecessarily cold while mechanically cooling at full outdoor air. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
+    "cardDetails": [
+      {
+        "id": "apar.r08",
+        "title": "Outdoor air too cool for combined cooling",
+        "status": "draft"
+      },
+      {
+        "id": "g36.mzvav.fc11",
+        "title": "Outdoor air too cold for the current mechanical-cooling target",
+        "status": "reviewed"
+      }
+    ]
   },
   {
     "faultIdea": "APAR r9: Economizer enabled above its changeover threshold",
@@ -192,7 +328,14 @@
     ],
     "externalVariants": [],
     "openControlLibrary": null,
-    "notes": "Fixed changeover high limit in full-outdoor mechanical mode, not the G36 SAT-target comparison. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted."
+    "notes": "Fixed changeover high limit in full-outdoor mechanical mode, not the G36 SAT-target comparison. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
+    "cardDetails": [
+      {
+        "id": "apar.r09",
+        "title": "Economizer enabled above its changeover threshold",
+        "status": "draft"
+      }
+    ]
   },
   {
     "faultIdea": "APAR r10: Mixed and outdoor air disagree at full outdoor command",
@@ -202,7 +345,19 @@
     ],
     "externalVariants": [],
     "openControlLibrary": null,
-    "notes": "Mixed temperature inconsistent with outdoor temperature at full outdoor air; APAR single allowance vs RSS. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted."
+    "notes": "Mixed temperature inconsistent with outdoor temperature at full outdoor air; APAR single allowance vs RSS. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
+    "cardDetails": [
+      {
+        "id": "apar.r10",
+        "title": "Mixed and outdoor air disagree at full outdoor command",
+        "status": "draft"
+      },
+      {
+        "id": "g36.mzvav.fc10",
+        "title": "Mixed and outdoor air disagree during full outdoor-air cooling",
+        "status": "reviewed"
+      }
+    ]
   },
   {
     "faultIdea": "APAR r11: Unexpected supply heating during combined cooling",
@@ -212,7 +367,19 @@
     ],
     "externalVariants": [],
     "openControlLibrary": null,
-    "notes": "Cooling path unexpectedly raises supply temperature; strict APAR comparison vs inclusive G36 sides. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted."
+    "notes": "Cooling path unexpectedly raises supply temperature; strict APAR comparison vs inclusive G36 sides. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
+    "cardDetails": [
+      {
+        "id": "apar.r11",
+        "title": "Unexpected supply heating during combined cooling",
+        "status": "draft"
+      },
+      {
+        "id": "g36.mzvav.fc12",
+        "title": "Supply air too warm relative to mixed air during cooling",
+        "status": "reviewed"
+      }
+    ]
   },
   {
     "faultIdea": "APAR r12: Supply air exceeds the return reference during combined cooling",
@@ -221,7 +388,14 @@
     ],
     "externalVariants": [],
     "openControlLibrary": null,
-    "notes": "Supply/return-zone comparison with return-fan correction. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted."
+    "notes": "Supply/return-zone comparison with return-fan correction. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
+    "cardDetails": [
+      {
+        "id": "apar.r12",
+        "title": "Supply air exceeds the return reference during combined cooling",
+        "status": "draft"
+      }
+    ]
   },
   {
     "faultIdea": "APAR r13: Full cooling does not meet the supply target",
@@ -231,7 +405,19 @@
     ],
     "externalVariants": [],
     "openControlLibrary": null,
-    "notes": "Full cooling command with SAT target error; APAR includes equality. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted."
+    "notes": "Full cooling command with SAT target error; APAR includes equality. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
+    "cardDetails": [
+      {
+        "id": "apar.r13",
+        "title": "Full cooling does not meet the supply target",
+        "status": "draft"
+      },
+      {
+        "id": "g36.mzvav.fc13",
+        "title": "Supply air too warm at full cooling command",
+        "status": "reviewed"
+      }
+    ]
   },
   {
     "faultIdea": "APAR r14: Cooling command remains near full capacity",
@@ -241,7 +427,19 @@
     ],
     "externalVariants": [],
     "openControlLibrary": null,
-    "notes": "Full cooling capacity warning without target-error criterion. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted."
+    "notes": "Full cooling capacity warning without target-error criterion. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
+    "cardDetails": [
+      {
+        "id": "apar.r14",
+        "title": "Cooling command remains near full capacity",
+        "status": "draft"
+      },
+      {
+        "id": "g36.mzvav.fc13",
+        "title": "Supply air too warm at full cooling command",
+        "status": "reviewed"
+      }
+    ]
   },
   {
     "faultIdea": "APAR r15: Economizer disabled below its changeover threshold",
@@ -250,7 +448,14 @@
     ],
     "externalVariants": [],
     "openControlLibrary": null,
-    "notes": "Outdoor air below fixed economizer changeover while operating at minimum outdoor air. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted."
+    "notes": "Outdoor air below fixed economizer changeover while operating at minimum outdoor air. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
+    "cardDetails": [
+      {
+        "id": "apar.r15",
+        "title": "Economizer disabled below its changeover threshold",
+        "status": "draft"
+      }
+    ]
   },
   {
     "faultIdea": "APAR r16: Unexpected supply heating during mechanical cooling",
@@ -260,7 +465,19 @@
     ],
     "externalVariants": [],
     "openControlLibrary": null,
-    "notes": "Cooling-path temperature rise, evaluated in APAR minimum-outdoor mode. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted."
+    "notes": "Cooling-path temperature rise, evaluated in APAR minimum-outdoor mode. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
+    "cardDetails": [
+      {
+        "id": "apar.r16",
+        "title": "Unexpected supply heating during mechanical cooling",
+        "status": "draft"
+      },
+      {
+        "id": "g36.mzvav.fc12",
+        "title": "Supply air too warm relative to mixed air during cooling",
+        "status": "reviewed"
+      }
+    ]
   },
   {
     "faultIdea": "APAR r17: Supply air exceeds return reference during mechanical cooling",
@@ -269,7 +486,14 @@
     ],
     "externalVariants": [],
     "openControlLibrary": null,
-    "notes": "Supply/return-zone comparison with return-fan correction. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted."
+    "notes": "Supply/return-zone comparison with return-fan correction. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
+    "cardDetails": [
+      {
+        "id": "apar.r17",
+        "title": "Supply air exceeds return reference during mechanical cooling",
+        "status": "draft"
+      }
+    ]
   },
   {
     "faultIdea": "APAR r18: Outdoor fraction differs from its mechanical-cooling minimum",
@@ -279,7 +503,19 @@
     ],
     "externalVariants": [],
     "openControlLibrary": null,
-    "notes": "Minimum-outdoor fraction mismatch, using the explicitly later-corroborated Rule18 completion. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted."
+    "notes": "Minimum-outdoor fraction mismatch, using the explicitly later-corroborated Rule18 completion. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
+    "cardDetails": [
+      {
+        "id": "apar.r18",
+        "title": "Outdoor fraction differs from its mechanical-cooling minimum",
+        "status": "draft"
+      },
+      {
+        "id": "g36.mzvav.fc06",
+        "title": "Outdoor-air fraction differs from the active minimum",
+        "status": "reviewed"
+      }
+    ]
   },
   {
     "faultIdea": "APAR r19: Mechanical-cooling capacity does not meet its target",
@@ -289,7 +525,19 @@
     ],
     "externalVariants": [],
     "openControlLibrary": null,
-    "notes": "Full cooling with SAT error, APAR minimum-outdoor mode. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted."
+    "notes": "Full cooling with SAT error, APAR minimum-outdoor mode. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
+    "cardDetails": [
+      {
+        "id": "apar.r19",
+        "title": "Mechanical-cooling capacity does not meet its target",
+        "status": "draft"
+      },
+      {
+        "id": "g36.mzvav.fc13",
+        "title": "Supply air too warm at full cooling command",
+        "status": "reviewed"
+      }
+    ]
   },
   {
     "faultIdea": "APAR r20: Mechanical-cooling command remains near full capacity",
@@ -299,7 +547,19 @@
     ],
     "externalVariants": [],
     "openControlLibrary": null,
-    "notes": "Full cooling warning without target-error criterion. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted."
+    "notes": "Full cooling warning without target-error criterion. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
+    "cardDetails": [
+      {
+        "id": "apar.r20",
+        "title": "Mechanical-cooling command remains near full capacity",
+        "status": "draft"
+      },
+      {
+        "id": "g36.mzvav.fc13",
+        "title": "Supply air too warm at full cooling command",
+        "status": "reviewed"
+      }
+    ]
   },
   {
     "faultIdea": "APAR r21: Both coils and intermediate mixing are commanded",
@@ -308,7 +568,14 @@
     ],
     "externalVariants": [],
     "openControlLibrary": null,
-    "notes": "Simultaneous heating, cooling and intermediate mixing control. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted."
+    "notes": "Simultaneous heating, cooling and intermediate mixing control. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
+    "cardDetails": [
+      {
+        "id": "apar.r21",
+        "title": "Both coils and intermediate mixing are commanded",
+        "status": "draft"
+      }
+    ]
   },
   {
     "faultIdea": "APAR r22: Heating and cooling are commanded together",
@@ -317,7 +584,14 @@
     ],
     "externalVariants": [],
     "openControlLibrary": null,
-    "notes": "Simultaneous commanded heating and cooling. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted."
+    "notes": "Simultaneous commanded heating and cooling. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
+    "cardDetails": [
+      {
+        "id": "apar.r22",
+        "title": "Heating and cooling are commanded together",
+        "status": "draft"
+      }
+    ]
   },
   {
     "faultIdea": "APAR r23: Heating accompanies increased outdoor mixing",
@@ -326,7 +600,14 @@
     ],
     "externalVariants": [],
     "openControlLibrary": null,
-    "notes": "Heating with mixing beyond minimum-reference demand. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted."
+    "notes": "Heating with mixing beyond minimum-reference demand. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
+    "cardDetails": [
+      {
+        "id": "apar.r23",
+        "title": "Heating accompanies increased outdoor mixing",
+        "status": "draft"
+      }
+    ]
   },
   {
     "faultIdea": "APAR r24: Cooling accompanies intermediate outdoor mixing",
@@ -335,7 +616,14 @@
     ],
     "externalVariants": [],
     "openControlLibrary": null,
-    "notes": "Mechanical cooling with intermediate mixing demand in residual mode. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted."
+    "notes": "Mechanical cooling with intermediate mixing demand in residual mode. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
+    "cardDetails": [
+      {
+        "id": "apar.r24",
+        "title": "Cooling accompanies intermediate outdoor mixing",
+        "status": "draft"
+      }
+    ]
   },
   {
     "faultIdea": "APAR r25: Supply air misses its active target",
@@ -346,7 +634,24 @@
     ],
     "externalVariants": [],
     "openControlLibrary": null,
-    "notes": "General supply-target mismatch; no full-valve prerequisite. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted."
+    "notes": "General supply-target mismatch; no full-valve prerequisite. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
+    "cardDetails": [
+      {
+        "id": "apar.r25",
+        "title": "Supply air misses its active target",
+        "status": "draft"
+      },
+      {
+        "id": "g36.mzvav.fc07",
+        "title": "Supply air too cold at full heating command",
+        "status": "reviewed"
+      },
+      {
+        "id": "g36.mzvav.fc13",
+        "title": "Supply air too warm at full cooling command",
+        "status": "reviewed"
+      }
+    ]
   },
   {
     "faultIdea": "APAR r26: Mixed air is below both entering airstreams",
@@ -356,7 +661,19 @@
     ],
     "externalVariants": [],
     "openControlLibrary": null,
-    "notes": "Mixed temperature below physical mixing envelope; APAR raw min then one allowance, G36 adjusts each sensor before min. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted."
+    "notes": "Mixed temperature below physical mixing envelope; APAR raw min then one allowance, G36 adjusts each sensor before min. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
+    "cardDetails": [
+      {
+        "id": "apar.r26",
+        "title": "Mixed air is below both entering airstreams",
+        "status": "draft"
+      },
+      {
+        "id": "g36.mzvav.fc02",
+        "title": "Mixed-air temperature below its possible mixing range",
+        "status": "reviewed"
+      }
+    ]
   },
   {
     "faultIdea": "APAR r27: Mixed air is above both entering airstreams",
@@ -366,7 +683,19 @@
     ],
     "externalVariants": [],
     "openControlLibrary": null,
-    "notes": "Mixed temperature above mixing envelope; same adjustment distinction. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted."
+    "notes": "Mixed temperature above mixing envelope; same adjustment distinction. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
+    "cardDetails": [
+      {
+        "id": "apar.r27",
+        "title": "Mixed air is above both entering airstreams",
+        "status": "draft"
+      },
+      {
+        "id": "g36.mzvav.fc03",
+        "title": "Mixed-air temperature above its possible mixing range",
+        "status": "reviewed"
+      }
+    ]
   },
   {
     "faultIdea": "APAR r28: Operating context changes too often",
@@ -376,6 +705,18 @@
     ],
     "externalVariants": [],
     "openControlLibrary": null,
-    "notes": "Excessive operating-mode changes; different classifiers, defaults and timing/context policies. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted."
+    "notes": "Excessive operating-mode changes; different classifiers, defaults and timing/context policies. Physical-idea crosswalk only; APAR input normalization, modes, thresholds, inequalities and temporal policy remain distinct. No cross-family conformance asserted.",
+    "cardDetails": [
+      {
+        "id": "apar.r28",
+        "title": "Operating context changes too often",
+        "status": "draft"
+      },
+      {
+        "id": "g36.mzvav.fc04",
+        "title": "Frequent AHU operating-state transitions",
+        "status": "reviewed"
+      }
+    ]
   }
 ]

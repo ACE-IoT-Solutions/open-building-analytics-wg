@@ -19,12 +19,12 @@ import InputEligibility from "./InputEligibility.vue";
 import LanguageTabs from "./LanguageTabs.vue";
 import ImplementationCode from "./ImplementationCode.vue";
 import RuleVectors from "./RuleVectors.vue";
+import RuleVariants from "./RuleVariants.vue";
 import ResetTrimWorkspace from "./ResetTrimWorkspace.vue";
 import MinimumOAWorkspace from "./MinimumOAWorkspace.vue";
 import ChilledWaterWorkspace from "./ChilledWaterWorkspace.vue";
 import CondenserWaterExamples from "./CondenserWaterExamples.vue";
 import sources from "../data/generated/sources.json";
-import crosswalk from "../data/generated/crosswalk.json";
 import matrix from "../../public/conformance.json";
 import OperatingStates from "./OperatingStates.vue";
 const LbnlIllustration = defineAsyncComponent(
@@ -401,37 +401,7 @@ watch(
       <ol>
         <li v-for="check in rule.nextChecks" :key="check">{{ check }}</li>
       </ol>
-      <h2>Variants</h2>
-      <p v-if="!rule.variants.length">
-        No variant crosswalk has been reviewed yet.
-      </p>
-      <ul v-else>
-        <li v-for="variant in rule.variants" :key="variant">
-          {{ variant }}
-        </li>
-      </ul>
-      <article
-        v-for="idea in crosswalk.filter((idea) =>
-          idea.cards.includes(rule!.id),
-        )"
-        :key="idea.faultIdea"
-      >
-        <h3>{{ idea.faultIdea }}</h3>
-        <section v-for="variant in idea.externalVariants" :key="variant.id">
-          <a :href="variant.url"
-            >{{ variant.id }} at the pinned upstream commit</a
-          >
-          <p v-if="!variant.cardAvailable">
-            The upstream reference is available; its OBA card is still being
-            authored.
-          </p>
-          <ul>
-            <li v-for="difference in variant.differences" :key="difference">
-              {{ difference }}
-            </li>
-          </ul>
-        </section>
-      </article>
+      <RuleVariants :rule-id="rule.id" :variants="rule.variants" />
       <h2>Implementations</h2>
       <LanguageTabs v-model="language" />
       <section
