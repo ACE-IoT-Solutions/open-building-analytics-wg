@@ -65,3 +65,30 @@ implementation must close these concrete conversion/formatting boundaries while
 retaining the frozen Source expectations and original124/494 proofs. Component
 controls then test that owner, rather than repeatedly observing unchanged runtime
 defaults. Canonical Level2 admission remains held.
+
+## Unlinked checked tick core
+
+`clock_ticks_proposed.py` now handwrites the cached-table/default-localization
+integer owner from Source tzconversion125–144,610–735. It preserves the scaled
+transition sentinel, checked subtraction, bounds/candidate order, UTC round trips,
+and the whole-vector bounds pass before ambiguous/nonexistent selection. The
+provider route is an explicit trusted-owner callback; it is not a caller hook or
+native pandas delegation. This source draft has only been formatted, linted and
+compiled without executing its code. It is not linked into any artifact or proof.
+
+The table producer, Source-equivalent provider callback, accepted-name resolver,
+checked full-unit conversions and logical-index/render owner still require source
+completion and review. The internal ClockFault records arithmetic outcomes only;
+public exception class/message rendering has not been substituted or qualified.
+The proposed UTC internal index representation remains subject to explicit
+callsite review before wiring; it does not itself authorize copying caller labels.
+
+Source timezones92–102 specifically treats dateutil>=3 tzfile as a ZoneInfo
+backport, while dateutil2 uses the older transition-list route. Together with
+get_dateutil_key105ff and get_zoneinfo_twin338ff this supports an explicit owned
+cached-table route for authenticated Source named/dateutil keys, instead of
+pretending native dateutil2.9 has Source4 future policy. A trusted Source display
+filename remains output data and is never represented as a file read by the
+native runtime. Exact reported-Source .pxd declarations are separately pinned in
+`/tmp/oba-sensor-clock-conversion-pxd-source-first-20261218`; they add no execution
+or binary-rebuild claim.
