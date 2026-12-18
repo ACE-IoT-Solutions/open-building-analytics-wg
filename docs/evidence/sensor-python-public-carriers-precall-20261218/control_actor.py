@@ -9,7 +9,7 @@ import pickle
 import sys
 import traceback
 
-CONTROL_SHA = "1af97dbf978caaf2163602d5241c82cc7b162b5457470844764dc62d7fe90573"
+CONTROL_SHA = "c92b11a76b37dea815e5f25e47b70024d12628ffa62bbc2037f5341835c05fcd"
 
 
 def main():

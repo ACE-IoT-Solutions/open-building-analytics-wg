@@ -62,3 +62,10 @@ Integer versus float, boolean identity, binary64/sign and original comparison
 policies remain unchanged. This avoids inventing a new Python-subclass equality
 requirement for a JSON wire. No input or expected normalization occurs. The first
 unexecuted observer/launch proposal remains in Git/external evidence.
+
+Corrected2 supersedes the unexecuted corrected1 packet for launch. SHA256
+c92b11a76b37dea815e5f25e47b70024d12628ffa62bbc2037f5341835c05fcd.
+Exactly four nested escaped-pointer controls now use Boolean true for their two
+unknown context values, isolating Unknown-field ordering from a simultaneous
+Boolean-kind issue at the same pointer. All132 expected bodies and every other
+input byte remain unchanged. Corrected1 and its first launch are preserved.
