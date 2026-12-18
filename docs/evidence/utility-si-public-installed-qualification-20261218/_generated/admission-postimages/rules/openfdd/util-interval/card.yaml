@@ -1,0 +1,281 @@
+{
+  "id": "openfdd.util-interval",
+  "family": "openfdd",
+  "title": "Interval energy agreement",
+  "revision": 1,
+  "status": "draft",
+  "specVersion": "0.7.0",
+  "sources": [
+    {
+      "id": "openfdd-5.1.0",
+      "locator": "PinnedMIT16b34032 original UTIL-INTERVAL SQL/runtime/input-contract; exact source-authority.json pins.",
+      "basis": "open-source-code"
+    },
+    {
+      "id": "oba-original",
+      "locator": "Independent14 SI hand cases with complete typed aggregate/SQL expectations; distinctPolicyA conversion6.",
+      "basis": "oba-original"
+    }
+  ],
+  "derivedFrom": [
+    "Distinct named SI PolicyA: checkedJ/3600000 and fallbackW/1000 precede preserved source arithmetic. No unit-invariant/full-domain equivalence."
+  ],
+  "variants": [
+    "Qualified source-unit private309d is a separate kWh/kW typed profile, not thisSI adapter or the oldrendererhostAPI."
+  ],
+  "licenceNote": "Original Open-FDD witnesses retain MIT. Native handwritten code MIT; original OBA teaching prose and figures CC BY4.0.",
+  "equipment": [
+    "meter",
+    "ahu",
+    "heatpump"
+  ],
+  "category": "performance",
+  "applicability": {
+    "operatingStates": [
+      "Operating-status exemption inherited from the source; no new gate or inferred healthy state."
+    ],
+    "requiredGates": [
+      "Declare one equipment scope; every history and utility row must match it. No rows are silently filtered or grouped.",
+      "Optional local energy and power bindings declare J and W, with direct-amount and forward-hold semantics."
+    ],
+    "limitations": "No raw/confirmed series, generic Level2, streaming state or measured fault duration is defined. The fixed720 marker is a source proxy. Public artifact qualification, full domains, JSON/CSV and DuckDB remain separate obligations."
+  },
+  "roles": {
+    "required": [],
+    "optional": [
+      {
+        "name": "utility_si_provided_energy",
+        "quantityKind": "energy",
+        "unit": "J"
+      },
+      {
+        "name": "utility_si_forward_power",
+        "quantityKind": "power",
+        "unit": "W"
+      }
+    ]
+  },
+  "parameters": [
+    {
+      "name": "maeJ",
+      "label": "Whole-query MAE limit",
+      "unit": "J",
+      "default": 18000000.0,
+      "min": 1800000.0,
+      "max": 360000000.0,
+      "defaultSource": "openfdd-5.1.0",
+      "description": "IntervalthresholdJ is converted to kWh in SQL beforekernel; monthlypercent remainspercent."
+    }
+  ],
+  "logic": {
+    "kind": "procedural",
+    "steps": [
+      "Validate the exact named card, profile and resources before caller data or connection access.",
+      "Retain same-scope rows, nulls, duplicates and the PostgreSQL timestamp/float8 domain without value or year caps.",
+      "Filter rows with both BAS roles null before LEAD. Order by timestamp alone. Provided energy wins even on a final row or across a long gap.",
+      "Convert selected J/3600000 or fallback W/1000, then preserve the original multiplication, division, joins and aggregate order.",
+      "Compare exact-timestamp MAE with the converted threshold.",
+      "Return the complete typed proxy with null duration, coverage, percentage and severity; no state or series is invented."
+    ],
+    "cdlReason": "No idiomatic reviewedCDL aggregate implementation; prose doesnotgeneratekernels."
+  },
+  "math": {
+    "latex": "\\operatorname{MAE}(|E_{BAS,J}/3600000-E_{util,J}/3600000|)>\\theta_J/3600000",
+    "symbols": [
+      {
+        "symbol": "E",
+        "meaning": "Directprovidedenergyamount or separately selectedforwardpower fallback, not cumulativecounter delta.",
+        "unit": "J"
+      },
+      {
+        "symbol": "P",
+        "meaning": "Forward-heldpower fallback, onlywithpositivegap<=3600s; nofinalhold.",
+        "unit": "W"
+      }
+    ]
+  },
+  "pipeline": {
+    "utilitySIAggregate": {
+      "profileId": "oba-utility-si-pg17.12-v1",
+      "outputContractId": "oba-utility-si-aggregate-v1",
+      "sourceRuleId": "UTIL-INTERVAL",
+      "nativeSQLPath": "packages/sql/utility_si/rules/util-interval.sql",
+      "responseSchema": "utility-si/v1/response.schema.json",
+      "bindingSchema": "utility-si/v1/binding.schema.json",
+      "roleBindingsRef": "utility-si/v1/role-bindings.json",
+      "conformanceLevel": 1,
+      "coverageName": "whole-typed-aggregate",
+      "requestSchema": "utility-si/v1/request.schema.json"
+    }
+  },
+  "outputs": {
+    "kind": "retrospective-source-aggregate",
+    "schema": "utility-si/v1/response.schema.json",
+    "conformanceLevel": 1,
+    "coverageName": "whole-typed-aggregate",
+    "fields": [
+      "profileId",
+      "ruleId",
+      "resultKind",
+      "scope",
+      "sourceProxy",
+      "measuredFaultDurationSeconds",
+      "coveredDurationSeconds",
+      "faultPercentage",
+      "severity"
+    ]
+  },
+  "summary": "Investigate meter mapping, scaling or missingenergy using a scoped retrospective agreement metric;720 is a sourceproxy, notduration.",
+  "whyItMatters": "Agreement checks can reveal a meter binding or allocation issue before control changes are considered.",
+  "likelyCauses": [
+    "Different analysisboundaries or meters.",
+    "Cumulativecounter values incorrectly supplied as rowenergy amounts.",
+    "Scaling, billinglabel, timestamp or missingdata differences."
+  ],
+  "falsePositiveNotes": [
+    "No completeness or coverage is established from a zero/nullproxy.",
+    "Duplicatejoins/bills and source reduction/tie behavior remain meaningful, notdeduplicated.",
+    "CheckedSI conversion introduces its own rounding/underflow; this is a distinct profile."
+  ],
+  "figures": [],
+  "workedExample": "36000000J maps to10kWh. BAS15kWh vsutility10kWh gives MAE5 exactly; strict5>5 isfalse. The output isproxy0, not a healthy-state ormeasured-duration claim.",
+  "reviewers": [],
+  "nextChecks": [
+    "Rootreview+metadata validation, then newlybuilt installed public artifacts/gates/14typed cases; privateevidence is notrestamped.",
+    "Full-domain/JSONCSV/DuckDB and meaningful genericseries conformance remain separate obligations."
+  ],
+  "implementations": {
+    "python": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "No nativePython arithmetic admission; SQLprofile uses the installed PGtransport wrapper.",
+      "profiles": {
+        "oba-utility-si-pg17.12-v1": {
+          "schemaVersion": "oba-profile-capability-v2",
+          "profileId": "oba-utility-si-pg17.12-v1",
+          "outputContractId": "oba-utility-si-aggregate-v1",
+          "conformanceLevel": 1,
+          "status": "not_implemented",
+          "path": null,
+          "authorityId": "oba-utility-si-independent-hand-20261218",
+          "membershipManifest": {
+            "path": "spec/evaluation-profiles/_generated/utility-si-v1.json",
+            "sha256": "5d5af3b3b7554bac1b79ee88f3a725c9621718706e6a52ca9481622f2ecdec24"
+          }
+        }
+      }
+    },
+    "rust": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "Named SI aggregate only; globalcanonical state path remainsunavailable.",
+      "profiles": {
+        "oba-utility-si-pg17.12-v1": {
+          "schemaVersion": "oba-profile-capability-v2",
+          "profileId": "oba-utility-si-pg17.12-v1",
+          "outputContractId": "oba-utility-si-aggregate-v1",
+          "conformanceLevel": 1,
+          "status": "not_implemented",
+          "path": null,
+          "authorityId": "oba-utility-si-independent-hand-20261218",
+          "membershipManifest": {
+            "path": "spec/evaluation-profiles/_generated/utility-si-v1.json",
+            "sha256": "5d5af3b3b7554bac1b79ee88f3a725c9621718706e6a52ca9481622f2ecdec24"
+          }
+        }
+      }
+    },
+    "sql": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "Named SI aggregate only; globalcanonical state path remainsunavailable.",
+      "profiles": {
+        "oba-utility-si-pg17.12-v1": {
+          "schemaVersion": "oba-profile-capability-v2",
+          "profileId": "oba-utility-si-pg17.12-v1",
+          "outputContractId": "oba-utility-si-aggregate-v1",
+          "conformanceLevel": 1,
+          "status": "implemented",
+          "path": "packages/sql/utility_si/rules/util-interval.sql",
+          "authorityId": "oba-utility-si-independent-hand-20261218",
+          "membershipManifest": {
+            "path": "spec/evaluation-profiles/_generated/utility-si-v1.json",
+            "sha256": "5d5af3b3b7554bac1b79ee88f3a725c9621718706e6a52ca9481622f2ecdec24"
+          }
+        }
+      }
+    },
+    "r": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "Named SI aggregate only; globalcanonical state path remainsunavailable.",
+      "profiles": {
+        "oba-utility-si-pg17.12-v1": {
+          "schemaVersion": "oba-profile-capability-v2",
+          "profileId": "oba-utility-si-pg17.12-v1",
+          "outputContractId": "oba-utility-si-aggregate-v1",
+          "conformanceLevel": 1,
+          "status": "not_implemented",
+          "path": null,
+          "authorityId": "oba-utility-si-independent-hand-20261218",
+          "membershipManifest": {
+            "path": "spec/evaluation-profiles/_generated/utility-si-v1.json",
+            "sha256": "5d5af3b3b7554bac1b79ee88f3a725c9621718706e6a52ca9481622f2ecdec24"
+          }
+        }
+      }
+    },
+    "axon": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "Named SI aggregate only; globalcanonical state path remainsunavailable.",
+      "profiles": {
+        "oba-utility-si-pg17.12-v1": {
+          "schemaVersion": "oba-profile-capability-v2",
+          "profileId": "oba-utility-si-pg17.12-v1",
+          "outputContractId": "oba-utility-si-aggregate-v1",
+          "conformanceLevel": 1,
+          "status": "not_implemented",
+          "path": null,
+          "authorityId": "oba-utility-si-independent-hand-20261218",
+          "membershipManifest": {
+            "path": "spec/evaluation-profiles/_generated/utility-si-v1.json",
+            "sha256": "5d5af3b3b7554bac1b79ee88f3a725c9621718706e6a52ca9481622f2ecdec24"
+          }
+        }
+      }
+    },
+    "cdl": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "Named SI aggregate only; globalcanonical state path remainsunavailable.",
+      "profiles": {
+        "oba-utility-si-pg17.12-v1": {
+          "schemaVersion": "oba-profile-capability-v2",
+          "profileId": "oba-utility-si-pg17.12-v1",
+          "outputContractId": "oba-utility-si-aggregate-v1",
+          "conformanceLevel": 1,
+          "status": "not_implemented",
+          "path": null,
+          "authorityId": "oba-utility-si-independent-hand-20261218",
+          "membershipManifest": {
+            "path": "spec/evaluation-profiles/_generated/utility-si-v1.json",
+            "sha256": "5d5af3b3b7554bac1b79ee88f3a725c9621718706e6a52ca9481622f2ecdec24"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "sql": "-- PROPOSED SI POLICY A: explicit checked unit divisions, unqualified/unlinked.\n-- Native UTIL-MONTHLY: each bad utility record contributes the fixed 720 proxy.\n-- A power interval belongs wholly to its starting row's UTC month.\nWITH bas_months AS (\n    SELECT\n        TO_CHAR(timestamp_utc AT TIME ZONE 'UTC', 'YYYY-MM') AS billing_period,\n        SUM(COALESCE(\n            (CAST(energy_j AS DOUBLE PRECISION) / 3600000.0::DOUBLE PRECISION),\n            CASE\n                WHEN elapsed_seconds > 0.0\n                    AND elapsed_seconds <= (1 * 3600.0)\n                THEN (CAST(power_w AS DOUBLE PRECISION) / 1000.0::DOUBLE PRECISION) * elapsed_seconds / 3600.0\n                ELSE 0.0\n            END,\n            0.0\n        )) AS billed_kwh\n    FROM utility_si_bas_intervals\n    GROUP BY 1\n), utility_bills AS (\n    SELECT\n        billing_period,\n        (CAST(energy_j AS DOUBLE PRECISION) / 3600000.0::DOUBLE PRECISION) AS billed_kwh\n    FROM utility_si_monthly\n    WHERE energy_j IS NOT NULL\n), bill_decisions AS (\n    SELECT CASE\n        WHEN utility_bills.billed_kwh IS NULL OR utility_bills.billed_kwh <= 0 THEN 0\n        WHEN ABS(COALESCE(bas_months.billed_kwh, 0.0) - utility_bills.billed_kwh)\n            / utility_bills.billed_kwh * 100.0\n            > CAST(%(threshold)s AS DOUBLE PRECISION)\n        THEN 1\n        ELSE 0\n    END AS raw_fault\n    FROM utility_bills\n    LEFT JOIN bas_months\n        ON bas_months.billing_period = utility_bills.billing_period\n)\nSELECT\n    '__UTIL_MONTHLY__' AS equipment_id,\n    CAST(SUM(raw_fault) AS DOUBLE PRECISION) * 720.0 AS fault_hours,\n    NULL::DOUBLE PRECISION AS covered_hours,\n    NULL::DOUBLE PRECISION AS fault_pct\nFROM bill_decisions;\n",
+  "params": {
+    "threshold": {
+      "kind": "float8",
+      "bits": "4024000000000000"
+    }
+  }
+}

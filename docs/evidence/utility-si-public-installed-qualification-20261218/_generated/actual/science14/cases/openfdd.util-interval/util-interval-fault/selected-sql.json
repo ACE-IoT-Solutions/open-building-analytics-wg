@@ -1,0 +1,9 @@
+{
+  "sql": "-- PROPOSED SI POLICY A: explicit checked unit divisions, unqualified/unlinked.\n-- Native UTIL-INTERVAL: whole-query exact-timestamp join MAE, not elapsed fault time.\n-- The output proxy is NUMERIC scale one. Coverage and percentage remain unknown.\nWITH bas_energy AS (\n    SELECT\n        timestamp_utc,\n        COALESCE(\n            (CAST(energy_j AS DOUBLE PRECISION) / 3600000.0::DOUBLE PRECISION),\n            CASE\n                WHEN elapsed_seconds > 0.0\n                    AND elapsed_seconds <= (1 * 3600.0)\n                THEN (CAST(power_w AS DOUBLE PRECISION) / 1000.0::DOUBLE PRECISION) * elapsed_seconds / 3600.0\n                ELSE 0.0\n            END\n        ) AS interval_kwh\n    FROM utility_si_bas_intervals\n), utility_energy AS (\n    SELECT\n        timestamp_utc,\n        (CAST(energy_j AS DOUBLE PRECISION) / 3600000.0::DOUBLE PRECISION) AS interval_kwh\n    FROM utility_si_interval\n    WHERE energy_j IS NOT NULL\n), matched_errors AS (\n    SELECT ABS(\n        COALESCE(bas_energy.interval_kwh, 0.0)\n        - COALESCE(utility_energy.interval_kwh, 0.0)\n    ) AS absolute_error\n    FROM bas_energy\n    INNER JOIN utility_energy\n        ON bas_energy.timestamp_utc = utility_energy.timestamp_utc\n), whole_query AS (\n    SELECT AVG(absolute_error) AS mean_absolute_error\n    FROM matched_errors\n)\nSELECT\n    '__UTIL_INTERVAL__' AS equipment_id,\n    CASE\n        WHEN (SELECT COUNT(*) FROM utility_energy) = 0 THEN 0.0\n        WHEN mean_absolute_error > CAST(%(threshold)s AS DOUBLE PRECISION) THEN 720.0\n        ELSE 0.0\n    END AS fault_hours,\n    NULL::DOUBLE PRECISION AS covered_hours,\n    NULL::DOUBLE PRECISION AS fault_pct\nFROM whole_query;\n",
+  "params": {
+    "threshold": {
+      "kind": "float8",
+      "bits": "4014000000000000"
+    }
+  }
+}
