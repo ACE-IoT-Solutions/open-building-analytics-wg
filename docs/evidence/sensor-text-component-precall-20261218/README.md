@@ -1,0 +1,13 @@
+# Text-owner components: frozen proposal, execution held
+
+No actor, integer/text helper, SDK module, scientific evaluator or recursion probe has run from this packet. Source files are the unchanged7dec86729 integers.py and text.py; source-resource indices have not been regenerated.
+
+All13 original hand/control identities and raw control-file hashes are preserved in `_generated/plan.json`. The exact partition is nine actual text-owner requests; two auxiliary static-message spelling compositions (not validator/class/path behavior); and two carrier/clock records held without materialization/calls. Nothing is relabeled as13 text passes. The independent19 primitive observations stay dated; this actor only uses the reviewed parser to materialize the new component inputs.
+
+The actor loads only the two exact authenticated source files into a dedicated component namespace. It never imports the SDK root/__init__, a facade, numpy, pandas or an original detector. This is component-source qualification, not installed SDK dispatch, evaluator replacement or private admission. It materializes explicit integer/decimal descriptors, saves opaque actual input, then captures opaque return/raw string or exception before comparison. Unexpected materialization/component/type/spelling failure stops the first attempt. Static auxiliary output is explicitly validatorExecuted:false; the expected original validator class remains outside this component's claims.
+
+An observer c_call guard records and blocks attempts to sys.set_int_max_str_digits or sys.setrecursionlimit. Actual integer/recursion settings are recorded before/after; no setter/environment override is used. Raw whitelisted startup metadata is saved before assertions, extra environment keys expose only names/lengths/hashes. Exact-P-S-B, hashseed0 and the reviewed macOS startup-key rules are retained. Import audit forbids SDK/scientific packages and network/subprocess operations in the child.
+
+The outer observer pins all exact actor/source/control bytes and the previously accepted complete CPython3.13.14 distribution ledger. It inventories every runtime member before/after, preserves literal safe internal symlinks and true stdout/stderr/exit, and records input drift before failing. This is physical runtime custody, not a new scientific-input identity or dependency adoption. No shared cache/environment/lock is changed and no native-source index/card/producer is written.
+
+RECURSION-OBLIGATION.md records the explicit unresolved resource-domain issue against pinned C container source. No extra depth tests, lower cap, refusal or alternative owner is proposed for execution. Root review and a separate GO are required before this bounded9+2 actor can run.
