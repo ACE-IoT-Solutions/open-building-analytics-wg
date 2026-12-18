@@ -1,0 +1,17 @@
+# Three raw zone predicates and calendar qualification
+
+One approved invocation passed all 94 frozen controls: 65 raw predicate controls and 29 calendar controls. These produced 52 raw masks, 13 expected raw exceptions, 25 calendar masks and four expected calendar exceptions. One exception occurred during calendar construction, so the direct entry counts are 65 raw kernels, 29 calendar constructors and 28 calendar masks. No control was rerun.
+
+Root independently checked every literal input, successful Boolean projection, bool dtype, name and actual index; expected natural error classes/messages; and saved-band binary64 words. Original frames, indices, calendars, return values, exception objects and warning objects were captured opaquely before formatting. Typed records and actual tracebacks remain available. No warning records occurred. All 92 packet files, 6,503 runtime files, closed inventories and runtime options matched before, after and at independent review.
+
+The raw implementations cover ZONE-CO2-HI, ZONE-RH and ZONE-TEMP-SP at pinned Open-FDD 16b34032255f76fc4ff527c094c1b63f6f7085bd. The controls distinguish per-cell fallback, directional bounds, alias shadowing, known fan proof versus command, strict thresholds, original nonfinite behavior, eager error order, malformed calendars, duplicate columns and indices, overnight/week boundaries, Chicago clock transitions, NaT and band clamping. Original 21 raw and 14 calendar controls were preserved; 59 additional hand controls were frozen before execution.
+
+Two observer defects were corrected before any native call: a missing pandas-options field in postflight and a risk of formatting a returned object before preserving it. The original unexecuted freeze remains intact. Only the second frozen packet was executed. Its modules and expected values were unchanged.
+
+Qualification uses the declared CPython 3.13.14, pandas 3.1.2, NumPy 2.5.5, dateutil 4.0.0 and owned timezone files. This actual substrate contains pytz; the older Source observation did not. The difference is retained explicitly, without package filtering, global setters or a blanket arbitrary-provider equivalence claim. Original Open-FDD and project evaluator imports were blocked and remained absent. No public API or database was called.
+
+This is raw/component evidence. Complete applicability, normalization, weather/quality, gates, confirmation, summaries, plots, canonical SI bindings, cards and public artifact gates remain separate obligations. A raw false value is not a commissioned healthy verdict. These are educational reference screening rules, not commissioned controls.
+
+The original actuals are at /tmp/oba-zone-three-native-qualification-first-20261218. Root's prereview and saved review are under _generated. The portable archive SHA256 is 29512dcdbd9caa1a5b7f57cc960bec98d482176939001b57432e823dea723904. Root independently streamed all 5,783 safe regular members (5,782 payloads plus the manifest), verified 7,596 logical preimages, all 836 actual result files and all 6,503 runtime file bytes. Its [receipt](_generated/parent-archive/receipt.json) preserves transport limits: entries are regular 0644 byte evidence, not a directly runnable extraction. CPython source symlinks are recorded separately and their dereferenced bytes are included.
+
+The separate original83 differential archive used pandas 3.1.1. Its saved inputs and full RuleResult observations are being audited for complete pipeline work; they are not conflated with this pandas 3.1.2 raw/component qualification.
