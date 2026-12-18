@@ -22,3 +22,13 @@ The [private installed proof](../schedule-sql-private-native-parent-20261218/REA
 remains dated to its actual artifact and source. This checkout has no newly built
 production artifact or admitted capabilities. SQL reports predate the source
 transfer; coherent twelve-rule integration and fresh qualification remain open.
+
+The later correction now passes explicit Pyrefly checking of all 12 modules.
+Five files add nullable transport types, nonreturning refusal annotations and
+identity casts after existing checks. The clock helper explicitly returns its
+nonreturning callback on each rejection path. Its only actual caller supplies
+`Admission.refuse`, which always raises the unchanged protocol refusal. The saved
+AST inverse verifies the complete preimages after stripping only those type forms
+and the explicit nonreturning callback returns. No query, clock arithmetic,
+predicate, parameter conversion or output logic changed. This source-only check
+does not qualify a newly built artifact or replace the dated private proof.

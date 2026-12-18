@@ -5,6 +5,7 @@ from importlib import metadata as distributions
 import json
 from pathlib import Path
 import sys
+from typing import Any, NoReturn, cast
 
 from .admission import SOURCES
 from .errors import PROFILE, Refusal
@@ -17,7 +18,7 @@ PROFILES = {
 }
 
 
-def fail(source, message):
+def fail(source, message) -> NoReturn:
     raise Refusal(source, "invalid_configuration", "/card", message)
 
 
@@ -105,6 +106,7 @@ def preflight(selected, profile):
         or type(capability) is not dict
     ):
         fail(source, "Installed schedule/runtime card binding is inconsistent.")
+    capability = cast(dict[str, Any], capability)
     if capability.get("status") == "not_implemented" and capability.get("path") is None:
         raise Refusal(
             source, "not_implemented", "/ruleId", "Native SQL implementation is unavailable."

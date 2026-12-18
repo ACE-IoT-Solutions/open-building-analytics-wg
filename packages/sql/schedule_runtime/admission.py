@@ -4,6 +4,7 @@ from dataclasses import dataclass
 import json
 import math
 from pathlib import Path
+from typing import NoReturn, cast
 
 from .clock import microtick
 from .codec import Number
@@ -59,7 +60,7 @@ class Admission:
         policy = json.loads((BASE / "protocol/message-policy-v2.json").read_bytes())
         self.policy = {entry["code"]: entry for entry in policy["entries"]}
 
-    def refuse(self, code, path):
+    def refuse(self, code, path) -> NoReturn:
         entry = self.policy[code]
         raise Refusal(self.source, entry["kind"], path, entry["message"])
 
@@ -116,7 +117,7 @@ class Admission:
         roles = set(registry["declaredRoles"]) | set(registry["actualSqlRoles"])
         columns = request["columns"]
         self.keys(columns, roles, "columns", "/columns")
-        prepared = {}
+        prepared: dict[str, list[float | str | None]] = {}
         for role in sorted(columns):
             values = columns[role]
             path = "/columns/" + pointer(role)
@@ -143,7 +144,7 @@ class Admission:
                         "cell.occupancy" if role == "occupancy_status" else "cell.numeric", item
                     )
         for role in roles:
-            prepared.setdefault(role, [None] * len(ticks))
+            prepared.setdefault(role, cast(list[float | str | None], [None] * len(ticks)))
         metadata = registry["registryParameters"]
         self.keys(request["params"], metadata, "params", "/params")
         seeds = {}
@@ -152,12 +153,15 @@ class Admission:
             if value is None or not metadata[key]["min"] <= value <= metadata[key]["max"]:
                 self.refuse("parameter.value", "/params/" + pointer(key))
         for key, definition in metadata.items():
-            seeds[key] = (
-                finite_token(request["params"][key])
-                if key in request["params"]
-                else float(definition["default"])
+            seeds[key] = cast(
+                float,
+                (
+                    finite_token(request["params"][key])
+                    if key in request["params"]
+                    else float(definition["default"])
+                ),
             )
         poll = finite_token(request["pollSeconds"])
         if poll is None or poll < 1:
             self.refuse("poll.value", "/pollSeconds")
-        return Input(source, equipment, clocks, ticks, prepared, seeds, poll, request)
+        return Input(source, equipment, clocks, ticks, prepared, seeds, cast(float, poll), request)

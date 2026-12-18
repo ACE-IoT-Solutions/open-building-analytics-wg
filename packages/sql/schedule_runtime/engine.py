@@ -3,6 +3,7 @@
 from contextlib import contextmanager
 import json
 from pathlib import Path
+from typing import Any
 
 from .admission import SOURCES
 
@@ -13,9 +14,9 @@ class Connection:
     def __init__(self, raw, backend):
         self.raw = raw
         self.backend = backend
-        self.cursor = None
-        self.last_sql = None
-        self.last_parameters = None
+        self.cursor: Any = None
+        self.last_sql: str | None = None
+        self.last_parameters: Any = None
 
     def execute(self, sql, values=()):
         self.last_sql, self.last_parameters = sql, values

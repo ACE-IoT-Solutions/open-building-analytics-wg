@@ -2,6 +2,7 @@
 
 import json
 import re
+from typing import Any, cast
 
 from .errors import Refusal
 
@@ -37,7 +38,7 @@ class Decoder:
     def string(self):
         if self.character() != '"':
             raise SyntaxFailure
-        value, self.index = json.decoder.scanstring(self.text, self.index + 1, True)
+        value, self.index = cast(Any, json.decoder).scanstring(self.text, self.index + 1, True)
         return value
 
     def attach(self, value):
