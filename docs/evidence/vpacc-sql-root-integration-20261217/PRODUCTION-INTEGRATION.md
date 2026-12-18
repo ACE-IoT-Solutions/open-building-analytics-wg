@@ -36,3 +36,23 @@ failed checks and corrections are retained in `_generated/metadata-checks`.
 Fresh installed SQL artifacts, both backend runs, updated ordinary reports, and
 fresh installed Python/Rust CW-v3 qualification are the next acceptance gates.
 These rules remain educational reference screening, not commissioned controls.
+
+## Subsequent qualification of the frozen source
+
+Fresh production artifacts passed ordinary PostgreSQL 68-ID/2,001-case and DuckDB
+47-ID/1,429-case runs. Parent saved-output review authenticated 292 original
+scientific files and compared all 73 complete VPACC bodies per engine, including
+17 diagnostics, exact errors, binary64 values, and original transport bytes.
+The SQL-only matrix verifies 68 implemented IDs, including all three VPACC rules.
+
+Fresh Python sdist-to-wheel/noneditable and Rust 1.85 extracted-crate consumers
+passed the complete 3,405-case corpus; Python used both loaders. Rust also passed
+262 packaged tests and Clippy. Both installed CW profiles passed all original 21
+cases, complete authority/resource checks, and physical availability controls.
+Parent validation accepted the actual current SQL and CW profile reports.
+
+The full published matrix and other language/profile report refresh remain pending;
+these scoped results do not verify the entire workplan. Portable artifacts and raw
+evidence remain external, with hashes and bounded receipts committed here. After
+archive verification and ownership checks, 1,855,281,871 bytes of completed SDK build
+caches were reclaimed; executed binaries, source, artifacts and captures were retained.
