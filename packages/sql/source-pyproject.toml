@@ -1,0 +1,22 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "oba-native-source-sql"
+version = "0.1.0"
+license = "MIT"
+license-files = ["LICENSE"]
+description = "Educational reference native SQL screening; not commissioned controls"
+requires-python = ">=3.13,<3.14"
+dependencies = ["duckdb==2.0.1", "psycopg[binary]>=3.3,<4", "packaging>=25"]
+
+[project.scripts]
+oba-schedule-sql = "oba_source_sql.schedule_runtime.cli:main"
+oba-fixed-source-sql = "oba_source_sql.source_batch.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/oba_source_sql"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/oba_source_sql/**", "pyproject.toml", "LICENSE"]

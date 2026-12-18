@@ -156,6 +156,38 @@ def corpus_digest(root: Path, language: str | None = None) -> str:
         }.get(language, [])
         paths.extend(root / name for name in manifests if (root / name).exists())
     if language == "sql":
+        # Twelve native source rules retain both family ABIs. Static JSON resources
+        # and authenticated before/post witnesses are inputs; artifact/inspection/
+        # report outputs are never fingerprinted and cannot form a digest cycle.
+        if (root / "packages/sql/source_batch").is_dir():
+            for name in (
+                "schedule_runtime",
+                "economizer",
+                "reset_trim",
+                "source_clock",
+                "source_numeric",
+                "source_transport",
+            ):
+                paths.extend((root / "packages/sql" / name).rglob("*.json"))
+            source_proposal = root / "docs/plans/source-sql-admission-20261218/_generated"
+            paths.append(source_proposal / "proposal.json")
+            paths.extend((source_proposal / "before").rglob("card.yaml"))
+            paths.extend((source_proposal / "after").rglob("card.yaml"))
+            paths.extend(
+                root / name
+                for name in (
+                    "scripts/schedule_runtime_metadata.py",
+                    "scripts/reset_trim_metadata.py",
+                    "scripts/economizer_metadata.py",
+                    "scripts/economizer_custody.py",
+                    "scripts/source_sql_custody.py",
+                    "scripts/source_sql_schema.py",
+                    "conformance/schedule_runtime.py",
+                    "conformance/schedule_runtime_authority.json",
+                    "conformance/reset_trim.py",
+                    "conformance/economizer.py",
+                )
+            )
         aircx = root / "docs/evidence/aircx-sql-production-source-20261218/_generated"
         if (root / "packages/sql/aircx").is_dir():
             paths.extend(

@@ -9,6 +9,8 @@ from typing import Any, NoReturn, cast
 
 from packaging.version import Version
 
+from ..source_layout import IDS as ARTIFACT_IDS
+
 BASE = Path(__file__).parents[1]
 PATHS = {
     **{
@@ -40,39 +42,10 @@ def _read(path):
 
 
 def verify():
-    # Exempt only these generated package-root manifest/lock files, never a basename glob.
-    excluded = {BASE / "_artifact.json", BASE / "artifact_lock.json"}
-    actual = {}
-    for path in BASE.rglob("*"):
-        relative = path.relative_to(BASE)
-        if path.is_symlink():
-            _invalid()
-        if (
-            path.is_file()
-            and path not in excluded
-            and not (path.suffix == ".pyc" and "__pycache__" in relative.parts)
-        ):
-            actual[relative.as_posix()] = path
+    from ..source_artifact import verify as verify_artifact
+
     try:
-        lock = _read(BASE / "artifact_lock.json")
-        if type(lock) is not dict or set(lock) != {"manifestSha256"}:
-            _invalid()
-        raw = (BASE / "_artifact.json").read_bytes()
-        if hashlib.sha256(raw).hexdigest() != lock["manifestSha256"]:
-            _invalid()
-        manifest = json.loads(raw)
-        if type(manifest) is not dict or type(manifest.get("files")) is not dict:
-            _invalid()
-        if manifest["files"].keys() != actual.keys():
-            _invalid()
-        for name, path in actual.items():
-            if hashlib.sha256(path.read_bytes()).hexdigest() != manifest["files"][name]:
-                _invalid()
-        if manifest.get("phase") not in ("default", "private-positive"):
-            _invalid()
-        return manifest
-    except Refusal:
-        raise
+        return verify_artifact(BASE)
     except (OSError, ValueError, KeyError, TypeError) as error:
         raise Refusal("invalid_configuration", "/card") from error
 
@@ -104,7 +77,7 @@ def preflight(selected, backend):
     pins = _read(BASE / "_card_pins.json")
     if (
         type(pins) is not dict
-        or pins.keys() != PATHS.keys()
+        or set(pins) != set(ARTIFACT_IDS)
         or hashlib.sha256(card_path.read_bytes()).hexdigest() != pins[selected]
     ):
         _invalid()

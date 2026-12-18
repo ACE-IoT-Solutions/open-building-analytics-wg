@@ -17,52 +17,11 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 from conformance.provenance import corpus_digest  # noqa: E402
 from packages.sql.harness import aircx, apar, independent, source_profile, source_screening, vpacc  # noqa: E402
+from packages.sql.harness import catalog, source_native, source_producer  # noqa: E402
+from packages.sql.harness.catalog_constants import PARAMETERS, ROLES, RULES  # noqa: E402
 from packages.sql.harness.classifier_config import csv_number  # noqa: E402
 
 SQL = ROOT / "packages/sql"
-RULES = {
-    "g36.mzvav.fc01": "g36/mzvav/fc01",
-    "g36.mzvav.fc02": "g36/mzvav/fc02",
-    "g36.mzvav.fc03": "g36/mzvav/fc03",
-    "g36.mzvav.fc04": "g36/mzvav/fc04",
-    "g36.mzvav.fc05": "g36/mzvav/fc05",
-    "g36.mzvav.fc06": "g36/mzvav/fc06",
-    "g36.mzvav.fc07": "g36/mzvav/fc07",
-    "g36.mzvav.fc08": "g36/mzvav/fc08",
-    "g36.mzvav.fc09": "g36/mzvav/fc09",
-    "g36.mzvav.fc10": "g36/mzvav/fc10",
-    "g36.mzvav.fc11": "g36/mzvav/fc11",
-    "g36.mzvav.fc12": "g36/mzvav/fc12",
-    "g36.mzvav.fc13": "g36/mzvav/fc13",
-    "g36.mzvav.fc14": "g36/mzvav/fc14",
-    "g36.mzvav.fc15": "g36/mzvav/fc15",
-    "oba.sensor.flatline": "oba/sensor/flatline",
-}
-ROLES = [
-    "supply_fan_operating_status",
-    "discharge_air_static_pressure",
-    "discharge_air_static_pressure_setpoint",
-    "supply_fan_speed_command",
-    "operating_state",
-    "sensor_value",
-    "zone_group_mode_last_changed_at",
-]
-PARAMETERS = [
-    "maxGapSeconds",
-    "holdoffSeconds",
-    "confirmationSeconds",
-    "coverageFloor",
-    "smoothingSeconds",
-    "pressureError",
-    "fullLoadThreshold",
-    "fanSpeedError",
-    "windowSeconds",
-    "maxTransitions",
-    "rangeTolerance",
-    "modeDelaySeconds",
-    "testModeStartedAt",
-    "testModeDurationSeconds",
-]
 
 
 def finite(cell):
@@ -234,17 +193,11 @@ def compare(actual: dict, expected: dict, tolerance: float) -> list[str]:
 
 
 def catalog_cards():
-    cards = [json.loads(path.read_text()) for path in sorted((ROOT / "rules").rglob("card.yaml"))]
-    if len({card["id"] for card in cards}) != len(cards):
-        raise ValueError("Duplicate catalog card id")
-    return cards
+    return catalog.cards(ROOT)
 
 
 def describe(rule_id):
-    for card in catalog_cards():
-        if card["id"] == rule_id:
-            return card
-    raise KeyError("Unknown rule: " + rule_id)
+    return catalog.describe(ROOT, rule_id)
 
 
 def main() -> int:
@@ -259,14 +212,22 @@ def main() -> int:
     parser.add_argument("--apar-python", default=os.environ.get("OBA_APAR_SQL_PYTHON"))
     parser.add_argument("--vpacc-python", default=os.environ.get("OBA_VPACC_SQL_PYTHON"))
     parser.add_argument("--aircx-python", default=os.environ.get("OBA_AIRCX_SQL_PYTHON"))
+    parser.add_argument("--source-python", default=os.environ.get("OBA_SOURCE_SQL_PYTHON"))
+    parser.add_argument("--source-projection", type=Path)
+    parser.add_argument("--source-projection-sha256")
     args = parser.parse_args()
     if args.list or args.describe:
-        print(json.dumps(catalog_cards() if args.list else describe(args.describe), indent=2))
+        print(
+            json.dumps(
+                catalog.cards(ROOT) if args.list else catalog.describe(ROOT, args.describe),
+                indent=2,
+            )
+        )
         return 0
     if args.out is None:
         parser.error("--out is required for conformance")
         return 2
-    selected = [card for card in catalog_cards() if fnmatch.fnmatchcase(card["id"], args.rules)]
+    selected = [card for card in catalog.cards(ROOT) if fnmatch.fnmatchcase(card["id"], args.rules)]
     if args.rules.startswith("apar.") and not selected:
         print("not_implemented: unknown APAR selector", file=sys.stderr)
         return 2
@@ -295,10 +256,15 @@ def main() -> int:
         vpacc_installed = vpacc.prepare(ROOT, selected, args)
         family = "AIRCx"
         aircx_installed = aircx.prepare(ROOT, selected, args)
+        family = "Source SQL"
+        source_installed = source_producer.prepare(ROOT, selected, args)
     except (OSError, ValueError, KeyError, TypeError, NotImplementedError) as error:
         print(f"not_implemented: {family} installed/source gate refused: {error}", file=sys.stderr)
         return 2
-    if apar_installed is None and vpacc_installed is None and aircx_installed is None:
+    if all(
+        item is None
+        for item in (apar_installed, vpacc_installed, aircx_installed, source_installed)
+    ):
         args.out.unlink(missing_ok=True)
     screening = [card for card in selected if source_screening.matches(card)]
     if screening and len(screening) == len(selected):
@@ -315,13 +281,7 @@ def main() -> int:
                 source_screening.validate(card)
     if args.engine == "postgres" and not args.dsn:
         parser.error("PostgreSQL requires --dsn or OBA_POSTGRES_DSN")
-    runtime_version = f"DuckDB {duckdb.__version__}"
-    if args.engine == "postgres":
-        import psycopg
-
-        with psycopg.connect(args.dsn) as database:
-            version = database.info.server_version
-            runtime_version = f"PostgreSQL {version // 10000}.{version % 10000}"
+    runtime_version = catalog.runtime_version(args.engine, args.dsn, duckdb.__version__)
     results = []
     unsupported_source = []
     apar_stream = None
@@ -347,6 +307,12 @@ def main() -> int:
         if source_profile.is_source(card) and args.engine == "duckdb":
             source_profile.validate(card)  # Invalid or unknown claims must not be silently skipped.
             unsupported_source.append(card["id"])
+            continue
+        if source_native.selected(card):
+            rows = source_producer.run_rule(source_installed, ROOT, card, args.out, runtime_version)
+            results.extend(rows)
+            if any(not row["pass"] for row in rows):
+                break
             continue
         for case_path in sorted(path.parent.glob("vectors/*/case.json")):
             case = json.loads(case_path.read_text())

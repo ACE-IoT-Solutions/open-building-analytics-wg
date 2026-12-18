@@ -30,6 +30,12 @@ def read(path, source):
 
 
 def verify(source):
+    from ..source_artifact import verify as verify_artifact
+
+    try:
+        verify_artifact(BASE.parent)
+    except (OSError, ValueError, KeyError, TypeError):
+        fail(source, "Installed twelve-rule source artifact closure is invalid.")
     excluded = {BASE / "_artifact.json", BASE / "artifact_lock.json"}
     members = {}
     for path in BASE.rglob("*"):
