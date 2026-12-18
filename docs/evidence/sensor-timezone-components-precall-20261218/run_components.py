@@ -5,8 +5,10 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
+import sys
 
-from data_snapshot import capture, save
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from data_snapshot import capture, save  # noqa: E402 — owned observer helper only
 
 PYTHON = Path(
     "/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/bin/python3.13"
