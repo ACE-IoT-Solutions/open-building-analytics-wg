@@ -1,0 +1,9 @@
+# First changed-duration artifact qualification
+
+Exact source `7b701f48270d389c56c0ca920c76a3898ef75121`, manufactured in the separate corrected artifact epoch, passed the Root-reviewed metadata20 launch once: eight default-NIM requests and twelve physical missing/tampered/internal-alias duration-module refusals. Every full refusal body matched, inputs remained untouched, no sensor engine was imported, no detector ran and both physical clones were restored. All 4,174 dependency files remained byte/mode exact.
+
+After independent source/data review and a separate Root GO, the frozen changed cohort ran once: 102 JSON-byte requests and four representative CSV-byte requests. All 106 complete expected bodies matched under the unchanged original44 numeric/hour and new77 strict-type/binary64 policies. This comprises 105 returned envelopes and one exact Source refusal; it does not invent healthy output for that refusal. Opaque actual returns and full serialized actuals were saved before comparison. Every copied original request/expected byte and all frozen launch pins rechecked exactly; package3,097/dependency4,174 files remained unchanged in both phases.
+
+Complete external actuals are under `/tmp/oba-sensor-duration-artifact-guards20-precall-20261218` and `/tmp/oba-sensor-duration-changed106-precall-20261218`. These are private physical activation proofs, with unchanged canonical cards/schema, expected values and original oracle. The excluded22 cases, earlier124/494 campaigns and Source oracle were not replayed. The earlier helper8/160 qualification remains its original dated primitive proof; it was not rerun for identity-only typing changes.
+
+This closes the changed-duration artifact cohort. Scalar Timestamp parsing, epoch/weather conversion, full Source clock/provider/index ownership and huge-integer scientific outcomes remain separately bounded or pending. It does not establish unrestricted Source-domain parity or canonical Level2 admission.
