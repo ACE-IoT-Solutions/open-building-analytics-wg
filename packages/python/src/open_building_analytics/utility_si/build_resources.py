@@ -66,7 +66,7 @@ def assemble(package, repository, source_layout):
         if card["pipeline"]["utilitySIAggregate"]["sourceRuleId"] != source:
             raise ValueError("Cross-bound utility rule")
     for path in sorted(module.rglob("*")):
-        if not path.is_file():
+        if not path.is_file() or "__pycache__" in path.parts or path.suffix in {".pyc", ".pyo"}:
             continue
         name = str(path.relative_to(module))
         if name.startswith("bundle/") or name in {"artifact.json", "_identity.py"}:

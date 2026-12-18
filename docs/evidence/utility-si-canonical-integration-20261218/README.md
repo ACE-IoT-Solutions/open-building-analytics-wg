@@ -32,6 +32,10 @@ Both now match the current CW/CHW contracts; all three hook profile pins were ch
 against actual contract bytes. Utility implementation digests exclude Python bytecode
 and cache directories, so imports cannot silently change the declared source identity.
 These corrections do not execute a build or establish installed-artifact qualification.
+The data-only resource assembler also excludes cached bytecode from artifact membership.
+A regression check assembles identical owned resources before and after adding cache
+files and confirms byte-identical artifact metadata. This prevents prior source imports
+from binding bytecode that the wheel omits; source and extension files remain included.
 
 Focused metadata/history tests pass (17), as do Python lint/types/formatting, portal
 lint/types and the 238 portal tests. The maintained content generator and subsequent
