@@ -51,3 +51,24 @@ def preserves_metadata(root, relative, original_sha):
         )
     except (OSError, ValueError, KeyError, TypeError):
         return False
+
+
+def historical_bytes(root, relative):
+    """Return only an authenticated original or reviewed postimage's exact preimage."""
+    proposal = safe_file(root, EVIDENCE / "proposal.json")
+    if sha(proposal) != PROPOSAL_SHA:
+        raise ValueError("R12 historical index differs")
+    rows = json.loads(proposal)["records"]
+    if len(rows) != 22 or len({row["path"] for row in rows}) != 22:
+        raise ValueError("R12 historical membership differs")
+    matches = [row for row in rows if row["path"] == relative]
+    if len(matches) != 1:
+        raise ValueError("Unknown R12 historical member")
+    row = matches[0]
+    current = safe_file(root, relative)
+    before = safe_file(root, EVIDENCE / "before" / relative)
+    if sha(before) != row["beforeSha256"]:
+        raise ValueError("R12 historical original differs")
+    if current != before and not preserves_metadata(root, relative, row["beforeSha256"]):
+        raise ValueError("Unreviewed R12 historical member")
+    return before

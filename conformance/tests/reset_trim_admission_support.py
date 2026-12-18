@@ -171,6 +171,10 @@ def preceding_card_bytes(root, path):
     from scripts.schedule_runtime_metadata import EVIDENCE
 
     relative = path.relative_to(root).as_posix()
+    if relative in {f"rules/openfdd/econ-{number}/card.yaml" for number in range(1, 7)}:
+        from scripts.r12_card_custody import historical_bytes as before_r12
+
+        return before_r12(root, relative)
     if relative.startswith("rules/aircx/"):
         return before_aircx_r(root, path)
     if relative in CARD_PINS:
@@ -227,7 +231,12 @@ def prove_admission(root):
             + limitations[len(old_prefix) :]
         )
         path = root / "rules/openfdd" / slug / "card.yaml"
-        assert documents[expected["id"]] == path and read(path) == expected
+        current = read(path)
+        if current != expected:
+            from scripts.r12_card_custody import historical_bytes as before_r12
+
+            current = json.loads(before_r12(root, path.relative_to(root).as_posix()))
+        assert documents[expected["id"]] == path and current == expected
         assert not validate_reset_trim(path, root)
         # Older generated math/prose (including the former TRIM fallback wording)
         # is historical custody, never an oracle for the reviewed canonical card.

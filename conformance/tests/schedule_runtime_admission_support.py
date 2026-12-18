@@ -43,8 +43,9 @@ def before_schedule(document, kind):
     """Reject every unreviewed mutation before projecting a historical proof."""
     if kind == "roles":
         from scripts.chilled_water.custody import before_chilled_water_roles
+        from scripts.cw_primary.custody import before_primary_cw_roles
 
-        document = before_chilled_water_roles(document)
+        document = before_chilled_water_roles(before_primary_cw_roles(document))
     filename, prior, admitted = PINS[kind]
     actual = canonical_sha(document)
     if actual == prior:
@@ -56,8 +57,11 @@ def before_schedule(document, kind):
 
 
 def preceding_cards(root, cards):
-    """Peel validated OA metadata, then only the four pinned schedule additions."""
+    """Peel authenticated later profiles, then the four pinned schedule additions."""
     from scripts.minimum_oa.validate import validate
+    from conformance.tests.cw_primary_history_support import preceding_cards as before_cw
+
+    cards = before_cw(root, cards)
 
     chw = root / "rules/openfdd/chw-1/card.yaml"
     if chw in cards:
@@ -80,6 +84,14 @@ def preceding_cards(root, cards):
             assert all((root / name).read_bytes() == body for name, body in preserved.items())
         else:
             assert result["availability"] == "qualified"
+            # Exact registered snapshots before/after the reviewed primary-CW qualification.
+            # These pins come from its immutable five-postimage ledger, not current bytes.
+            assert hashlib.sha256(
+                (root / "spec/evaluation-profiles/registry.json").read_bytes()
+            ).hexdigest() in {
+                "ad26b2a632efe15cd7fbb28447599693f7b07e1739348dee31187626970b8b61",
+                "b8f3649de729d0814a6cdc2cdcd1739798817e13ba3336e9a7b85b36a25dc088",
+            }, "Unreviewed registered profile registry snapshot"
             _, reference = membership(root)  # full933/closed66 source and physical qualification
             card = json.loads(chw.read_bytes())
             for language in ("python", "rust"):
@@ -114,6 +126,7 @@ def copy_custody_inputs(source, target):
     from scripts.schedule_runtime_metadata import BYTECODE, EVIDENCE, INVENTORIES
     from scripts.schedule_runtime_source_locations import OVERLAY, source_path
     from scripts.apar_r_custody import custody_paths
+    from conformance.tests.cw_primary_history_support import custody_paths as cw_paths
 
     evidence = source / EVIDENCE / "_generated"
     for name, expected in INVENTORIES.items():
@@ -131,6 +144,10 @@ def copy_custody_inputs(source, target):
         }:
             paths.add(source / name)
     paths.add(source / OVERLAY)
+    from scripts.cw_primary.custody import ROLE_WITNESS
+
+    paths.add(source / ROLE_WITNESS)
+    paths.update(cw_paths(source))
     paths.update(custody_paths(source))
     paths.add(source / "scripts/apar_sql_custody.py")
     from scripts.aircx_r_custody import custody_paths as aircx_r_paths

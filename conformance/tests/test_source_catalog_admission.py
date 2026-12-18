@@ -33,12 +33,30 @@ SCREENING_IDS = {
 }
 
 
+def assert_exact_sql_card(identifier):
+    import hashlib
+    from scripts import apar_sql_custody, vpacc_sql_custody, aircx_sql_custody
+
+    family, name = identifier.split(".", 1)
+    owner = {
+        "apar": apar_sql_custody,
+        "vpacc": vpacc_sql_custody,
+        "aircx": aircx_sql_custody,
+    }[family]
+    relative = "rules/" + family + "/" + name + "/card.yaml"
+    row = owner.inventory(ROOT)[relative]
+    assert hashlib.sha256((ROOT / relative).read_bytes()).hexdigest() == row["proposed"]
+
+
 def test_metadata_catalogs_include_all_definitions_with_explicit_capabilities():
     from conformance.tests.reset_trim_admission_support import prove_admission
 
     prove_admission(ROOT)
     identifiers = set(list_rules())
-    assert len(identifiers) == 118
+    from conformance.condenser_water_protocol import RULES as PRIMARY_CW_IDS
+
+    assert set(PRIMARY_CW_IDS) <= identifiers
+    assert len(identifiers - set(PRIMARY_CW_IDS)) == 118
     maintained = {
         json.loads(path.read_text())["id"] for path in (ROOT / "rules").rglob("card.yaml")
     }
@@ -86,29 +104,46 @@ def test_metadata_catalogs_include_all_definitions_with_explicit_capabilities():
             == "openfdd-ahu-screening-postgres-16b34032-v1"
         )
         for language, entry in card["implementations"].items():
-            if language in {"python", "rust", "sql"}:
+            if language in {"python", "rust", "sql", "r"}:
                 assert entry["status"] == "implemented" and (ROOT / entry["path"]).is_file()
                 if language == "sql":
                     from scripts.firstsix_sql_custody import sql_capability
 
                     assert entry == sql_capability(identifier)
+                elif language == "r":
+                    from scripts.r_screening_admission import capability as r_capability
+
+                    assert entry == r_capability()
             else:
                 assert entry["status"] == "not_implemented" and entry["path"] is None
+    from packages.sql.harness.aircx import validate_batch
+
+    sql_ids = VPACC_IDS | (AIRCX_IDS if validate_batch(ROOT) == "positive" else set())
     for identifier in AIRCX_IDS | ECONOMIZER_IDS | VPACC_IDS | RESET_TRIM_IDS | SCHEDULE_IDS:
         card = describe(identifier)
         assert card == sql.describe(identifier) == axon.describe(ROOT, identifier)
         assert card["status"] == "draft" and card["specVersion"] == "0.4.0"
         for language, entry in card["implementations"].items():
-            if language in {"python", "rust"} or (
-                language == "r" and identifier in VPACC_IDS | AIRCX_IDS
-            ):
+            if language in {"python", "rust", "r"} or (language == "sql" and identifier in sql_ids):
                 assert entry["status"] == "implemented" and (ROOT / entry["path"]).is_file()
-                if language == "r":
+                if language == "r" and identifier in VPACC_IDS | AIRCX_IDS:
                     assert entry["path"] == (
                         "packages/r/R/vpacc-api.R"
                         if identifier in VPACC_IDS
                         else "packages/r/R/aircx-api.R"
                     )
+                elif language == "r":
+                    from scripts.r12_card_custody import historical_bytes
+
+                    relative = "rules/openfdd/" + identifier.removeprefix("openfdd.") + "/card.yaml"
+                    assert (
+                        json.loads(historical_bytes(ROOT, relative))["implementations"]["r"][
+                            "status"
+                        ]
+                        == "not_implemented"
+                    )
+                elif language == "sql":
+                    assert_exact_sql_card(identifier)
             else:
                 assert entry["status"] == "not_implemented" and entry["path"] is None
     for identifier in APAR_IDS:
@@ -116,13 +151,15 @@ def test_metadata_catalogs_include_all_definitions_with_explicit_capabilities():
         assert card == sql.describe(identifier) == axon.describe(ROOT, identifier)
         assert card["specVersion"] == "0.4.0" and card["status"] == "draft"
         for language, entry in card["implementations"].items():
-            if language in {"python", "rust", "r", "axon"}:
+            if language in {"python", "rust", "r", "axon", "sql"}:
                 assert entry["status"] == "implemented"
                 assert (ROOT / entry["path"]).is_file()
                 if language == "r":
                     assert entry["path"] == "packages/r/R/apar-api.R"
                 if language == "axon":
                     assert entry["path"] == "packages/axon/native/apar/api.axon"
+                if language == "sql":
+                    assert_exact_sql_card(identifier)
             else:
                 assert entry["status"] == "not_implemented" and entry["path"] is None
     assert {card["id"] for card in sql.catalog_cards()} == identifiers

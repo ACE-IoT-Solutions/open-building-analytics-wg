@@ -6,7 +6,11 @@ from typing import Any
 
 
 def profile_cells(root, card, reports) -> dict[str, Any]:
-    if card.get("id") in {"openfdd.cw-apr-1", "openfdd.cw-fan-1", "openfdd.cw-opt-1"}:
+    if type(card.get("id")) is str and card["id"] in {
+        "openfdd.cw-apr-1",
+        "openfdd.cw-fan-1",
+        "openfdd.cw-opt-1",
+    }:
         from conformance.condenser_water_matrix import profile_cells as cw_cells
 
         return cw_cells(root, card, reports)
