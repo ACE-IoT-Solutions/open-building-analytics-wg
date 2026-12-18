@@ -122,7 +122,7 @@ def main():
                 envelope = dict(profileId=request['profileId'],
                     policyId='openfdd-sensor-sweeps-16b34032-pandas-product-v1', results=result)
                 if original_error is not None:
-                    envelope = dict(sourceRefusal=original_error)
+                    envelope = dict(sourceRefusal=original_error, disposition='OBSERVED_SOURCE_EXCEPTION_REVIEW_REQUIRED')
                 output = (json.dumps(envelope, ensure_ascii=True, allow_nan=False)+'\n').encode()
                 (case / 'original-actual.json').write_bytes(output)
                 ledger.write(json.dumps(dict(caseId=entry['id'], inputSha256=entry['sha256'],
