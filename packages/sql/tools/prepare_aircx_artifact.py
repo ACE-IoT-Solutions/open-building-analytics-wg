@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -84,6 +85,8 @@ def card(body, condition, phase):
 
 
 def prepare(root, source, out, phase) -> dict[str, Any]:
+    root = root.resolve()
+    sys.path.insert(0, str(root))
     source = subprocess.check_output(
         ["git", "rev-parse", source + "^{commit}"],
         cwd=root,
@@ -104,7 +107,15 @@ def prepare(root, source, out, phase) -> dict[str, Any]:
         condition = json.loads(raw(root, AUTHORITY, path))["conditionId"]
         card_path = "rules/aircx/" + condition[6:] + "/card.yaml"
         before = raw(root, source, card_path)
-        after = card(before, condition, phase)
+        if phase == "production":
+            from scripts.aircx_sql_custody import inventory
+
+            row = inventory(root)[card_path]
+            if sha(before) != row["proposed"]:
+                raise ValueError("Production requires the exact admitted seventeen-card batch")
+            after = before
+        else:
+            after = card(before, condition, phase)
         write(package / "cards" / (condition + ".json"), after)
         deltas.append({"path": card_path, "before": sha(before), "after": sha(after)})
     authorities = names(root, AUTHORITY, "spec/aircx")
@@ -121,12 +132,48 @@ def prepare(root, source, out, phase) -> dict[str, Any]:
             destination = package / "_primitives" / Path(path).name
         write(destination, body)
         pins.append({"path": path, "sha256": sha(body), "bytes": len(body)})
+    if phase == "production":
+        from packages.sql.harness.aircx_artifact import POLICY, metadata_members, source_members
+        from scripts.aircx_sql_custody import IDS
+
+        if any(
+            raw(root, source, row["path"]) != (root / row["path"]).read_bytes()
+            for row in source_members(root)
+        ):
+            raise ValueError("Production worktree/source closure differs")
+        if any(
+            (root / row["path"]).read_bytes() != raw(root, AUTHORITY, row["path"]) for row in pins
+        ):
+            raise ValueError("Current authority differs from qualified source")
+        metadata = metadata_members(root)
+        if any(sha(raw(root, source, path)) != digest for path, digest in metadata.items()):
+            raise ValueError("Production metadata/source closure differs")
+        if (
+            raw(root, source, "packages/sql/tools/prepare_aircx_artifact.py")
+            != Path(__file__).read_bytes()
+        ):
+            raise ValueError("Production producer differs from selected commit")
+        provenance = dict(
+            production=True,
+            privateFixture=False,
+            phase="production",
+            sourceCommit=source,
+            authorityCommit=AUTHORITY,
+            policyId=POLICY,
+            ids=sorted(IDS),
+            sourceMembers=source_members(root),
+            metadataMembers=metadata,
+            producerSha256=sha(raw(root, source, "packages/sql/tools/prepare_aircx_artifact.py")),
+            authorityMembers=pins,
+        )
+        write(package / "source-provenance.json", encoded(provenance))
     lock = {
         p.relative_to(package).as_posix(): sha(p.read_bytes())
         for p in sorted(package.rglob("*"))
         if p.is_file()
     }
     write(package / "artifact_lock.json", encoded({"files": lock}))
+    write(package / "_artifact.json", encoded({"sourceCommit": source, "phase": phase}))
     receipt = {
         "source": source,
         "authority": AUTHORITY,
@@ -146,7 +193,7 @@ def main():
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--source", required=True)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--phase", choices=("default", "positive"), required=True)
+    parser.add_argument("--phase", choices=("default", "positive", "production"), required=True)
     args = parser.parse_args()
     value = prepare(args.root, args.source, args.out, args.phase)
     print(value["source"], args.phase, len(value["native"]), "native members")

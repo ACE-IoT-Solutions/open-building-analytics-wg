@@ -156,6 +156,19 @@ def corpus_digest(root: Path, language: str | None = None) -> str:
         }.get(language, [])
         paths.extend(root / name for name in manifests if (root / name).exists())
     if language == "sql":
+        aircx = root / "docs/evidence/aircx-sql-production-source-20261218/_generated"
+        if (root / "packages/sql/aircx").is_dir():
+            paths.extend(
+                [
+                    root / "scripts/aircx_sql_custody.py",
+                    aircx / "cards-proposal.json",
+                    aircx / "cases454.json",
+                    aircx / "source-control-pins.json",
+                ]
+            )
+            paths.extend((aircx / "card-before").rglob("card.yaml"))
+            paths.extend((aircx / "card-proposed").rglob("card.yaml"))
+            paths.extend(p for p in (root / "packages/r/inst/aircx").rglob("*") if p.is_file())
         vpacc = root / "docs/evidence/vpacc-sql-production-source-20261217/_generated"
         if (root / "packages/sql/vpacc").is_dir():
             paths.extend(

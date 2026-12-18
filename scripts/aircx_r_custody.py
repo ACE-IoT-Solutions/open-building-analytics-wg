@@ -88,6 +88,10 @@ def preserves_card(root, relative, original_sha):
         record = inventory(root)[relative]
         before, after = pair(root, record)
         current = (root / relative).read_bytes()
+        if current not in (before, after):
+            from scripts.aircx_sql_custody import before_sql_bytes
+
+            current = before_sql_bytes(root, relative, current)
         return original_sha == record["beforeSha256"] and current in (before, after)
     except (OSError, ValueError, KeyError, TypeError, IndexError):
         return False
