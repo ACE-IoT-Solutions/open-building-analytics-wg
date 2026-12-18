@@ -59,12 +59,17 @@ def main():
         # Every unchanged request/expected and both CSV inputs authenticate
         # before any implementation import or public call, not just on demand.
         values = {key: authenticate(row[key]) for key in ("request", "expected")}
-        if "csv" in row:
-            values.update(
-                {key: authenticate(row["csv"][key]) for key in ("input", "configuration")}
-            )
+        csv = row["csv"]
+        if set(csv) == {"input", "configuration", "independentRecoveredRequestExactKindsAndBits"}:
+            assert csv["independentRecoveredRequestExactKindsAndBits"] is True
+            values.update({key: authenticate(csv[key]) for key in ("input", "configuration")})
+        else:
+            assert row["id"] == "original44/empty-batch"
+            assert csv == {
+                "notRepresentable": "CSV contract requires one frame; empty batch remains JSON"
+            }
         frozen.append((row, values))
-    assert len(frozen) == 124 and sum("csv" in row for row, _ in frozen) == 123
+    assert len(frozen) == 124 and sum("input" in values for _, values in frozen) == 123
     assert hashlib.sha256(args.comparison.read_bytes()).hexdigest() == args.comparison_sha256
     hand = args.comparison.with_name("hand_compare.py")
     assert hashlib.sha256(hand.read_bytes()).hexdigest() == args.hand_comparison_sha256
@@ -112,7 +117,7 @@ def main():
     try:
         with (args.out / "actual-first.jsonl").open("x") as output:
             for row, values in frozen:
-                if args.carrier.startswith("csv") and "csv" not in row:
+                if args.carrier.startswith("csv") and "input" not in values:
                     continue
                 selected = args.out / row["id"]
                 selected.mkdir(parents=True, exist_ok=False)

@@ -69,3 +69,10 @@ Exactly four nested escaped-pointer controls now use Boolean true for their two
 unknown context values, isolating Unknown-field ordering from a simultaneous
 Boolean-kind issue at the same pointer. All132 expected bodies and every other
 input byte remain unchanged. Corrected1 and its first launch are preserved.
+
+The pre-call peer review found the manifest's empty batch has a csv object with
+notRepresentable, rather than no csv member. Corrected3 observer authenticates the
+exact representable shape(input/configuration/equivalenceTrue) for123 cases and
+recognizes only the exact frozen empty-batch declaration as nonrepresentable.
+All124 JSON cases remain. No payload/expected byte or634-count change; prior
+unexecuted source/launches remain preserved. No actual call preceded the repair.
