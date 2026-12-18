@@ -9,6 +9,7 @@ from typing import Any, cast
 import jsonschema
 
 from scripts.vpacc_clock import ClockError, coordinate_microseconds
+from scripts.vpacc_sql_custody import IDS as SQL_IDS, NOTES as SQL_NOTES, query_path
 
 ROOT = Path(__file__).resolve().parents[1]
 POLICY = "oba-vpacc-6964-corrected-60s-v1"
@@ -58,6 +59,10 @@ def validate_binding(card, binding, root=ROOT):
     """Return semantic refusals without reading or evaluating observation values."""
     entry = definition(card, root)
     if entry is None:
+        target = card.get("implementations", {}).get("sql", {})
+        path = target.get("path") if type(target) is dict else None
+        if type(path) is str and path.startswith("packages/sql/vpacc/"):
+            return ["VPACC SQL path requires the exact VPACC pipeline"]
         return ["VPACC binding requires explicit VPACC pipeline"]
     if not isinstance(binding, dict):
         return ["invalid_configuration: VPACC binding must be an object"]
@@ -151,6 +156,7 @@ def validate_vpacc(card, root=ROOT):
         "python": "packages/python/src/open_building_analytics/vpacc/public.py",
         "rust": "packages/rust/crates/oba-rules/src/vpacc/mod.rs",
         "r": "packages/r/R/vpacc-api.R",
+        "sql": query_path(entry["channel"].removeprefix("vpacc.")),
     }
     for language, item in card.get("implementations", {}).items():
         unavailable = item.get("status") == "not_implemented" and item.get("path") is None
@@ -161,6 +167,19 @@ def validate_vpacc(card, root=ROOT):
         )
         if not (unavailable or admitted):
             errors.append(f"VPACC {language} capability differs from scoped native admission")
+        if (
+            language == "sql"
+            and admitted
+            and (
+                type(card.get("id")) is not str
+                or card["id"] not in SQL_IDS
+                or item.get("expressible") is not True
+                or item.get("reason") is not None
+                or item.get("notes") != SQL_NOTES
+                or not (root / native_paths["sql"]).is_file()
+            )
+        ):
+            errors.append("VPACC SQL requires the exact reviewed source capability")
     for key, expected in (
         ("id", entry["channel"]),
         ("family", "vpacc"),

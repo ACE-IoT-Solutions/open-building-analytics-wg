@@ -1,0 +1,115 @@
+uv run python scripts/sync_rust_package.py --check
+warning: `VIRTUAL_ENV=/Users/acedrew/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+Rust standalone bundle checked
+uv run python -m scripts.rust_package.test_fixtures --check
+warning: `VIRTUAL_ENV=/Users/acedrew/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+{"files": 1736, "check": true, "manifestSha256": "1063e8615249cc21eb29d3620c49e30754c47eae011c7d1d6efd447ac8fc3545"}
+uv run ruff check packages/python packages/sql/harness packages/sql/tests packages/axon packages/cdl scripts conformance
+warning: `VIRTUAL_ENV=/Users/acedrew/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+All checks passed!
+uv run ruff format --check packages/python packages/sql/harness packages/sql/tests packages/axon packages/cdl scripts conformance
+warning: `VIRTUAL_ENV=/Users/acedrew/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+686 files already formatted
+uv run python scripts/check_types.py
+warning: `VIRTUAL_ENV=/Users/acedrew/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+ERROR Cannot instantiate `Validator` because it is a protocol [bad-instantiation]
+   --> conformance/tests/test_vpacc_sql_production_metadata.py:124:48
+    |
+124 |       validator = jsonschema.Draft202012Validator(
+    |  ________________________________________________^
+125 | |         after, registry=referencing.Registry().with_resources(resources)
+126 | |     )
+    | |_____^
+    |
+ERROR `card` may be uninitialized [unbound-name]
+   --> conformance/tests/test_vpacc_sql_production_metadata.py:131:9
+    |
+131 |         card["implementations"]["sql"]["path"] = sql.query_path("unknown")
+    |         ^^^^
+    |
+ERROR `card` may be uninitialized [unbound-name]
+   --> conformance/tests/test_vpacc_sql_production_metadata.py:132:43
+    |
+132 |         assert list(validator.iter_errors(card))
+    |                                           ^^^^
+    |
+ERROR No matching overload found for function `dict.__init__` [no-matching-overload]
+   --> conformance/tests/test_vpacc_sql_production_metadata.py:162:13
+    |
+162 |         dict(expected, raw=[None, 0]),
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+  Possible overloads:
+  () -> None
+  (**kwargs: _VT) -> None
+  (map: SupportsKeysAndGetItem[_KT, _VT], /) -> None
+  (map: SupportsKeysAndGetItem[str, _VT], /, **kwargs: _VT) -> None [closest match]
+  (iterable: Iterable[tuple[_KT, _VT]], /) -> None
+  (iterable: Iterable[tuple[str, _VT]], /, **kwargs: _VT) -> None
+  (iterable: Iterable[list[str]], /) -> None
+  (iterable: Iterable[list[bytes]], /) -> None
+ERROR No matching overload found for function `dict.__init__` [no-matching-overload]
+   --> conformance/tests/test_vpacc_sql_production_metadata.py:163:13
+    |
+163 |         dict(expected, diagnostics={"x": None}),
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+  Possible overloads:
+  () -> None
+  (**kwargs: _VT) -> None
+  (map: SupportsKeysAndGetItem[_KT, _VT], /) -> None
+  (map: SupportsKeysAndGetItem[str, _VT], /, **kwargs: _VT) -> None [closest match]
+  (iterable: Iterable[tuple[_KT, _VT]], /) -> None
+  (iterable: Iterable[tuple[str, _VT]], /, **kwargs: _VT) -> None
+  (iterable: Iterable[list[str]], /) -> None
+  (iterable: Iterable[list[bytes]], /) -> None
+ERROR Object of class `object` has no attribute `python` [missing-attribute]
+   --> conformance/tests/test_vpacc_sql_production_metadata.py:172:5
+    |
+172 |     actor.python = "/unused"
+    |     ^^^^^^^^^^^^
+    |
+ERROR Object of class `object` has no attribute `profile` [missing-attribute]
+   --> conformance/tests/test_vpacc_sql_production_metadata.py:173:5
+    |
+173 |     actor.profile = "oba-vpacc-postgres-v1"
+    |     ^^^^^^^^^^^^^
+    |
+ERROR Object of class `object` has no attribute `dsn` [missing-attribute]
+   --> conformance/tests/test_vpacc_sql_production_metadata.py:174:5
+    |
+174 |     actor.dsn = None
+    |     ^^^^^^^^^
+    |
+ERROR Object of class `object` has no attribute `evaluate` [missing-attribute]
+   --> conformance/tests/test_vpacc_sql_production_metadata.py:206:9
+    |
+206 |         actor.evaluate({"id": "vpacc.airflow"}, d, case, stream)
+    |         ^^^^^^^^^^^^^^
+    |
+ERROR Object of class `object` has no attribute `python` [missing-attribute]
+   --> conformance/tests/test_vpacc_sql_production_metadata.py:216:5
+    |
+216 |     actor.python = "/unused"
+    |     ^^^^^^^^^^^^
+    |
+ERROR Object of class `object` has no attribute `profile` [missing-attribute]
+   --> conformance/tests/test_vpacc_sql_production_metadata.py:217:5
+    |
+217 |     actor.profile = "oba-vpacc-postgres-v1"
+    |     ^^^^^^^^^^^^^
+    |
+ERROR Object of class `object` has no attribute `dsn` [missing-attribute]
+   --> conformance/tests/test_vpacc_sql_production_metadata.py:218:5
+    |
+218 |     actor.dsn = None
+    |     ^^^^^^^^^
+    |
+ERROR Object of class `object` has no attribute `evaluate` [missing-attribute]
+   --> conformance/tests/test_vpacc_sql_production_metadata.py:233:12
+    |
+233 |     assert actor.evaluate({"id": "vpacc.airflow"}, {"id": "x"}, case, io.StringIO()) == body
+    |            ^^^^^^^^^^^^^^
+    |
+ INFO 13 errors (11 ignored)
+make: *** [lint] Error 1

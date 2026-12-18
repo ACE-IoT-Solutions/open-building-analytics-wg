@@ -156,6 +156,19 @@ def corpus_digest(root: Path, language: str | None = None) -> str:
         }.get(language, [])
         paths.extend(root / name for name in manifests if (root / name).exists())
     if language == "sql":
+        vpacc = root / "docs/evidence/vpacc-sql-production-source-20261217/_generated"
+        if (root / "packages/sql/vpacc").is_dir():
+            paths.extend(
+                [
+                    root / "packages/sql/vpacc/registry.json",
+                    root / "scripts/vpacc_sql_custody.py",
+                    root
+                    / "docs/evidence/vpacc-sql-native-20261217/_generated/authority-before.json",
+                    vpacc / "cards-proposal.json",
+                ]
+            )
+            paths.extend((vpacc / "card-before").rglob("card.yaml"))
+            paths.extend((vpacc / "card-proposed").rglob("card.yaml"))
         # Installed native APAR uses these explicit JSON source inputs. The runtime
         # artifact manifest/report are outputs and must not create a digest cycle.
         apar = root / "docs/evidence/apar-sql-native-20261217/_generated"

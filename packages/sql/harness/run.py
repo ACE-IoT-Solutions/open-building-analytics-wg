@@ -16,7 +16,7 @@ import duckdb
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 from conformance.provenance import corpus_digest  # noqa: E402
-from packages.sql.harness import apar, independent, source_profile, source_screening  # noqa: E402
+from packages.sql.harness import apar, independent, source_profile, source_screening, vpacc  # noqa: E402
 from packages.sql.harness.classifier_config import csv_number  # noqa: E402
 
 SQL = ROOT / "packages/sql"
@@ -257,6 +257,7 @@ def main() -> int:
     parser.add_argument("--engine", choices=["duckdb", "postgres"], default="duckdb")
     parser.add_argument("--dsn", default=os.environ.get("OBA_POSTGRES_DSN"))
     parser.add_argument("--apar-python", default=os.environ.get("OBA_APAR_SQL_PYTHON"))
+    parser.add_argument("--vpacc-python", default=os.environ.get("OBA_VPACC_SQL_PYTHON"))
     args = parser.parse_args()
     if args.list or args.describe:
         print(json.dumps(catalog_cards() if args.list else describe(args.describe), indent=2))
@@ -267,6 +268,9 @@ def main() -> int:
     selected = [card for card in catalog_cards() if fnmatch.fnmatchcase(card["id"], args.rules)]
     if args.rules.startswith("apar.") and not selected:
         print("not_implemented: unknown APAR selector", file=sys.stderr)
+        return 2
+    if args.rules.startswith("vpacc.") and not selected:
+        print("not_implemented: unknown VPACC selector", file=sys.stderr)
         return 2
     apar_cards = [card for card in selected if apar.matches(card)]
     apar_installed = None
@@ -283,7 +287,12 @@ def main() -> int:
         except (OSError, ValueError, KeyError, TypeError) as error:
             print(f"not_implemented: APAR installed/source gate refused: {error}", file=sys.stderr)
             return 2
-    if apar_installed is None:
+    try:
+        vpacc_installed = vpacc.prepare(ROOT, selected, args)
+    except (OSError, ValueError, KeyError, TypeError, NotImplementedError) as error:
+        print(f"not_implemented: VPACC installed/source gate refused: {error}", file=sys.stderr)
+        return 2
+    if apar_installed is None and vpacc_installed is None:
         args.out.unlink(missing_ok=True)
     # Fixed-six capability preflight is deliberately before the historical runtime probe.
     screening = [card for card in selected if source_screening.matches(card)]
@@ -313,6 +322,7 @@ def main() -> int:
     results = []
     unsupported_source = []
     apar_stream = None
+    vpacc_stream = vpacc.open_stream(vpacc_installed, args.out)
     stop_apar = False
     if apar_installed is not None:
         args.out.parent.mkdir(parents=True, exist_ok=True)
@@ -346,12 +356,27 @@ def main() -> int:
                 if (
                     card["id"] not in RULES
                     and not apar.matches(card)
+                    and not vpacc.matches(card)
                     and not source_profile.is_source(card)
                     and not source_screening.matches(card)
                 ):
                     raise NotImplementedError(
                         "not_implemented: claimed SQL capability lacks a native kernel"
                     )
+                if vpacc.matches(card):
+                    if vpacc_installed is None or vpacc_stream is None:
+                        raise NotImplementedError("not_implemented: missing VPACC artifact")
+                    actual = vpacc_installed.evaluate(card, case, case_path, vpacc_stream)
+                    errors = vpacc.compare(actual, vpacc_installed.expected(case_path))
+                    results.append(
+                        vpacc.result(
+                            vpacc_installed, card, case, errors, args.engine, runtime_version
+                        )
+                    )
+                    if errors:
+                        stop_apar = True
+                        break
+                    continue
                 if apar.matches(card):
                     if apar_installed is None or apar_stream is None:
                         raise NotImplementedError(
@@ -413,13 +438,15 @@ def main() -> int:
                     "runtimeVersion": runtime_version,
                 }
             )
-            if apar.matches(card) and errors:
+            if (apar.matches(card) or vpacc.matches(card)) and errors:
                 stop_apar = True
                 break
         if stop_apar:
             break
     if apar_stream is not None:
         apar_stream.close()
+    if vpacc_stream is not None:
+        vpacc_stream.close()
     if not results:
         print(
             "unsupported_engine: selected Source profiles require PostgreSQL 17"

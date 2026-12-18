@@ -135,6 +135,7 @@ def copy_custody_inputs(source, target):
     from scripts.vpacc_r_custody import custody_paths as vpacc_r_paths
 
     paths.update(vpacc_r_paths(source))
+    paths.add(source / "scripts/vpacc_sql_custody.py")
     paths.update(
         evidence / name
         for name in (

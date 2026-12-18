@@ -1,0 +1,62 @@
+warning: `VIRTUAL_ENV=/Users/acedrew/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+.......................................FFF...................            [100%]
+=================================== FAILURES ===================================
+_ test_exact_original_and_qualified_bytes_preserve_all_other_source[rules/vpacc/airflow/card.yaml] _
+
+relative = 'rules/vpacc/airflow/card.yaml'
+
+    @pytest.mark.parametrize("relative", sorted(CARDS))
+    def test_exact_original_and_qualified_bytes_preserve_all_other_source(relative):
+        pins = inventory(ROOT)[relative]
+        before = (ROOT / PREIMAGES / relative).read_bytes()
+        current = (ROOT / relative).read_bytes()
+        assert preserves_card(ROOT, relative, pins["before"])
+        assert not preserves_card(ROOT, relative, "forged")
+>       assert promoted_bytes(before) == current
+E       assert b'{\n  "id": ...on"\n  ]\n}\n' == b'{\n  "id": ...on"\n  ]\n}\n'
+E         
+E         At index 7358 diff: b'n' != b'"'
+E         Use -v to get more diff
+
+conformance/tests/test_vpacc_r_custody.py:32: AssertionError
+_ test_exact_original_and_qualified_bytes_preserve_all_other_source[rules/vpacc/reheat-differential/card.yaml] _
+
+relative = 'rules/vpacc/reheat-differential/card.yaml'
+
+    @pytest.mark.parametrize("relative", sorted(CARDS))
+    def test_exact_original_and_qualified_bytes_preserve_all_other_source(relative):
+        pins = inventory(ROOT)[relative]
+        before = (ROOT / PREIMAGES / relative).read_bytes()
+        current = (ROOT / relative).read_bytes()
+        assert preserves_card(ROOT, relative, pins["before"])
+        assert not preserves_card(ROOT, relative, "forged")
+>       assert promoted_bytes(before) == current
+E       assert b'{\n  "id": ...on"\n  ]\n}\n' == b'{\n  "id": ...on"\n  ]\n}\n'
+E         
+E         At index 7680 diff: b'n' != b'"'
+E         Use -v to get more diff
+
+conformance/tests/test_vpacc_r_custody.py:32: AssertionError
+_ test_exact_original_and_qualified_bytes_preserve_all_other_source[rules/vpacc/zone-temperature/card.yaml] _
+
+relative = 'rules/vpacc/zone-temperature/card.yaml'
+
+    @pytest.mark.parametrize("relative", sorted(CARDS))
+    def test_exact_original_and_qualified_bytes_preserve_all_other_source(relative):
+        pins = inventory(ROOT)[relative]
+        before = (ROOT / PREIMAGES / relative).read_bytes()
+        current = (ROOT / relative).read_bytes()
+        assert preserves_card(ROOT, relative, pins["before"])
+        assert not preserves_card(ROOT, relative, "forged")
+>       assert promoted_bytes(before) == current
+E       assert b'{\n  "id": ...on"\n  ]\n}\n' == b'{\n  "id": ...on"\n  ]\n}\n'
+E         
+E         At index 7757 diff: b'n' != b'"'
+E         Use -v to get more diff
+
+conformance/tests/test_vpacc_r_custody.py:32: AssertionError
+=========================== short test summary info ============================
+FAILED conformance/tests/test_vpacc_r_custody.py::test_exact_original_and_qualified_bytes_preserve_all_other_source[rules/vpacc/airflow/card.yaml]
+FAILED conformance/tests/test_vpacc_r_custody.py::test_exact_original_and_qualified_bytes_preserve_all_other_source[rules/vpacc/reheat-differential/card.yaml]
+FAILED conformance/tests/test_vpacc_r_custody.py::test_exact_original_and_qualified_bytes_preserve_all_other_source[rules/vpacc/zone-temperature/card.yaml]
+3 failed, 58 passed in 1.44s

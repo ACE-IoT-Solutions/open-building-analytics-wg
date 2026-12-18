@@ -62,16 +62,23 @@ def test_combined_catalog_keeps_vpacc_and_apar_capabilities_explicit():
     for card in [*vpacc, *apar]:
         assert card["status"] == "draft"
         for language, item in card["implementations"].items():
-            if language in {"python", "rust", "r"}:
+            if language in {"python", "rust", "r", "sql"}:
                 assert item["status"] == "implemented"
                 assert (ROOT / item["path"]).is_file()
                 if language == "r":
                     entrypoint = "apar-api.R" if card["id"] in apar_ids else "vpacc-api.R"
                     assert item["path"] == f"packages/r/R/{entrypoint}"
+                if language == "sql":
+                    family, name = card["id"].split(".", 1)
+                    assert item["path"] == f"packages/sql/{family}/rules/{name}.sql"
+            elif language == "axon" and card["id"] in apar_ids:
+                assert item["status"] == "implemented"
+                assert item["path"] == "packages/axon/native/apar/api.axon"
+                assert (ROOT / item["path"]).is_file()
             else:
                 assert item["status"] == "not_implemented" and item["path"] is None
     compatibility = json.loads((ROOT / "spec/compatibility.json").read_text())
-    assert compatibility["current"] == "0.5.0"
+    assert compatibility["current"] == (ROOT / "spec/VERSION").read_text().strip() == "0.7.0"
     assert compatibility["sourceProfileVersions"]["openfdd-postgres-16b34032-v1"] == "0.3.0"
     assert compatibility["vpaccPolicyVersions"]["oba-vpacc-6964-corrected-60s-v1"] == "0.4.0"
 

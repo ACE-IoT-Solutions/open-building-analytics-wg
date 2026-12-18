@@ -27,6 +27,10 @@ def test_exact_original_and_qualified_bytes_preserve_all_other_source(relative):
     pins = inventory(ROOT)[relative]
     before = (ROOT / PREIMAGES / relative).read_bytes()
     current = (ROOT / relative).read_bytes()
+    from scripts.vpacc_sql_custody import before_sql_bytes
+
+    # The separately authenticated SQL promotion follows this historical R epoch.
+    current = before_sql_bytes(ROOT, relative, current)
     assert preserves_card(ROOT, relative, pins["before"])
     assert not preserves_card(ROOT, relative, "forged")
     assert promoted_bytes(before) == current

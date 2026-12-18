@@ -19,7 +19,7 @@ KINDS = {"fault", "healthy", "boundary", "missing", "gate_off", "gap", "irregula
 MANIFEST = "spec/evaluation-profiles/_generated/cw3-primary-v1.json"
 REGISTRY = "spec/evaluation-profiles/registry.json"
 SOURCE = "packages/rust/crates/oba-rules/src/condenser_water/source/_generated/"
-CONTRACT_SHA = "df14876d2119c34ea32711f01cccd50a2cabe40419399b602511551f3d5e16b6"
+CONTRACT_SHA = "8707d1b332c9666d8ace4e56dcac0db3ff8a3f63693e586c99473585ba78b57d"
 UNAVAILABLE_MANIFEST = "5f430533eab2a0febe9dbbb890e27a7b3f1171a853e6136d196ac45de70f5e5b"
 UNAVAILABLE_CARDS = dict(
     zip(

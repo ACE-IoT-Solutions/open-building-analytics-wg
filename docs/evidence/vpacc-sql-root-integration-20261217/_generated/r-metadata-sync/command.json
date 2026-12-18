@@ -1,0 +1,23 @@
+[
+  "podman",
+  "run",
+  "--rm",
+  "--name",
+  "oba-r-vpacc3-metadata-sync-20261217",
+  "--pull=never",
+  "--network=none",
+  "--read-only",
+  "--cpus=1",
+  "--memory=1g",
+  "--tmpfs",
+  "/tmp:rw,exec,size=512m",
+  "--volume",
+  "/tmp/oba-r-vpacc3-metadata-sync-20261217/source:/input:ro",
+  "--volume",
+  "/tmp/oba-r-vpacc3-metadata-sync-20261217/generated:/out:rw",
+  "--entrypoint",
+  "/bin/sh",
+  "4f83f7b8d585507be79c0793ed5698c425a96b342d283655319b32f90c2ee37e",
+  "-c",
+  "set -eu\ncp -R /input/. /tmp/metadata\nRscript --version > /out/runtime-version.txt 2>&1\nsha256sum /usr/local/bin/Rscript /usr/local/lib/R/bin/exec/R /usr/local/lib/R/lib/libR.so > /out/runtime-binary-sha256.txt\nRscript /tmp/metadata/packages/r/tools/sync-cards.R /tmp/metadata > /out/generate-first.stdout 2> /out/generate-first.stderr\nmkdir -p /out/packages/r/inst\ncp -R /tmp/metadata/packages/r/inst/cards /out/packages/r/inst/\ncp /tmp/metadata/packages/r/inst/source-manifest.json /out/packages/r/inst/\n"
+]

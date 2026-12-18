@@ -1,0 +1,86 @@
+{
+  "rootHead": "41e8c1faac75c22545fcfdca23e38b0ca2944f14",
+  "actualCommand": [
+    "podman",
+    "run",
+    "--rm",
+    "--name",
+    "oba-r-vpacc3-meta-stdin1-20261217",
+    "--pull=never",
+    "--network=none",
+    "--read-only",
+    "--cpus=1",
+    "--memory=1g",
+    "--tmpfs",
+    "/tmp:rw,exec,size=512m",
+    "--interactive",
+    "--entrypoint",
+    "/bin/sh",
+    "4f83f7b8d585507be79c0793ed5698c425a96b342d283655319b32f90c2ee37e",
+    "-c",
+    "set -eu\nmkdir -p /tmp/source /tmp/output/packages/r/inst\ncd /tmp/source\ntar xf -\nRscript --version > /tmp/output/runtime-version.txt 2>&1\nsha256sum /usr/local/bin/Rscript /usr/local/lib/R/bin/exec/R /usr/local/lib/R/lib/libR.so > /tmp/output/runtime-binary-sha256.txt\nRscript /tmp/source/packages/r/tools/sync-cards.R /tmp/source > /tmp/output/generate-first.stdout 2> /tmp/output/generate-first.stderr\ncp -R /tmp/source/packages/r/inst/cards /tmp/output/packages/r/inst/\ncp /tmp/source/packages/r/inst/source-manifest.json /tmp/output/packages/r/inst/\ntar cf - -C /tmp/output .\n"
+  ],
+  "image": "4f83f7b8d585507be79c0793ed5698c425a96b342d283655319b32f90c2ee37e",
+  "toolOnly": "Rscript packages/r/tools/sync-cards.R; no package build/tests/FDD",
+  "changed": [
+    {
+      "path": "packages/r/inst/cards/vpacc.airflow.json",
+      "before": "a3aaf97ed1a762d0199257c7790f154125336538ecac3cda03d2583385cca802",
+      "after": "0f89707284e703b4b1396315b3abe0c74cdb9f898e74f275280af2911a4045d8",
+      "bytes": 9126
+    },
+    {
+      "path": "packages/r/inst/cards/vpacc.reheat-differential.json",
+      "before": "172736d23a6a09e5ea702e79853e85fe1a60d2ded3b3627484d9d5f66e0c1ca9",
+      "after": "b9c11e949c5861fe71e9fae43717713be81651bc834cbc746dcdc8e97b7a04e1",
+      "bytes": 9460
+    },
+    {
+      "path": "packages/r/inst/cards/vpacc.zone-temperature.json",
+      "before": "314dcdf2f20b3aad8ecb9520b5b61880b014a82b89dd5829d036db65a4c1b87c",
+      "after": "5cf263fc8c50c181a56748ee966ec3c63d11ae8fcbe4c9b20821075870d9020e",
+      "bytes": 9534
+    },
+    {
+      "path": "packages/r/inst/source-manifest.json",
+      "before": "cbeef4928a86bfe3102f4beec99d1692bfae03df41e2f9a1099ca314da7e7330",
+      "after": "25e7a5ca09c8c7c92a9192d8bc3a158e9e335000f3fb5fd839acfced79ce5586",
+      "bytes": 168586
+    }
+  ],
+  "inputFileCount": 1045,
+  "inputBytes": 6161312,
+  "RootInputZeroDrift": true,
+  "RootNoWrites": true,
+  "cards121Exact": true,
+  "native125AndNamespaceExact642": true,
+  "functions544Exact": true,
+  "sourceManifestOnly6CardHashesChanged": {
+    "packages/r/inst/cards/vpacc.airflow.json": [
+      "a3aaf97ed1a762d0199257c7790f154125336538ecac3cda03d2583385cca802",
+      "0f89707284e703b4b1396315b3abe0c74cdb9f898e74f275280af2911a4045d8"
+    ],
+    "packages/r/inst/cards/vpacc.reheat-differential.json": [
+      "172736d23a6a09e5ea702e79853e85fe1a60d2ded3b3627484d9d5f66e0c1ca9",
+      "b9c11e949c5861fe71e9fae43717713be81651bc834cbc746dcdc8e97b7a04e1"
+    ],
+    "packages/r/inst/cards/vpacc.zone-temperature.json": [
+      "314dcdf2f20b3aad8ecb9520b5b61880b014a82b89dd5829d036db65a4c1b87c",
+      "5cf263fc8c50c181a56748ee966ec3c63d11ae8fcbe4c9b20821075870d9020e"
+    ],
+    "rules/vpacc/airflow/card.yaml": [
+      "a3aaf97ed1a762d0199257c7790f154125336538ecac3cda03d2583385cca802",
+      "0f89707284e703b4b1396315b3abe0c74cdb9f898e74f275280af2911a4045d8"
+    ],
+    "rules/vpacc/reheat-differential/card.yaml": [
+      "172736d23a6a09e5ea702e79853e85fe1a60d2ded3b3627484d9d5f66e0c1ca9",
+      "b9c11e949c5861fe71e9fae43717713be81651bc834cbc746dcdc8e97b7a04e1"
+    ],
+    "rules/vpacc/zone-temperature/card.yaml": [
+      "314dcdf2f20b3aad8ecb9520b5b61880b014a82b89dd5829d036db65a4c1b87c",
+      "5cf263fc8c50c181a56748ee966ec3c63d11ae8fcbe4c9b20821075870d9020e"
+    ]
+  },
+  "setupFirstFailure": "Host /tmp bind mount unavailable to VM; before any R; stdin transfer correction only",
+  "ownedContainerAutoRemoved": true
+}

@@ -1,0 +1,20 @@
+[
+  "podman",
+  "run",
+  "--rm",
+  "--name",
+  "oba-r-vpacc3-meta-stdin1-20261217",
+  "--pull=never",
+  "--network=none",
+  "--read-only",
+  "--cpus=1",
+  "--memory=1g",
+  "--tmpfs",
+  "/tmp:rw,exec,size=512m",
+  "--interactive",
+  "--entrypoint",
+  "/bin/sh",
+  "4f83f7b8d585507be79c0793ed5698c425a96b342d283655319b32f90c2ee37e",
+  "-c",
+  "set -eu\nmkdir -p /tmp/source /tmp/output/packages/r/inst\ncd /tmp/source\ntar xf -\nRscript --version > /tmp/output/runtime-version.txt 2>&1\nsha256sum /usr/local/bin/Rscript /usr/local/lib/R/bin/exec/R /usr/local/lib/R/lib/libR.so > /tmp/output/runtime-binary-sha256.txt\nRscript /tmp/source/packages/r/tools/sync-cards.R /tmp/source > /tmp/output/generate-first.stdout 2> /tmp/output/generate-first.stderr\ncp -R /tmp/source/packages/r/inst/cards /tmp/output/packages/r/inst/\ncp /tmp/source/packages/r/inst/source-manifest.json /tmp/output/packages/r/inst/\ntar cf - -C /tmp/output .\n"
+]

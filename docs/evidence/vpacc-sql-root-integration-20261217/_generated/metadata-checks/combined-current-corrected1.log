@@ -1,0 +1,43 @@
+warning: `VIRTUAL_ENV=/Users/acedrew/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+..F..                                                                    [100%]
+=================================== FAILURES ===================================
+_______ test_combined_catalog_keeps_vpacc_and_apar_capabilities_explicit _______
+
+    def test_combined_catalog_keeps_vpacc_and_apar_capabilities_explicit():
+        cards = [json.loads(path.read_text()) for path in (ROOT / "rules").glob("*/*/card.yaml")]
+        apar = [card for card in cards if "apar" in card["pipeline"]]
+        vpacc = [card for card in cards if "vpacc" in card["pipeline"]]
+        assert len(apar) == 28 and len(vpacc) == 3
+        apar_ids = {f"apar.r{number:02}" for number in range(1, 29)}
+        assert {card["id"] for card in apar} == apar_ids
+        for card in [*vpacc, *apar]:
+            assert card["status"] == "draft"
+            for language, item in card["implementations"].items():
+                if language in {"python", "rust", "r", "sql"}:
+                    assert item["status"] == "implemented"
+                    assert (ROOT / item["path"]).is_file()
+                    if language == "r":
+                        entrypoint = "apar-api.R" if card["id"] in apar_ids else "vpacc-api.R"
+                        assert item["path"] == f"packages/r/R/{entrypoint}"
+                    if language == "sql":
+                        family, name = card["id"].split(".", 1)
+                        assert item["path"] == f"packages/sql/{family}/rules/{name}.sql"
+                elif language == "axon" and card["id"] in apar_ids:
+                    assert item["status"] == "implemented"
+                    assert item["path"] == "packages/axon/native/apar/api.axon"
+                    assert (ROOT / item["path"]).is_file()
+                else:
+                    assert item["status"] == "not_implemented" and item["path"] is None
+        compatibility = json.loads((ROOT / "spec/compatibility.json").read_text())
+>       assert compatibility["current"] == "0.5.0"
+E       AssertionError: assert '0.7.0' == '0.5.0'
+E         
+E         - 0.5.0
+E         ?   ^
+E         + 0.7.0
+E         ?   ^
+
+packages/python/tests/vpacc_metadata/test_vpacc_current_admission.py:81: AssertionError
+=========================== short test summary info ============================
+FAILED packages/python/tests/vpacc_metadata/test_vpacc_current_admission.py::test_combined_catalog_keeps_vpacc_and_apar_capabilities_explicit
+1 failed, 4 passed in 0.14s

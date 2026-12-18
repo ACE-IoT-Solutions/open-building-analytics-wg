@@ -61,7 +61,9 @@ def preserves_card(root, relative, original_sha):
     try:
         record = inventory(root)[relative]
         before = (root / PREIMAGES / relative).read_bytes()
-        current = (root / relative).read_bytes()
+        from scripts.vpacc_sql_custody import before_sql_bytes
+
+        current = before_sql_bytes(root, relative, (root / relative).read_bytes())
         if original_sha != record["before"] or sha(before) != original_sha:
             return False
         if current == before:
@@ -84,9 +86,14 @@ def historical_bytes(root, path):
 def custody_paths(root):
     """Complete frozen dependencies for isolated mutation fixtures, without Git."""
     inventory(root)
-    return [root / PREIMAGES / "index.json"] + [
+    paths = [root / PREIMAGES / "index.json"] + [
         root / PREIMAGES / relative for relative in sorted(CARDS)
     ]
+    from scripts.vpacc_sql_custody import INDEX, custody_paths as sql_paths
+
+    if (root / INDEX).is_file():
+        paths.extend(sql_paths(root))
+    return paths
 
 
 SCHEMA_BEFORE = "5e31b43a5b9cdf7f74bebf884e8e7af8cd92227f37c85e42e5c85cffa517d965"

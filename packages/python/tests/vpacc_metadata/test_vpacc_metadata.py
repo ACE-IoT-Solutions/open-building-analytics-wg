@@ -32,8 +32,10 @@ def test_three_registry_bound_procedures_and_scoped_capabilities(path):
     assert not validate_vpacc(card, ROOT)
     assert card["status"] == "draft" and card["logic"]["kind"] == "procedural"
     for language, item in card["implementations"].items():
-        if language in {"python", "rust", "r"}:
+        if language in {"python", "rust", "r", "sql"}:
             assert item["status"] == "implemented" and (ROOT / item["path"]).is_file()
+            if language == "sql":
+                assert item["path"] == f"packages/sql/vpacc/rules/{path.parent.name}.sql"
         else:
             assert item["path"] is None and item["status"] == "not_implemented"
     assert not analyse(card, ROOT)["errors"]
