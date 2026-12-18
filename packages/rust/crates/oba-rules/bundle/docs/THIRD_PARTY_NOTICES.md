@@ -27,7 +27,7 @@ or header. Do not substitute this register for verifying a pinned file's license
 | VOLTTRON applications | Apache-2.0 / BSD-3, inspect per application | Not imported by foundation |
 | Modelica Buildings Library | Revised BSD with additional enhancements grant | Source/operator witness; exact licence declaration retained below |
 | cdl-* crates | Verify each pinned crate license | Not imported by foundation |
-| open-control-library | Apache-2.0; jscott3201/open-control-library | Not imported by foundation |
+| open-control-library | MIT OR Apache-2.0; Justin Scott; MIT selected for registry copies | Registry and licence at commit `48bc61c112ee0a5dce28d7001727e3bc7f875735`; physical-idea cross-links only, no executable graphs imported |
 
 No GPL code may be imported into the native package implementations. Results from a separately
 executed reference can be used as an identified independent oracle without copying its source.
