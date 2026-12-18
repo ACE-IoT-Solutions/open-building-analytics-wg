@@ -1,0 +1,4 @@
+{
+  "sourceSha256": "8a1df81f133a97072de4399f3b315755d7c454d7f1782c45e9bb2c59e9c90bf3",
+  "actualFunctionDefinition": "CREATE OR REPLACE FUNCTION fdd.try_double(value text)\n RETURNS double precision\n LANGUAGE plpgsql\n IMMUTABLE PARALLEL SAFE STRICT\nAS $function$\nBEGIN\n  RETURN trim(value)::double precision;\nEXCEPTION\n  WHEN invalid_text_representation OR numeric_value_out_of_range THEN RETURN NULL;\nEND;\n$function$\n"
+}

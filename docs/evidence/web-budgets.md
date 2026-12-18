@@ -1,19 +1,27 @@
 # Browser budgets and verification
 
-The 2026-12-18 production build from committed source `758e5d64` passes the
-current size gates: WASM is 1,152,904 gzip bytes (2 MiB limit), and the initial
-application plus its transitive static imports is 161,855 gzip bytes (300 KiB
-limit). Including every worker and its static imports totals 224,443 gzip bytes.
-These deterministic measurements use gzip level 9. Rule data remains lazy and
-is absent from the initial static import graph. See the retained delivery
-receipts at `/tmp/oba-current-delivery-final-20261218`.
+The 2026-12-18 C9 production build from committed source `7e5a3870` passes the
+current size gates: the unchanged WASM is 1,142,980 gzip bytes (2 MiB limit), and
+the initial application plus its transitive static imports is 164,242 gzip bytes
+(300 KiB limit). Including every worker and its static imports totals 226,830
+gzip bytes. These measurements use gzip level 9. Acorn parses static imports;
+dynamic rule-data imports remain lazy. The retained delivery receipts are at
+`/tmp/oba-ocl-crosswalk-production-20261218`.
 
-The actual production artifact passes catalog/filter checks, all 121 rule deep
-links, mounted-base exact machine assets and the 390px mobile/font/keyboard/axe
-check. The current seven ordinary reports and eight named-profile reports are
-reflected in the catalog. This build adds no worker/chart timing or general
-playground acceptance claim. The measurements below retain their earlier dated
-artifact and cohort scopes.
+The fifteen new OCL code/comparison links and mounted-base machine assets pass
+actual production browser checks. All 942 declared machine assets match public
+and production copies, and all 121 card hashes match. The seven ordinary and
+eight profile reports retain their existing scientific provenance; the new UI
+source commit is separately recorded in the delivery receipt. No fresh worker,
+chart or general-playground timing is claimed.
+
+The preceding `758e5d64` qualification retains its all-121-deep-link and 390px
+mobile/font/keyboard/axe checks; those checks were not repeated for this metadata
+change. Its 1,152,904-byte WASM measurement uses gzip level 6, while its JavaScript
+measurements use level 9. The earlier blanket level-9 description was inaccurate
+for WASM. Both WASM measurements have identical raw bytes/SHA; no binary shrink
+is claimed. The original receipts remain untouched. Later sections retain their
+earlier artifact and cohort scopes.
 
 ## Earlier qualifications
 

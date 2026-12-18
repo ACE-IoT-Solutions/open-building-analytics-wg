@@ -41,5 +41,34 @@ card/external-variant memberships remain intact. Two older notes were clarified
 to account for the new cross-links. The initial relative-link check failed on
 the verbatim upstream README's upstream-relative links; the same bytes are now
 retained as `README.md.txt`, with their local path recorded. The validator was
-not changed. Production build and browser evidence are recorded separately once
-run from committed source.
+not changed. Production build and browser evidence below was captured from
+committed source.
+
+The subsequent production build from clean source `7e5a3870` passed. One browser
+case visited all fifteen G36 pages and checked each code, pinned URL, named
+comparison card and limits; a separate mounted-base case passed. Independent
+saved-data checks match all 942 declared machine assets between public and dist,
+all 121 source-card hashes and the unchanged WASM package. The scientific matrix
+keeps its original evidence-snapshot commit; the actual UI source commit is
+recorded separately. No new native/WASM vector or timing campaign was run.
+
+Initial static JavaScript is 164,242 gzip bytes; entry plus all worker static
+graphs is 226,830, below 300 KiB. The unchanged WASM is 1,142,980 bytes at gzip
+level 9, below 2 MiB. The older 1,152,904 figure was level 6; its previous blanket
+level-9 description is corrected in the budget record. The first sizing script
+failed on a `dist/pkg` path assumption; its successor discovers the actual
+hash-named dist asset. That bookkeeping failure and the original script remain.
+
+The independent `/root/schedule_reports_current` source review authenticated all
+33 source witnesses and the fifteen associations, read the graph wiring against
+the OBA cards, and found no blocking issue after explicit comparison-card
+attribution was added. It made no engine, browser or test calls.
+
+The closed complete proof is
+`/tmp/oba-ocl-crosswalk-portable-20261218/ocl-crosswalk-proof.tar.gz`, SHA-256
+`93ed5532541be0a3a1db2c33e86d304493d1de834af02e38502dd1b6ea478cc3`.
+All 14,165 regular payloads (80,173,240 expanded bytes), modes, safe unique names,
+sizes and hashes were reread. The archive is 8,780,001 bytes. It includes the used
+dist, exact new source, raw upstream witnesses, first failures, checks and browser
+receipts. The source epoch is sealed; small review/build/size receipts are copied
+here. Full C9 acceptance remains open.

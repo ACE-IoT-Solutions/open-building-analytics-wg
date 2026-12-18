@@ -1,0 +1,72 @@
+[
+  {
+    "label": "initdb-first",
+    "argv": [
+      "/opt/homebrew/opt/postgresql@17/bin/initdb",
+      "-D",
+      "/tmp/oba-schedule-source-boundary-first-20261218/db",
+      "--username=oba_schedule_source",
+      "--encoding=UTF8",
+      "--no-locale",
+      "--auth-local=trust",
+      "--auth-host=reject"
+    ],
+    "exit": 0,
+    "start": 1797588057.291627,
+    "end": 1797588057.8962739
+  },
+  {
+    "label": "server-start-first",
+    "argv": [
+      "/opt/homebrew/opt/postgresql@17/bin/pg_ctl",
+      "-D",
+      "/tmp/oba-schedule-source-boundary-first-20261218/db",
+      "-l",
+      "/tmp/oba-schedule-source-boundary-first-20261218/server.log",
+      "-o",
+      "-k /tmp/oba-schedule-source-boundary-first-20261218/socket -p 55468 -c listen_addresses='' -c max_connections=10 -c shared_buffers=16MB",
+      "-w",
+      "start"
+    ],
+    "exit": 0,
+    "start": 1797588057.8967092,
+    "end": 1797588058.046947
+  },
+  {
+    "label": "source-observation-first",
+    "argv": [
+      "/Users/acedrew/aceiot-projects/open-building-analytics-wg/.venv/bin/python3.13",
+      "/private/tmp/oba-schedule-sql-source-plan-20261218/source-boundary-actor/observe.py",
+      "--manifest",
+      "/private/tmp/oba-schedule-sql-source-plan-20261218/source-boundary-actor/SOURCE-RUNTIME-PINS.json",
+      "--recipes",
+      "/private/tmp/oba-schedule-sql-source-plan-20261218/uncased-string-recipes/recipes.json",
+      "--parameters",
+      "/tmp/oba-native-profiles-sql-portal-integration-20261216/docs/evidence/openfdd-schedule-runtime-source-contract-20261215/parameters/sched-1.json",
+      "--helper",
+      "/tmp/oba-native-profiles-sql-portal-integration-20261216/docs/evidence/openfdd-remaining-source-intake-20261215/upstream/sql/fdd/postgres/postgres_helpers.sql",
+      "--dsn",
+      "host=/tmp/oba-schedule-source-boundary-first-20261218/socket port=55468 dbname=postgres user=oba_schedule_source",
+      "--out",
+      "/tmp/oba-schedule-source-boundary-first-20261218/observations"
+    ],
+    "exit": 1,
+    "start": 1797588058.0476139,
+    "end": 1797588058.301174
+  },
+  {
+    "label": "owned-server-stop",
+    "argv": [
+      "/opt/homebrew/opt/postgresql@17/bin/pg_ctl",
+      "-D",
+      "/tmp/oba-schedule-source-boundary-first-20261218/db",
+      "-m",
+      "fast",
+      "-w",
+      "stop"
+    ],
+    "exit": 0,
+    "start": 1797588058.301569,
+    "end": 1797588058.416385
+  }
+]
