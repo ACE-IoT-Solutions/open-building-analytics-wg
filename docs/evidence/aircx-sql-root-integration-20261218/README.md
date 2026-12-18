@@ -87,3 +87,19 @@ fresh ordinary PostgreSQL/DuckDB runs remain pending. Source collector changes
 invalidate earlier report freshness; prior reports must not be restamped or
 promoted as new execution. Implemented cards do not imply current conformance.
 The original six-workplan goal remains active.
+
+The post-recut Rust1.85 build succeeds. Its first workspace run passes 302 tests
+before an old integration assertion expects SQL to remain unavailable. The
+test-only repair requires all seventeen exact native SQL paths and retains the
+canonical/streaming refusal assertions. The remaining 100 rules integration tests
+and three WASM tests pass; unchanged initial successes are retained, for 405
+unique passing tests. Formatting and strict workspace/all-target Clippy pass.
+The SQL corpus digest remains unchanged by this test repair. See the
+[closure](_generated/rust-recut-closure.json).
+
+The parent also reread the default 449a5d7b epoch: 34 unavailable API controls,
+six unknown selectors, twelve physical metadata refusals and four actual console
+scripts all match. API controls have no caller accesses or driver imports; CLI
+request files remain absent and prior outputs remain exact. This is default
+preaccess evidence, with no positive/DB credit. See the
+[parent receipt](_generated/default-parent-review/receipt.json).
