@@ -9,6 +9,9 @@ import struct
 import sys
 import traceback
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from hand_compare import compare as original_hand_compare
+
 EXPECTED_MANIFEST='77cbc5962d24009723bdc48e7418ca8dde7bf6fab188a69b361fd1be39fdce54'
 
 
@@ -25,6 +28,8 @@ def verify(root,manifest):
 
 
 def compare(actual,expected,path='',hand_hours=False):
+    if hand_hours:
+        return original_hand_compare(actual, expected, path)
     if type(actual) is not type(expected):return [path+': kind differs']
     if isinstance(expected,float):
         if not math.isfinite(actual) or not math.isfinite(expected):return [path+': nonfinite JSON number']
@@ -48,6 +53,10 @@ def compare(actual,expected,path='',hand_hours=False):
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--context',type=Path,required=True)
     parser.add_argument('--expected',type=Path,required=True);parser.add_argument('--out',type=Path,required=True)
+    parser.add_argument('--selection',type=Path)
+    parser.add_argument('--selection-sha256')
+    parser.add_argument('--reuse-guards',type=Path)
+    parser.add_argument('--guards-sha256')
     parser.add_argument('--go',choices=['FIRST_NATIVE_PANDAS124'],required=True)
     args=parser.parse_args();args.out.mkdir(exist_ok=False)
     assert sys.flags.safe_path and sys.flags.no_site and sys.flags.dont_write_bytecode
@@ -66,6 +75,16 @@ def main():
             assert len(raw)==entry['bytes'] and hashlib.sha256(raw).hexdigest()==entry['sha256']
             values.append(raw)
         frozen.append((row,*values))
+    if args.selection is not None:
+        selected_raw=args.selection.read_bytes()
+        assert hashlib.sha256(selected_raw).hexdigest()==args.selection_sha256
+        selected=json.loads(selected_raw)
+        assert selected['parentManifestSha256']==EXPECTED_MANIFEST
+        ids=[row['id'] for row in selected['cases']]
+        assert len(ids)==123 and len(set(ids))==123
+        assert ids==[row['id'] for row in manifest['cases'][1:]]
+        assert selected['cases']==manifest['cases'][1:]
+        frozen=[item for item in frozen if item[0]['id'] in ids]
     sys.path[:0]=[str(source/'packages/python/src'),str(deps)]
     events=[]
     def audit(event,details):
@@ -86,26 +105,33 @@ def main():
         assert pd.__version__=='2.3.3' and np.__version__=='2.3.4'
         (args.out/'actual-runtime.json').write_text(json.dumps(dict(pandas=pd.__version__,numpy=np.__version__,
             python=sys.version,executable=sys.executable,sysPath=sys.path),indent=2)+'\n')
-        guards=[]
-        for rule,profile in PROFILES.items():
-            counter={'touches':0}
-            def touch(*arguments,**keywords):
-                counter['touches']+=1
-                raise AssertionError('Unavailable payload touched')
-            class Poison:
-                __bytes__=touch
-                __str__=touch
-                __bool__=touch
-                __len__=touch
-                __iter__=touch
-                __getitem__=touch
-                __call__=touch
-                __getattribute__=touch
-            actual=public.evaluate_sensor_sweep_json(rule,profile,Poison())
-            guards.append(dict(rule=rule,actual=actual,touches=counter['touches']))
-            assert actual['error']['code']=='not_implemented' and counter['touches']==0
-            assert 'open_building_analytics.sensor_sweeps.engine' not in sys.modules
-        (args.out/'default4-NIM.json').write_text(json.dumps(guards,indent=2)+'\n')
+        if args.reuse_guards is not None:
+            guard_raw=args.reuse_guards.read_bytes()
+            assert hashlib.sha256(guard_raw).hexdigest()==args.guards_sha256
+            guards=json.loads(guard_raw)
+            assert len(guards)==4 and all(r['touches']==0 and r['actual']['error']['code']=='not_implemented' for r in guards)
+            (args.out/'inherited-default4-NIM.json').write_bytes(guard_raw)
+        else:
+            guards=[]
+            for rule,profile in PROFILES.items():
+                counter={'touches':0}
+                def touch(*arguments,**keywords):
+                    counter['touches']+=1
+                    raise AssertionError('Unavailable payload touched')
+                class Poison:
+                    __bytes__=touch
+                    __str__=touch
+                    __bool__=touch
+                    __len__=touch
+                    __iter__=touch
+                    __getitem__=touch
+                    __call__=touch
+                    __getattribute__=touch
+                actual=public.evaluate_sensor_sweep_json(rule,profile,Poison())
+                guards.append(dict(rule=rule,actual=actual,touches=counter['touches']))
+                assert actual['error']['code']=='not_implemented' and counter['touches']==0
+                assert 'open_building_analytics.sensor_sweeps.engine' not in sys.modules
+            (args.out/'default4-NIM.json').write_text(json.dumps(guards,indent=2)+'\n')
         from open_building_analytics.sensor_sweeps.engine import evaluate_request
         from open_building_analytics.sensor_sweeps.lexical import loads
         with (args.out/'actual-first.jsonl').open('x') as ledger:
@@ -130,6 +156,9 @@ def main():
     except BaseException:
         (args.out/'first-error.txt').write_text(traceback.format_exc());raise
     finally:
+        for row,request_raw,expected_raw in frozen:
+            assert Path(row['request']['path']).read_bytes()==request_raw
+            assert Path(row['expected']['path']).read_bytes()==expected_raw
         assert verify(source,args.context/'source-MANIFEST.json')==before_source
         assert verify(deps,args.context/'dependency-MANIFEST.json')==before_deps
         loaded={name:str(Path(module.__file__).resolve()) for name,module in sys.modules.items()
