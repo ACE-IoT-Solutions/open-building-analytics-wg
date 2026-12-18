@@ -1,0 +1,15 @@
+from pathlib import Path
+import hashlib,json,subprocess,time
+O=Path(__file__).resolve().parent
+row=json.loads((O/'before.json').read_bytes())
+for name,pin in row['inputPins'].items():
+ path=Path(row['cwd'])/name
+ assert hashlib.sha256(path.read_bytes()).hexdigest()==pin['sha256']
+with (O/'stdout').open('xb') as stdout,(O/'stderr').open('xb') as stderr:
+ process=subprocess.Popen(row['argv'],cwd=row['cwd'],env=row['env'],stdout=stdout,stderr=stderr)
+ (O/'live.json').write_text(json.dumps({'pid':process.pid,'startedUnixNs':time.time_ns()},indent=2)+'\n')
+ print('LIVE seal pid='+str(process.pid),flush=True)
+ code=process.wait()
+(O/'exit.json').write_text(json.dumps({'exit':code,'endedUnixNs':time.time_ns()},indent=2)+'\n')
+print('TERMINAL seal exit='+str(code),flush=True)
+raise SystemExit(code)

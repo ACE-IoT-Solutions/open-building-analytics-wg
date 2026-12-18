@@ -1,0 +1,114 @@
+"""Saved-only bounded content-addressed proof writer/full safe stream readback."""
+
+from pathlib import Path, PurePosixPath
+import hashlib
+import io
+import json
+import tarfile
+import zipfile
+
+BASE = Path(__file__).resolve().parent
+OUT = Path("/private/tmp/oba-utility-si-public-installed-portable-first-20261218")
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def main():
+    objects = json.loads((BASE / "objects.json").read_bytes())
+    logical_raw = (BASE / "LOGICAL-INDEX.json").read_bytes()
+    logical = json.loads(logical_raw)
+    # Every logical file resolves to authenticated object bytes or a real wheel member.
+    zip_checked = {}
+    for name, row in logical["members"].items():
+        path = PurePosixPath(name)
+        assert not path.is_absolute() and ".." not in path.parts
+        if row["kind"] != "file":
+            assert row["kind"] in {"directory", "symlink-descriptor"}
+            continue
+        payload = row["payload"]
+        if "object" in payload:
+            expected = objects[payload["object"]]
+            assert expected["sha256"] == row["sha256"] and expected["bytes"] == row["bytes"]
+        else:
+            key = (payload["archiveObject"], payload["member"])
+            if key not in zip_checked:
+                if payload.get("format", "zip") == "zip":
+                    with zipfile.ZipFile(objects[key[0]]["source"]) as archive:
+                        raw = archive.read(key[1])
+                else:
+                    assert payload["format"] == "tar"
+                    with tarfile.open(objects[key[0]]["source"]) as archive:
+                        member = archive.getmember(key[1])
+                        assert member.isfile()
+                        raw = archive.extractfile(member).read()
+                zip_checked[key] = (digest(raw), len(raw))
+            assert zip_checked[key] == (row["sha256"], row["bytes"])
+    OUT.mkdir(exist_ok=False)
+    archive = OUT / "utility-si-public-installed-proof.tar.gz"
+    manifest = {}
+    with tarfile.open(archive, "w:gz", compresslevel=6) as stream:
+        for sha, row in sorted(objects.items()):
+            raw = Path(row["source"]).read_bytes()
+            assert digest(raw) == sha and len(raw) == row["bytes"]
+            name = row.get("archiveName", "objects/sha256/" + sha)
+            assert name not in manifest
+            member = tarfile.TarInfo(name)
+            member.size = len(raw)
+            member.mode = 0o644
+            member.mtime = 0
+            member.uid = member.gid = 0
+            stream.addfile(member, io.BytesIO(raw))
+            manifest[name] = {"sha256": sha, "bytes": len(raw), "mode": 0o644}
+        raw_manifest = (json.dumps(manifest, indent=2) + "\n").encode()
+        member = tarfile.TarInfo("MANIFEST.json")
+        member.size = len(raw_manifest)
+        member.mode = 0o644
+        member.mtime = 0
+        member.uid = member.gid = 0
+        stream.addfile(member, io.BytesIO(raw_manifest))
+    (OUT / "MANIFEST.json").write_bytes(raw_manifest)
+    seen = set()
+    with tarfile.open(archive, "r:gz") as stream:
+        for member in stream:
+            pure = PurePosixPath(member.name)
+            assert (
+                member.isfile()
+                and not pure.is_absolute()
+                and ".." not in pure.parts
+                and member.name not in seen
+            )
+            seen.add(member.name)
+            file = stream.extractfile(member)
+            assert file is not None
+            raw = file.read()
+            if member.name == "MANIFEST.json":
+                assert raw == raw_manifest
+            else:
+                expected = manifest[member.name]
+                assert (
+                    len(raw) == expected["bytes"]
+                    and digest(raw) == expected["sha256"]
+                    and member.mode == expected["mode"]
+                )
+    assert seen == set(manifest) | {"MANIFEST.json"}
+    receipt = {
+        "archive": str(archive),
+        "archiveSha256": digest(archive.read_bytes()),
+        "archiveBytes": archive.stat().st_size,
+        "manifestSha256": digest(raw_manifest),
+        "payloadObjects": len(manifest),
+        "payloadBytes": sum(r["bytes"] for r in manifest.values()),
+        "logicalIndexSha256": digest(logical_raw),
+        "logicalEntries": len(logical["members"]),
+        "archiveMemberProjectionsVerified": len(zip_checked),
+        "allSafeRegularUniqueFullReadback": True,
+        "scope": "Current public-package fixture: inactive failure retained, qualified-only manufacture0, public guards17+whole typedSQL/aggregate14; required separate runtime archives and full context inventory refs; no canonical/global/seriesLevel2/nativePython/full-domain claim",
+    }
+    (OUT / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
+    print(json.dumps(receipt))
+
+
+if __name__ == "__main__":
+    main()

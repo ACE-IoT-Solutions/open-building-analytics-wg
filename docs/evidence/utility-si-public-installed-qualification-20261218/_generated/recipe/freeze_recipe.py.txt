@@ -1,0 +1,324 @@
+"""Saved-only content-addressed recipe; never loads pickle/SDK/SQL or creates archive."""
+
+from pathlib import Path
+import hashlib
+import json
+import os
+import stat
+import tarfile
+import zipfile
+
+P = Path(__file__).parent.resolve()
+INACTIVE = Path(
+    "/private/tmp/oba-utility-si-public-installed-manufacture-corrected3-first-20261218"
+)
+Q = Path("/private/tmp/oba-utility-si-public-installed-qualified-only-corrected4-first-20261218")
+S = Path("/private/tmp/oba-utility-si-public-installed-stage5-source-precall-20261218")
+
+
+def sha(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+objects = {}
+logical = {}
+projections = {}
+
+
+def save(name, data):
+    (P / name).write_text(json.dumps(data, indent=2) + "\n")
+
+
+def blob(path):
+    raw = path.read_bytes()
+    digest = sha(raw)
+    objects.setdefault(digest, {"source": str(path), "bytes": len(raw), "sha256": digest})
+    return digest
+
+
+# Literal used artifacts; identical rebuilt wheels map to one content object.
+for phase, root in [("inactive", INACTIVE), ("qualified", Q)]:
+    for ending in ["-dist", "-rebuilt"]:
+        for path in sorted((root / (phase + ending)).iterdir()):
+            if not path.is_file():
+                continue
+            digest = blob(path)
+            logical["artifacts/" + phase + ending + "/" + path.name] = {
+                "kind": "file",
+                "sha256": digest,
+                "bytes": path.stat().st_size,
+                "mode": stat.S_IMODE(path.stat().st_mode),
+                "payload": {"object": digest},
+            }
+            if path.suffix == ".whl":
+                with zipfile.ZipFile(path) as z:
+                    for name in z.namelist():
+                        if name.endswith("/"):
+                            continue
+                        raw = z.read(name)
+                        projections.setdefault(
+                            (sha(raw), len(raw)),
+                            {"archiveObject": digest, "member": name, "format": "zip"},
+                        )
+            else:
+                with tarfile.open(path) as z:
+                    for member in z:
+                        if not member.isfile():
+                            continue
+                        raw = z.extractfile(member).read()
+                        projections.setdefault(
+                            (sha(raw), len(raw)),
+                            {"archiveObject": digest, "member": member.name, "format": "tar"},
+                        )
+
+
+def add(name, path):
+    assert name not in logical, name
+    info = path.lstat()
+    if stat.S_ISLNK(info.st_mode):
+        logical[name] = {
+            "kind": "symlink-descriptor",
+            "mode": stat.S_IMODE(info.st_mode),
+            "target": os.readlink(path),
+        }
+        return
+    if stat.S_ISDIR(info.st_mode):
+        logical[name] = {"kind": "directory", "mode": stat.S_IMODE(info.st_mode)}
+        return
+    assert stat.S_ISREG(info.st_mode), str(path)
+    raw = path.read_bytes()
+    digest = sha(raw)
+    payload = projections.get((digest, len(raw)))
+    if payload is None:
+        payload = {"object": blob(path)}
+    logical[name] = {
+        "kind": "file",
+        "sha256": digest,
+        "bytes": len(raw),
+        "mode": stat.S_IMODE(info.st_mode),
+        "payload": payload,
+    }
+
+
+def tree(label, root, skip=()):
+    assert root.is_dir(), str(root)
+    for folder, dirs, files in os.walk(root, followlinks=False):
+        parent = Path(folder)
+        relative = parent.relative_to(root)
+        dirs[:] = [n for n in dirs if relative.parts or n not in skip]
+        for name in dirs[:]:
+            f = parent / name
+            if f.is_symlink():
+                add(label + "/" + str(f.relative_to(root)), f)
+                dirs.remove(name)
+        if relative.parts:
+            add(label + "/" + str(relative), parent)
+        for name in files:
+            add(label + "/" + str((parent / name).relative_to(root)), parent / name)
+
+
+# Closed sources and all relevant unexecuted-preparation/failure chronology.
+for label, path in [
+    ("source/corrected1", Path("/tmp/oba-utility-si-public-installed-corrected1-precall-20261218")),
+    ("source/corrected2", Path("/tmp/oba-utility-si-public-installed-corrected2-precall-20261218")),
+    ("source/corrected3", Path("/tmp/oba-utility-si-public-installed-corrected3-precall-20261218")),
+    (
+        "source/qualified4",
+        Path("/tmp/oba-utility-si-public-installed-qualified-only-corrected4-precall-20261218"),
+    ),
+    ("source/stage5", S),
+    (
+        "source/retained-bytecode-supplement",
+        Path("/tmp/oba-utility-si-public-installed-capacity-bytecode-supplement-20261218"),
+    ),
+]:
+    tree(label, path)
+# Used installs are recoverable wholly, usually directly from real wheel members.
+for label, root in [("inactive", INACTIVE / "inactive-site"), ("qualified", Q / "qualified-site")]:
+    tree("installed/" + label, root)
+for label, root, skip in [
+    (
+        "manufacture/inactive-first-failure",
+        INACTIVE,
+        (
+            "context",
+            "cache",
+            "tmp",
+            "inactive-sdist",
+            "inactive-site",
+            "owned-dependencies",
+            "inactive-dist",
+            "inactive-rebuilt",
+        ),
+    ),
+    (
+        "manufacture/qualified-only",
+        Q,
+        (
+            "context",
+            "cache",
+            "tmp",
+            "qualified-sdist",
+            "qualified-site",
+            "qualified-dist",
+            "qualified-rebuilt",
+        ),
+    ),
+    (
+        "guards17",
+        Path("/private/tmp/oba-utility-si-public-installed-stage5-gate17-first-20261218"),
+        (),
+    ),
+    (
+        "science14",
+        Path("/private/tmp/oba-utility-si-public-installed-stage5-native14-first-20261218"),
+        ("db", "socket"),
+    ),
+]:
+    tree("actual/" + label, root, skip)
+science = Path("/private/tmp/oba-utility-si-public-installed-stage5-native14-first-20261218")
+for name in ["postgresql.conf", "pg_hba.conf", "pg_ident.conf", "PG_VERSION", "postmaster.opts"]:
+    if (science / "db" / name).is_file():
+        add("actual/science14/owned-pg-config/" + name, science / "db" / name)
+for name in [
+    "oba-utility-si-public-installed-manufacture-corrected3-outer-first-20261218",
+    "oba-utility-si-qualified-only-corrected4-outer-first-20261218",
+    "oba-utility-si-stage5-guards17-outer-first-20261218",
+    "oba-utility-si-stage5-science14-outer-first-20261218",
+    "oba-utility-si-stage5-prerequisite-metadata-20261218",
+    "oba-utility-si-public-corrected4-source-static-check-20261218",
+    "oba-utility-si-public-corrected3-parent-prereview-20261218",
+    "oba-utility-si-qualified4-parent-prereview-20261218",
+    "oba-utility-si-qualified4-parent-saved-review-20261218",
+    "oba-utility-si-stage5-parent-prereview-20261218",
+    "oba-utility-si-stage5-guards-parent-saved-review-20261218",
+    "oba-utility-si-stage5-science-parent-saved-review-20261218",
+]:
+    tree("receipts-and-independent-reviews/" + name, Path("/tmp") / name)
+# Required runtime preimages supplied by separately retained authenticated archives.
+previous = json.loads(
+    Path("/tmp/oba-utility-si-portable-recipe-20261218/dependency-references.json").read_bytes()
+)
+available = {}
+refs = previous["archives"]
+for row in refs:
+    label = row["label"]
+    receipt = row["receipt"]
+    archive = Path(receipt["archive"])
+    manifest = archive.parent / "MANIFEST.json"
+    assert sha(manifest.read_bytes()) == row["manifestSha256"]
+    add("dependency-references/" + label + "/MANIFEST.json", manifest)
+    add("dependency-references/" + label + "/receipt.json", archive.parent / "receipt.json")
+    members = json.loads(manifest.read_bytes())
+    members = members.get("members", members)
+    for name, item in members.items():
+        if item.get("kind", "file") == "file":
+            available.setdefault(
+                (item["sha256"], item["bytes"], item["mode"]), {"archive": label, "member": name}
+            )
+baseplan = json.loads(
+    Path("/tmp/oba-utility-si-public-installed-corrected3-precall-20261218/plan.json").read_bytes()
+)
+deps = dict(baseplan["runtimePins"])
+for path, row in baseplan["physicalInputs"].items():
+    if path in {baseplan["python"], baseplan["uv"]} or any(
+        Path(path).is_relative_to(root) for root in baseplan["dependencyRoots"].values()
+    ):
+        deps[path] = row
+mapping = {}
+supplement = []
+for path, row in deps.items():
+    ref = available.get((row["sha256"], row["bytes"], row["mode"]))
+    if ref is None:
+        name = "dependency-supplement/" + sha(path.encode()) + "/" + Path(path).name
+        add(name, Path(path))
+        ref = {"logicalPayload": name}
+        supplement.append(path)
+    mapping[path] = {"pin": row, "preimage": ref}
+save(
+    "dependency-references.json",
+    {
+        "archives": refs,
+        "completeUsedRuntimeMap": mapping,
+        "supplementPaths": supplement,
+        "scope": "Byte preimages only; unrelated historical qualification is not credited.",
+    },
+)
+add("dependency-references.json", P / "dependency-references.json")
+# All actual build-read resources get portable byte preimages; passive2GB context does not.
+closure = json.loads(
+    Path(
+        "/tmp/oba-utility-si-public-installed-corrected3-precall-20261218/hook-read-closure.json"
+    ).read_bytes()
+)["unionPaths"]
+needed = set(closure)
+needed.update(
+    str(f.relative_to(Q / "context"))
+    for f in (Q / "context/conformance").rglob("*")
+    if f.is_file()
+    and f.suffix in {".py", ".json"}
+    and not any(
+        part in {"results", "profile-results", "__pycache__"}
+        for part in f.relative_to(Q / "context").parts
+    )
+)
+for name in ["pyproject.toml", "uv.lock", ".gitignore", ".gitattributes", "LICENSE", "README.md"]:
+    if (Q / "context" / name).is_file():
+        needed.add(name)
+for name in sorted(needed):
+    add("used-context/" + name, Q / "context" / name)
+# Exact full inventories are retained as reference metadata, not alleged byte payloads.
+contextrefs = {
+    "contextScope": "Full fixed-Git/discovery materialization is inventory/reference-only; used source/package artifacts and declared hook/runtime read sets have byte preimages here or in named required archives.",
+    "baseSourceRevision": "c3b35af0bd1f9a7d0e6edd728ea1a0d944e2fd21",
+    "fullMaterializedBlobBytes": 2099458607,
+    "filesLinks": 58326,
+    "directories": 17737,
+    "inventoryLogicalNames": [
+        "source/corrected3/git-context.json",
+        "actual/manufacture/inactive-first-failure/inactive-context.json",
+        "source/qualified4/base-snapshot.json",
+        "actual/manufacture/qualified-only/clone-complete.json",
+        "source/stage5/actual-artifact-index.json",
+    ],
+    "commonOverlays": "Three committed code corrections + data-only regression; exact source bytes preserved",
+    "qualifiedOverlay": "Only six metadata postimages; source/qualified4/qualified-postimages",
+}
+save("context-reference-scope.json", contextrefs)
+add("context-reference-scope.json", P / "context-reference-scope.json")
+for name in ["freeze_recipe.py", "seal.py", "README.md"]:
+    add("source/seal-recipe/" + name, P / name)
+save(
+    "LOGICAL-INDEX.json",
+    {
+        "scope": "Public installed fixture guards17 and named SQL14 whole-aggregate/typedSQL Level1, current-code corrected manufacture; no canonical/global/seriesLevel2/nativePython/full-domain claim",
+        "members": logical,
+        "contextReferences": contextrefs,
+        "explicitExclusions": [
+            "Disposable PG storage db/** and socket/**; exact original full output-pins index retains all1085file hashes including storage; PG logs/config/commands/stop included",
+            "2.1GB full contexts: complete physical/mode/symlink inventories retained, used source and artifact bytes included, unused passive delivery/Git objects reference-only",
+            "Caches/tmp and redundant unpacked sdists; literal real original/rebuilt artifacts preserved; dependency bytes through exact separate archive references",
+        ],
+        "counts": {
+            "logicalEntries": len(logical),
+            "objectsBeforeIndex": len(objects),
+            "runtimePins": len(mapping),
+            "dependencySupplements": len(supplement),
+        },
+    },
+)
+digest = blob(P / "LOGICAL-INDEX.json")
+objects[digest]["archiveName"] = "LOGICAL-INDEX.json"
+save("objects.json", objects)
+print(
+    json.dumps(
+        {
+            "logicalEntries": len(logical),
+            "objects": len(objects),
+            "objectBytes": sum(v["bytes"] for v in objects.values()),
+            "runtimePins": len(mapping),
+            "dependencySupplements": len(supplement),
+            "logicalIndexSha256": digest,
+        }
+    )
+)
