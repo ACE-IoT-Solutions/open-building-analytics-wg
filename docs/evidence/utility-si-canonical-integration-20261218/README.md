@@ -27,6 +27,12 @@ while checking other rows. Its intermediate is preserved. The correction reconst
 original row shape, changed only the role digest, and verified all 932 remaining rows.
 This was a metadata failure, not a scientific result or a scientific replay.
 
+Pre-manufacture review also found two stale contract literals in the Python build hook.
+Both now match the current CW/CHW contracts; all three hook profile pins were checked
+against actual contract bytes. Utility implementation digests exclude Python bytecode
+and cache directories, so imports cannot silently change the declared source identity.
+These corrections do not execute a build or establish installed-artifact qualification.
+
 Focused metadata/history tests pass (17), as do Python lint/types/formatting, portal
 lint/types and the 238 portal tests. The maintained content generator and subsequent
 enrichment completed; Vite production compilation passed with its existing chunk-size

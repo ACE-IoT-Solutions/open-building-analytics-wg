@@ -1,0 +1,34 @@
+--- a/conformance/utility_si.py
++++ b/conformance/utility_si.py
+@@ -98,7 +98,10 @@
+         names.update(
+             str(p.relative_to(root))
+             for p in (root / folder).rglob("*")
+-            if p.is_file() and "bundle" not in p.parts
++            if p.is_file()
++            and "bundle" not in p.parts
++            and "__pycache__" not in p.parts
++            and p.suffix not in {".pyc", ".pyo"}
+         )
+     for name in sorted(names):
+         digest.update(name.encode() + b"\0" + (root / name).read_bytes() + b"\0")
+--- a/packages/python/hatch_build.py
++++ b/packages/python/hatch_build.py
+@@ -11,7 +11,7 @@
+     "condenser_water": (
+         "bundled-condenser-water",
+         "cw-apr-1",
+-        "c3f5ce7c1bfb777da6b827af810cb35abbb01646890b6f2615f02ac8c52c4330",
++        "a66119a0073c972b0e2b905291a6629fe82edf1cb2fd2635b86530f7e4f7564f",
+     ),
+     "minimum_oa": (
+         "bundled-minimum-oa",
+@@ -21,7 +21,7 @@
+     "chilled_water": (
+         "bundled-chilled-water",
+         "chw-1",
+-        "aa13ed16f30428876a5c1e34401244f9c4e0080191f5cddcd3a47436f743bc85",
++        "aa74e93952d0f1b48ce6e8878969ba12fd30f2d3cc7152fa9f5ee713a4e7d130",
+     ),
+ }
+ 

@@ -98,7 +98,10 @@ def profile_digest(root, language):
         names.update(
             str(p.relative_to(root))
             for p in (root / folder).rglob("*")
-            if p.is_file() and "bundle" not in p.parts
+            if p.is_file()
+            and "bundle" not in p.parts
+            and "__pycache__" not in p.parts
+            and p.suffix not in {".pyc", ".pyo"}
         )
     for name in sorted(names):
         digest.update(name.encode() + b"\0" + (root / name).read_bytes() + b"\0")
