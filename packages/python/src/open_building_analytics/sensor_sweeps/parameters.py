@@ -30,7 +30,7 @@ DEFAULTS = {
         confirm_min=5.0,
         max_silence_hours=0.5,
     ),
-    "SV-STALE": dict(stale_after_hours=0.5),
+    "SV-STALE": dict(stale_after_hours=0.5, confirm_min=0.0),
 }
 
 
