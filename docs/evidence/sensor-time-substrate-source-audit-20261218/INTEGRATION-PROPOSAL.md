@@ -45,9 +45,22 @@ across four profiles and8 default-NIM guards verify the new native-index boundar
 before payload. Source/index/contract/input/runtime/first-output/POST custody is
 mandatory. Any genuine mismatch stops; no expected or tolerance changes.
 
-No new detector/original oracle or unchanged four-carrier494 replay is proposed.
+No original detector/oracle or unchanged four-carrier494 replay is proposed.
+The selected102 would be new native public calls against the changed artifact.
 No compile/install/evaluation is authorized by this source proposal. Full clock,
 DATA/name/alias/index, arbitrary-integer consumption and semantic-clock/parser
 requirements remain separate before canonical Level2 admission. The cached
 source/native timezone conversion audit also shows checked-shift differences;
 duration completion cannot stand in for that clock owner repair.
+
+The untyped0cc overlay is preserved and must not be applied: static checking found
+two pandas-stub errors for the generic Series dtype/array. The typed successor at
+/tmp/oba-sensor-duration-integration-typed-source-proposal-20261218 uses two
+string-type typing.cast calls only. The casts return their arguments unchanged;
+strict AST inversion restores the qualified wrapper and raw helper exactly.
+There is no array/dtype conversion or new mathematical branch. The new helper
+SHA is437e7a1f; native indexcd470898 and contract804ea356 were regenerated with
+exact raw inverses. All original six preimages and other postimages remain fixed.
+Pyrefly's true subprocess exit0/zero errors is recorded; the first two-error log
+remains intact. This type-only successor does not justify replaying the160 helper
+observations. Root/peer source review still precedes application/build/metadata.

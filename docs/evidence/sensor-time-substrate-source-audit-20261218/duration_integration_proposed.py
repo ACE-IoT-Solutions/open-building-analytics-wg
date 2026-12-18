@@ -6,6 +6,7 @@ It never changes NumPy error policy or supplies a scalar Timedelta contract.
 
 import numpy as np
 import pandas as pd
+from typing import cast
 
 PER_SECOND = {"s": 1, "ms": 1000, "us": 1_000_000, "ns": 1_000_000_000}
 
@@ -41,6 +42,6 @@ def series_seconds(values: pd.Series) -> pd.Series:
     """
     if type(values) is not pd.Series or values.dtype.kind != "m":
         raise TypeError("Duration consumer requires an owned timedelta Series")
-    unit = np.datetime_data(values.dtype)[0]
-    result = total_seconds(values.array.asi8, unit)
+    unit = np.datetime_data(cast("np.dtype[np.timedelta64]", values.dtype))[0]
+    result = total_seconds(cast("pd.arrays.TimedeltaArray", values.array).asi8, unit)
     return pd.Series(result, index=values.index, name=values.name).__finalize__(values)
