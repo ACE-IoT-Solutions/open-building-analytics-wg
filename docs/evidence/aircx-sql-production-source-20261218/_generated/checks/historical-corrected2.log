@@ -1,0 +1,107 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_______ test_old_87_schema_preserved_after_proven_vpacc_admission_guard ________
+
+    def test_old_87_schema_preserved_after_proven_vpacc_admission_guard():
+        before = json.loads(BASE.read_text())
+        after = json.loads((ROOT / "spec/rule-card.schema.json").read_text())
+        from conformance.tests.vpacc_admission_support import historical_schema
+    
+        from conformance.tests.reset_trim_admission_support import (
+            historical_schema as before_reset_trim,
+        )
+        from conformance.tests.reset_trim_admission_support import IDS, prove_admission
+    
+>       prove_admission(ROOT)
+
+conformance/tests/test_aircx_metadata_schema.py:33: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+conformance/tests/reset_trim_admission_support.py:192: in prove_admission
+    cards = preceding_cards(root, sorted((root / "rules").glob("*/*/card.yaml")))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+conformance/tests/schedule_runtime_admission_support.py:83: in preceding_cards
+    _, reference = membership(root)  # full933/closed66 source and physical qualification
+                   ^^^^^^^^^^^^^^^^
+conformance/chilled_water.py:32: in membership
+    helper.source_tooling(root)
+scripts/chilled_water/authority_v6.py:34: in source_tooling
+    body = v4.resource(root, ref["path"], source_tooling=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/chilled_water/authority_v4.py:25: in resource
+    return v3.resource(root, name)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/private/tmp/oba-apar-r-native-20261216')
+name = 'packages/rust/crates/oba-rules/src/chw1_candidate/tests.rs'
+
+    def resource(root, name):
+        """Read actual bytes; the newly classified witness cannot borrow a symlink."""
+        relative = PurePosixPath(name)
+        if relative.is_absolute() or ".." in relative.parts or "\\" in name:
+            raise ValueError("Unsafe CHW authority path")
+        target = Path(root).resolve()
+        for part in relative.parts:
+            target = target / part
+            if name == SCHEMA_WITNESS and target.is_symlink():
+                raise ValueError("CHW authority must not borrow a symlink target")
+        if not target.is_file():
+>           raise ValueError("Missing CHW authority file: " + name)
+E           ValueError: Missing CHW authority file: packages/rust/crates/oba-rules/src/chw1_candidate/tests.rs
+
+scripts/chilled_water/authority_v3.py:45: ValueError
+___ test_prior_card_role_and_source_content_survives_scoped_vpacc_admission ____
+
+    def test_prior_card_role_and_source_content_survives_scoped_vpacc_admission():
+        import hashlib
+    
+        baseline = ROOT / "docs/evidence/aircx-current-adoption/_generated"
+        old_roles = json.loads((baseline / "base-roles.json").read_text())
+        from conformance.tests.reset_trim_admission_support import (
+            historical_roles,
+            historical_sources,
+            prove_admission,
+        )
+    
+>       prove_admission(ROOT)
+
+conformance/tests/test_aircx_content.py:147: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+conformance/tests/reset_trim_admission_support.py:192: in prove_admission
+    cards = preceding_cards(root, sorted((root / "rules").glob("*/*/card.yaml")))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+conformance/tests/schedule_runtime_admission_support.py:83: in preceding_cards
+    _, reference = membership(root)  # full933/closed66 source and physical qualification
+                   ^^^^^^^^^^^^^^^^
+conformance/chilled_water.py:32: in membership
+    helper.source_tooling(root)
+scripts/chilled_water/authority_v6.py:34: in source_tooling
+    body = v4.resource(root, ref["path"], source_tooling=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/chilled_water/authority_v4.py:25: in resource
+    return v3.resource(root, name)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/private/tmp/oba-apar-r-native-20261216')
+name = 'packages/rust/crates/oba-rules/src/chw1_candidate/tests.rs'
+
+    def resource(root, name):
+        """Read actual bytes; the newly classified witness cannot borrow a symlink."""
+        relative = PurePosixPath(name)
+        if relative.is_absolute() or ".." in relative.parts or "\\" in name:
+            raise ValueError("Unsafe CHW authority path")
+        target = Path(root).resolve()
+        for part in relative.parts:
+            target = target / part
+            if name == SCHEMA_WITNESS and target.is_symlink():
+                raise ValueError("CHW authority must not borrow a symlink target")
+        if not target.is_file():
+>           raise ValueError("Missing CHW authority file: " + name)
+E           ValueError: Missing CHW authority file: packages/rust/crates/oba-rules/src/chw1_candidate/tests.rs
+
+scripts/chilled_water/authority_v3.py:45: ValueError
+=========================== short test summary info ============================
+FAILED conformance/tests/test_aircx_metadata_schema.py::test_old_87_schema_preserved_after_proven_vpacc_admission_guard
+FAILED conformance/tests/test_aircx_content.py::test_prior_card_role_and_source_content_survives_scoped_vpacc_admission
+2 failed in 2.13s

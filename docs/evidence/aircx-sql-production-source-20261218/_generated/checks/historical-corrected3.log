@@ -1,0 +1,105 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_______ test_old_87_schema_preserved_after_proven_vpacc_admission_guard ________
+
+    def test_old_87_schema_preserved_after_proven_vpacc_admission_guard():
+        before = json.loads(BASE.read_text())
+        after = json.loads((ROOT / "spec/rule-card.schema.json").read_text())
+        from conformance.tests.vpacc_admission_support import historical_schema
+    
+        from conformance.tests.reset_trim_admission_support import (
+            historical_schema as before_reset_trim,
+        )
+        from conformance.tests.reset_trim_admission_support import IDS, prove_admission
+    
+>       prove_admission(ROOT)
+
+conformance/tests/test_aircx_metadata_schema.py:33: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+conformance/tests/reset_trim_admission_support.py:192: in prove_admission
+    cards = preceding_cards(root, sorted((root / "rules").glob("*/*/card.yaml")))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+conformance/tests/schedule_runtime_admission_support.py:94: in preceding_cards
+    result = validate(root)
+             ^^^^^^^^^^^^^^
+scripts/minimum_oa/validate.py:207: in validate
+    preserved = checked(root, manifest["sourcePreservation"])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/minimum_oa/validate.py:64: in checked
+    body = (root / path).read_bytes()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_abc.py:625: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/private/tmp/oba-apar-r-native-20261216/docs/evidence/oa1-public-contract-phase1-20261216/_generated/preservation.json')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/oba-apar-r-native-20261216/docs/evidence/oa1-public-contract-phase1-20261216/_generated/preservation.json'
+
+/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:537: FileNotFoundError
+___ test_prior_card_role_and_source_content_survives_scoped_vpacc_admission ____
+
+    def test_prior_card_role_and_source_content_survives_scoped_vpacc_admission():
+        import hashlib
+    
+        baseline = ROOT / "docs/evidence/aircx-current-adoption/_generated"
+        old_roles = json.loads((baseline / "base-roles.json").read_text())
+        from conformance.tests.reset_trim_admission_support import (
+            historical_roles,
+            historical_sources,
+            prove_admission,
+        )
+    
+>       prove_admission(ROOT)
+
+conformance/tests/test_aircx_content.py:147: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+conformance/tests/reset_trim_admission_support.py:192: in prove_admission
+    cards = preceding_cards(root, sorted((root / "rules").glob("*/*/card.yaml")))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+conformance/tests/schedule_runtime_admission_support.py:94: in preceding_cards
+    result = validate(root)
+             ^^^^^^^^^^^^^^
+scripts/minimum_oa/validate.py:207: in validate
+    preserved = checked(root, manifest["sourcePreservation"])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/minimum_oa/validate.py:64: in checked
+    body = (root / path).read_bytes()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_abc.py:625: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/private/tmp/oba-apar-r-native-20261216/docs/evidence/oa1-public-contract-phase1-20261216/_generated/preservation.json')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/oba-apar-r-native-20261216/docs/evidence/oa1-public-contract-phase1-20261216/_generated/preservation.json'
+
+/Users/acedrew/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/pathlib/_local.py:537: FileNotFoundError
+=========================== short test summary info ============================
+FAILED conformance/tests/test_aircx_metadata_schema.py::test_old_87_schema_preserved_after_proven_vpacc_admission_guard
+FAILED conformance/tests/test_aircx_content.py::test_prior_card_role_and_source_content_survives_scoped_vpacc_admission
+2 failed in 4.14s
