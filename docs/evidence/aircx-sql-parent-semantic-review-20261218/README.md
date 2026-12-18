@@ -32,3 +32,10 @@ public unknown-selector correction is separate: the original source diff from
 Production bridge review, physical installed-resource gates, canonical SQL
 admission and actual current ordinary reports remain pending. The original six
 workplans are not complete.
+
+The [core source receipt](_generated/core-source-review.json) independently checks
+all 87 committed native, pyproject and original producer members at `d193abd7`
+against the qualified final source, including the one-line selector-only diff.
+The [production overlay receipt](_generated/production-source-overlay-review.json)
+records exact unchanged beforeimages in the retained integration checkout before
+applying the later source handoff. Neither receipt applies canonical metadata.
