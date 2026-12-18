@@ -146,6 +146,7 @@ def validate_aircx(card_path: Path, root: Path):
         "python": "packages/python/src/open_building_analytics/aircx/__init__.py",
         "rust": "packages/rust/crates/oba-rules/src/aircx/mod.rs",
         "r": "packages/r/R/aircx-api.R",
+        "sql": "packages/sql/aircx/rules/" + condition["conditionId"][6:] + ".sql",
     }
     if card["status"] != "draft":
         errors.append("C6 content remains draft")

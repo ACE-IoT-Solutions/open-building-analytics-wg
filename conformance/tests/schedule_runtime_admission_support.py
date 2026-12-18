@@ -100,7 +100,12 @@ def preceding_cards(root, cards):
     assert len(additions) == len(CARD_PINS)
     for slug, expected in CARD_PINS.items():
         path = root / f"rules/openfdd/{slug}/card.yaml"
-        assert path in additions and hashlib.sha256(path.read_bytes()).hexdigest() == expected
+        from scripts.r12_card_custody import preserves_metadata
+
+        assert path in additions and (
+            hashlib.sha256(path.read_bytes()).hexdigest() == expected
+            or preserves_metadata(root, path.relative_to(root).as_posix(), expected)
+        )
     return [path for path in cards if path not in additions]
 
 
@@ -132,6 +137,18 @@ def copy_custody_inputs(source, target):
 
     paths.update(aircx_r_paths(source))
     paths.add(source / "scripts/aircx_r_custody.py")
+    from scripts.aircx_sql_custody import custody_paths as aircx_sql_paths
+
+    paths.update(aircx_sql_paths(source))
+    paths.add(source / "scripts/aircx_sql_custody.py")
+    paths.update(r12_paths(source))
+    paths.add(source / "scripts/r12_card_custody.py")
+    from scripts.aircx_sql_schema import EVIDENCE as aircx_sql_schema_evidence
+
+    paths.add(source / "scripts/aircx_sql_schema.py")
+    paths.update(
+        source / aircx_sql_schema_evidence / name for name in ("before.json.gz", "proposed.json.gz")
+    )
     from scripts.vpacc_r_custody import custody_paths as vpacc_r_paths
 
     paths.update(vpacc_r_paths(source))
@@ -177,3 +194,24 @@ def copy_custody_inputs(source, target):
             continue
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(path, destination)
+
+
+def r12_paths(root):
+    """Copy the complete existing authenticated R12 metadata closure into isolated roots."""
+    from scripts.r12_card_custody import EVIDENCE, PROPOSAL_SHA, safe_file
+
+    index = EVIDENCE / "proposal.json"
+    body = safe_file(root, index)
+    if hashlib.sha256(body).hexdigest() != PROPOSAL_SHA:
+        raise ValueError("R12 fixture index differs")
+    rows = json.loads(body)["records"]
+    if len(rows) != 22 or len({r["path"] for r in rows}) != 22:
+        raise ValueError("R12 fixture membership differs")
+    paths = [root / index]
+    for row in rows:
+        for lane, key in (("before", "beforeSha256"), ("proposed", "proposedSha256")):
+            relative = EVIDENCE / lane / row["path"]
+            if hashlib.sha256(safe_file(root, relative)).hexdigest() != row[key]:
+                raise ValueError("R12 fixture witness differs")
+            paths.append(root / relative)
+    return paths

@@ -16,7 +16,7 @@ import duckdb
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 from conformance.provenance import corpus_digest  # noqa: E402
-from packages.sql.harness import apar, independent, source_profile, source_screening, vpacc  # noqa: E402
+from packages.sql.harness import aircx, apar, independent, source_profile, source_screening, vpacc  # noqa: E402
 from packages.sql.harness.classifier_config import csv_number  # noqa: E402
 
 SQL = ROOT / "packages/sql"
@@ -258,6 +258,7 @@ def main() -> int:
     parser.add_argument("--dsn", default=os.environ.get("OBA_POSTGRES_DSN"))
     parser.add_argument("--apar-python", default=os.environ.get("OBA_APAR_SQL_PYTHON"))
     parser.add_argument("--vpacc-python", default=os.environ.get("OBA_VPACC_SQL_PYTHON"))
+    parser.add_argument("--aircx-python", default=os.environ.get("OBA_AIRCX_SQL_PYTHON"))
     args = parser.parse_args()
     if args.list or args.describe:
         print(json.dumps(catalog_cards() if args.list else describe(args.describe), indent=2))
@@ -271,6 +272,9 @@ def main() -> int:
         return 2
     if args.rules.startswith("vpacc.") and not selected:
         print("not_implemented: unknown VPACC selector", file=sys.stderr)
+        return 2
+    if args.rules.startswith("aircx.") and not selected:
+        print("not_implemented: unknown AIRCx selector", file=sys.stderr)
         return 2
     apar_cards = [card for card in selected if apar.matches(card)]
     apar_installed = None
@@ -289,12 +293,12 @@ def main() -> int:
             return 2
     try:
         vpacc_installed = vpacc.prepare(ROOT, selected, args)
+        aircx_installed = aircx.prepare(ROOT, selected, args)
     except (OSError, ValueError, KeyError, TypeError, NotImplementedError) as error:
-        print(f"not_implemented: VPACC installed/source gate refused: {error}", file=sys.stderr)
+        print(f"not_implemented: Installed native/source gate refused: {error}", file=sys.stderr)
         return 2
-    if apar_installed is None and vpacc_installed is None:
+    if apar_installed is None and vpacc_installed is None and aircx_installed is None:
         args.out.unlink(missing_ok=True)
-    # Fixed-six capability preflight is deliberately before the historical runtime probe.
     screening = [card for card in selected if source_screening.matches(card)]
     if screening and len(screening) == len(selected):
         try:
@@ -304,8 +308,7 @@ def main() -> int:
             print(f"{error.code}: {error}", file=sys.stderr)
             return 2
     else:
-        # Mixed selections preserve old15/canonical dispatch, but bad advertised claims
-        # cannot open DSN before their new fixed-six metadata has been checked.
+        # Mixed selections check fixed-six metadata before opening a DSN.
         for card in screening:
             cap = card.get("implementations", {}).get("sql", {})
             if type(cap.get("status")) is str and cap["status"] in {"implemented", "verified"}:
@@ -323,6 +326,7 @@ def main() -> int:
     unsupported_source = []
     apar_stream = None
     vpacc_stream = vpacc.open_stream(vpacc_installed, args.out)
+    aircx_stream = aircx.open_stream(aircx_installed, args.out)
     stop_apar = False
     if apar_installed is not None:
         args.out.parent.mkdir(parents=True, exist_ok=True)
@@ -357,12 +361,26 @@ def main() -> int:
                     card["id"] not in RULES
                     and not apar.matches(card)
                     and not vpacc.matches(card)
+                    and not aircx.matches(card)
                     and not source_profile.is_source(card)
                     and not source_screening.matches(card)
                 ):
                     raise NotImplementedError(
                         "not_implemented: claimed SQL capability lacks a native kernel"
                     )
+                if aircx.matches(card):
+                    if aircx_installed is None or aircx_stream is None:
+                        raise NotImplementedError("not_implemented: missing AIRCx artifact")
+                    errors = aircx_installed.evaluate(card, case, case_path, aircx_stream)
+                    results.append(
+                        aircx.result(
+                            aircx_installed, card, case, errors, args.engine, runtime_version
+                        )
+                    )
+                    if errors:
+                        stop_apar = True
+                        break
+                    continue
                 if vpacc.matches(card):
                     if vpacc_installed is None or vpacc_stream is None:
                         raise NotImplementedError("not_implemented: missing VPACC artifact")
@@ -438,7 +456,7 @@ def main() -> int:
                     "runtimeVersion": runtime_version,
                 }
             )
-            if (apar.matches(card) or vpacc.matches(card)) and errors:
+            if (apar.matches(card) or vpacc.matches(card) or aircx.matches(card)) and errors:
                 stop_apar = True
                 break
         if stop_apar:
@@ -447,6 +465,8 @@ def main() -> int:
         apar_stream.close()
     if vpacc_stream is not None:
         vpacc_stream.close()
+    if aircx_stream is not None:
+        aircx_stream.close()
     if not results:
         print(
             "unsupported_engine: selected Source profiles require PostgreSQL 17"
