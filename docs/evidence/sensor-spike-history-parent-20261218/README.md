@@ -37,7 +37,12 @@ compiler streams and native outputs remain in the external frozen packets
 `/tmp/oba-sensor-spike-history-verification-precall-20261218` and
 `/tmp/oba-sensor-spike-history-native-tests-precall-20261218`; parent scripts
 remain under `/tmp/oba-spike8-parent-saved-review-20261218` and the matching
-prereview paths. Portable sealing is a separate handoff.
+prereview paths. The [bounded sealed handoff](../../plans/rust-sensor-sweeps-native-20261217/actual-index-source/spike-history-first/README.md)
+now retains the raw streams, first checker and corrected review. Root independently
+streamed the complete portable archive: 7,635 payload files, 111,070,867 payload
+bytes, safe unique regular paths, exact modes and every hash matched the embedded
+manifest. See the [archive review](archive-review.json). Runtime inventories
+reference the qualified tools and SDK; the archive does not bundle the full SDK.
 
 This evidence concerns private preparation only. No full sensor API, original
 124-case campaign, canonical rule admission, report refresh or release was
