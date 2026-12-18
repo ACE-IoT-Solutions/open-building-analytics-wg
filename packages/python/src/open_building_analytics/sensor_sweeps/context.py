@@ -1,8 +1,8 @@
 """Private computation context, independent of public metadata admission."""
 
+from .typing_helpers import numeric
 from dataclasses import dataclass
 from typing import Callable
-
 import pandas as pd
 
 
@@ -17,14 +17,14 @@ class SweepContext:
     scale_for: Callable[[str, str], float]
 
     def numeric(self, role: str) -> pd.Series:
-        return pd.to_numeric(self.frame[role], errors="coerce")
+        return numeric(self.frame[role])
 
     def present(self):
         for role in self.roles:
             if role in self.profiles and role in self.frame.columns:
                 numbers = self.numeric(role)
                 if numbers.notna().any():
-                    yield role, numbers
+                    yield (role, numbers)
 
     def number(self, key: str, fallback: float) -> float:
         try:

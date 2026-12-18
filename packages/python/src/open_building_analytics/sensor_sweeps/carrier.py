@@ -13,6 +13,8 @@ DECIMAL = re.compile(r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?\Z")
 
 
 def scalar(value):
+    if isinstance(value, list):
+        raise SweepError("invalid_input", "/", "A scalar cell cannot contain an array")
     if not isinstance(value, dict):
         return value
     kind = value.get("kind")

@@ -1,24 +1,27 @@
 """Owned scalar-Unicode JSON lexical policy; not a dataframe science limit."""
 
 import json
+from typing import cast
 
 from .contracts import SweepError
 
 
 class IntegerLexeme(int):
+    lexeme: str
     """Preserve the JSON integer spelling until the consuming input phase."""
 
     def __new__(cls, token):
-        item = int.__new__(cls, token)
+        item = cast(IntegerLexeme, int.__new__(cls, token))
         item.lexeme = token
         return item
 
 
 class FloatLexeme(float):
+    lexeme: str
     """Keep float-vs-integer ownership; ordinary float arithmetic is deferred."""
 
     def __new__(cls, token):
-        item = float.__new__(cls, token)
+        item = cast(FloatLexeme, float.__new__(cls, token))
         item.lexeme = token
         return item
 

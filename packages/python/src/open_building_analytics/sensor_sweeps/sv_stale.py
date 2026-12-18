@@ -1,6 +1,7 @@
 """SV-STALE: missing-data tails, independent of proof and value constancy."""
 
 import pandas as pd
+from .typing_helpers import column
 
 from .context import SweepContext
 from .timeline import Interval, numeric_history, observed_end, seconds
@@ -24,7 +25,7 @@ def intervals(context: SweepContext) -> dict[str, list[Interval]]:
         if role not in context.profiles or (role not in frame.columns and role not in declared):
             continue
         if role in frame.columns:
-            history, ticks = numeric_history(frame[role], context.poll)
+            history, ticks = numeric_history(column(frame, role), context.poll)
             samples = list(zip(history.index, ticks))
         else:
             samples = []

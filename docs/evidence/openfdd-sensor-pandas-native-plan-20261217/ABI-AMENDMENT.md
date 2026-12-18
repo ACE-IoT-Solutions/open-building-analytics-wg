@@ -43,3 +43,12 @@ actual-index sidecars added separately. New77 full expected bodies come from
 pinned original source, before candidate execution. The3 descriptor proposals
 are linked to raw source evidence; Root review remains required. No candidate
 function has executed. No canonical cards/schema/admission/report changes.
+
+Root approved this exact124-case proposal and the3 refusal mappings after all540
+pin references were reread; receipt is preserved separately. Arrays pair with
+actual seriesIndices, while caller index is provenance only. A source-refusal
+result atomically refuses the entire batch: no earlier healthy frames are emitted.
+Static wire defects are collected and ordered by escaped JSON Pointer; the
+closed error body exposes the first issue only, with no issues-array extension.
+First native calls remain gated on a complete frozen source/API/input epoch and
+source checks; this approval is not candidate execution or canonical admission.

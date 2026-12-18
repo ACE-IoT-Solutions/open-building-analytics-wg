@@ -45,12 +45,16 @@ def resolve(rule_id: str, by_rule: dict | None) -> dict:
     if rule_id != "SV-STALE":
         parameters.setdefault("require_run_proof", 1.0)
     parameters.update(overrides)
+    if rule_id == "SV-SPIKE" and "minimum_active_coverage_pct" in overrides:
+        value = parameters["minimum_active_coverage_pct"]
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            parameters["minimum_active_coverage_pct"] = float(value) / 100.0
     for source in all_overrides.values():
         if isinstance(source, dict) and "occupancy_schedule" in source:
             parameters.setdefault("occupancy_schedule", source["occupancy_schedule"])
             break
-    # Zone-band validation and its shared context priority are a separate stage,
-    # before this returned mapping is fingerprinted (not an implicit detector).
+    # Source zone-band application cannot change these four mappings: no comfort
+    # pair is a default, and any present pair was explicitly supplied above.
     return parameters
 
 

@@ -1,7 +1,7 @@
 """Native result summaries and indexed serialization for the pandas sweep ABI."""
 
+from .typing_helpers import numeric, series as typed_series
 import math
-
 import numpy as np
 import pandas as pd
 
@@ -40,7 +40,7 @@ def confirm(mask: pd.Series, poll: float, delay: float) -> pd.Series:
 
 
 def timestamp(label) -> str | None:
-    if label is None or isinstance(label, float) and math.isnan(label):
+    if label is None or (isinstance(label, float) and math.isnan(label)):
         return None
     return str(pd.Timestamp(label))
 
@@ -51,7 +51,7 @@ def intervals(mask: pd.Series, poll: float = 300.0) -> list[dict]:
         return []
     groups = flags.ne(flags.shift()).cumsum()
     records = []
-    for _, group in flags[flags].groupby(groups):
+    for _, group in typed_series(flags[flags]).groupby(groups):
         records.append(
             dict(
                 first=timestamp(group.index[0]),
@@ -64,13 +64,13 @@ def intervals(mask: pd.Series, poll: float = 300.0) -> list[dict]:
 
 
 def summary(series: pd.Series, role: str, poll: float = 300.0) -> dict:
-    numbers = pd.to_numeric(series, errors="coerce")
+    numbers = numeric(series)
     present = numbers.notna().reindex(series.index).fillna(False).astype(bool)
-    samples = numbers[present]
+    samples = typed_series(numbers[present])
     first = last = None
     if present.any() and isinstance(series.index, pd.DatetimeIndex):
         selected = series.index[present]
-        first, last = timestamp(selected[0]), timestamp(selected[-1])
+        first, last = (timestamp(selected[0]), timestamp(selected[-1]))
     return dict(
         role=role,
         count=int(present.sum()),

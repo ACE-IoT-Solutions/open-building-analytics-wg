@@ -9,13 +9,9 @@ DEFAULT_DOCUMENT = json.loads((DATA / "sensor_sweep_limits.json").read_text())
 
 
 def normalize(document: dict) -> dict:
-    """Internal normalized view after wire/static validation; no scientific projection."""
-    return {
-        "defaults": {k: float(v) for k, v in document["defaults"].items()},
-        "roles": {r["role"]: r for r in document["roles"]},
-        "fallback": document.get("quantity_fallback", {}),
-        "sensors": {r["series_id"]: r for r in document.get("sensors", [])},
-    }
+    from .limit_validation import validate
+
+    return validate(document)
 
 
 DEFAULTS = normalize(DEFAULT_DOCUMENT)

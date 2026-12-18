@@ -4,8 +4,9 @@ These stages preserve caller labels. Ordering for value history is stable and
 separate from the output mask's index; no synthetic UTC clock is introduced.
 """
 
+from .typing_helpers import numeric
 from dataclasses import dataclass
-
+from typing import cast
 import numpy as np
 import pandas as pd
 
@@ -24,16 +25,16 @@ def false_mask(index: pd.Index) -> pd.Series:
 
 
 def seconds(index: pd.DatetimeIndex) -> np.ndarray:
-    return index.as_unit("ns").asi8.astype("float64") / 1e9
+    return index.as_unit("ns").asi8.astype("float64") / 1000000000.0
 
 
 def numeric_history(series: pd.Series, poll: float) -> tuple[pd.Series, np.ndarray]:
-    numbers = pd.to_numeric(series, errors="coerce")
+    numbers = numeric(series)
     if isinstance(numbers.index, pd.DatetimeIndex):
         ordered = numbers.dropna().sort_index(kind="mergesort")
-        return ordered, seconds(ordered.index)
+        return (ordered, seconds(cast(pd.DatetimeIndex, ordered.index)))
     positions = np.flatnonzero(numbers.notna().to_numpy())
-    return numbers.iloc[positions], positions.astype("float64") * max(float(poll), 1.0)
+    return (numbers.iloc[positions], positions.astype("float64") * max(float(poll), 1.0))
 
 
 def observed_end(frame: pd.DataFrame, poll: float) -> float:
@@ -70,20 +71,23 @@ def event_union(index: pd.Index, intervals: dict[str, list[Interval]]) -> pd.Ser
     combined = false_mask(index)
     for rows in intervals.values():
         for row in rows:
-            if (row.fault and row.normal > 0.0) or row.silence > 0.0:
+            if row.fault and row.normal > 0.0 or row.silence > 0.0:
                 combined.loc[row.label] = True
     return combined
 
 
 def confirmed_intervals(
     index: pd.Index, intervals: dict[str, list[Interval]], delay: float
-) -> tuple[pd.Series, pd.Series, dict[str, pd.Series], dict[str, float]]:
-    raw, confirmed = false_mask(index), false_mask(index)
-    role_masks, role_hours = {}, {}
+) -> tuple[pd.Series, pd.Series, dict[str, pd.Series], dict[str, dict]]:
+    raw, confirmed = (false_mask(index), false_mask(index))
+    role_masks, role_hours = ({}, {})
     for role, rows in intervals.items():
         mask = false_mask(index)
-        streak, fault_hours, silence_hours = 0.0, 0.0, 0.0
+        streak, fault_hours, silence_hours = (0.0, 0.0, 0.0)
         previous = False
+        count = 0
+        first: str | None = None
+        last: str | None = None
         for row in rows:
             if not row.fault or not previous or row.restart:
                 streak = 0.0
@@ -93,11 +97,24 @@ def confirmed_intervals(
             if ready:
                 fault_hours += row.normal / 3600.0
             silence_hours += row.silence / 3600.0
-            if (row.fault and row.normal > 0.0) or row.silence > 0.0:
+            if row.fault and row.normal > 0.0 or row.silence > 0.0:
                 raw.loc[row.label] = True
-            if (ready and row.normal > 0.0) or row.silence > 0.0:
+            if ready and row.normal > 0.0 or row.silence > 0.0:
                 mask.loc[row.label] = True
+                count += 1
+                if first is None:
+                    first = str(row.label)
+                last = str(row.label)
             previous = row.fault
-        role_masks[role], role_hours[role] = mask, fault_hours + silence_hours
+        role_masks[role] = mask
+        total = fault_hours + silence_hours
+        role_hours[role] = dict(
+            fault_hours=total,
+            silence_hours=silence_hours,
+            faulted=total > 0.0,
+            fault_samples=count,
+            first_fault_timestamp=first,
+            last_fault_timestamp=last,
+        )
         confirmed |= mask
-    return raw, confirmed, role_masks, role_hours
+    return (raw, confirmed, role_masks, role_hours)

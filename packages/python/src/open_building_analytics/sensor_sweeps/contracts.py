@@ -38,3 +38,11 @@ def selection(rule_id: object) -> str:
 def profile(rule_id: str, profile_id: object) -> None:
     if type(profile_id) is not str or profile_id != PROFILES[rule_id]:
         raise SweepError("unsupported_profile", "/profileId", "Unsupported sensor sweep profile")
+
+
+class SourceCallRefusal(Exception):
+    """Compatibility outcome of an explicit source-defined configuration conversion."""
+
+    def __init__(self, source_error: Exception):
+        self.source_error = source_error
+        super().__init__(str(source_error))
