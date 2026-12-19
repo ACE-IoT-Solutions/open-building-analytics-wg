@@ -95,3 +95,11 @@ All73 non-note basis inputs, cards,56 vector files and the qualified SQL digest/
 remain unchanged. The aggregate-specific diagrams explain forward holds and arithmetic;
 they do not fabricate raw/confirmed fault time. Broader language/domain coverage and
 full original page/workplan acceptance remain open.
+
+The [prospective JSON runtime component](../sensor-json-runtime40-component-20261219/README.md)
+records36 conditional hand-property passes, three unexecuted disabled-policy cases
+and one recursion observation-only case. Root independently checked95 opaque payloads,
+13 original target stacks,96 literal properties,17 direct-live facts and all200 files;
+all seven custody checks pass. The new process observed integer limit4300; the original124
+policy remains unobserved. Full portable stream/reference review passes without Source
+or evaluator replay. No candidate cap, refusal, implementation or capability is promoted.

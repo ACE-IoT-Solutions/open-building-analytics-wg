@@ -1,0 +1,316 @@
+[
+  {
+    "ordinal": 0,
+    "caseId": "json-repeated-NaN",
+    "targetStages": [
+      "materialized-argument",
+      "json-loads"
+    ]
+  },
+  {
+    "ordinal": 1,
+    "caseId": "two-loads-same-constant-table",
+    "targetStages": [
+      "json-loads-first",
+      "json-loads-second",
+      "retained-pair"
+    ]
+  },
+  {
+    "ordinal": 2,
+    "caseId": "new-decoder-same-module-table",
+    "targetStages": [
+      "json-default-load",
+      "new-decoder-load",
+      "retained-pair"
+    ]
+  },
+  {
+    "ordinal": 3,
+    "caseId": "float-text-NaNs-distinct",
+    "targetStages": [
+      "float-text-pair",
+      "pair-dictionary"
+    ]
+  },
+  {
+    "ordinal": 4,
+    "caseId": "float-existing-NaN-retains-object",
+    "targetStages": [
+      "existing-float",
+      "float-pass-through"
+    ]
+  },
+  {
+    "ordinal": 5,
+    "caseId": "binary64-NaNs-distinct",
+    "targetStages": [
+      "adapter-binary64-pair",
+      "pair-dictionary"
+    ]
+  },
+  {
+    "ordinal": 6,
+    "caseId": "JSON-singleton-key-collision",
+    "targetStages": [
+      "materialized-argument",
+      "json-loads",
+      "construct-dictionary",
+      "source-json-safe",
+      "sorted-safe-json"
+    ]
+  },
+  {
+    "ordinal": 7,
+    "caseId": "distinct-NaN-key-collision",
+    "targetStages": [
+      "distinct-NaN-pairs",
+      "construct-dictionary",
+      "source-json-safe",
+      "sorted-safe-json"
+    ]
+  },
+  {
+    "ordinal": 8,
+    "caseId": "repeated-positive-Infinity",
+    "targetStages": [
+      "materialized-argument",
+      "json-loads"
+    ]
+  },
+  {
+    "ordinal": 9,
+    "caseId": "repeated-negative-Infinity",
+    "targetStages": [
+      "materialized-argument",
+      "json-loads"
+    ]
+  },
+  {
+    "ordinal": 10,
+    "caseId": "overflow-float-vs-constant",
+    "targetStages": [
+      "materialized-argument",
+      "json-loads"
+    ]
+  },
+  {
+    "ordinal": 11,
+    "caseId": "nonfinite-values-safe",
+    "targetStages": [
+      "materialized-argument",
+      "json-loads",
+      "source-json-safe",
+      "safe-json"
+    ]
+  },
+  {
+    "ordinal": 12,
+    "caseId": "outer-raw-NaN-refused",
+    "targetStages": [
+      "materialized-argument",
+      "json-loads",
+      "strict-outer-envelope"
+    ]
+  },
+  {
+    "ordinal": 13,
+    "caseId": "duplicate-object-first-position-last-value",
+    "targetStages": [
+      "materialized-argument",
+      "json-loads"
+    ]
+  },
+  {
+    "ordinal": 14,
+    "caseId": "escaped-equivalent-object-key",
+    "targetStages": [
+      "materialized-argument",
+      "json-loads"
+    ]
+  },
+  {
+    "ordinal": 15,
+    "caseId": "UTF8-BOM-bytes",
+    "targetStages": [
+      "materialized-argument",
+      "json-loads"
+    ]
+  },
+  {
+    "ordinal": 16,
+    "caseId": "BOM-text-error",
+    "targetStages": [
+      "materialized-argument",
+      "json-loads"
+    ]
+  },
+  {
+    "ordinal": 17,
+    "caseId": "UTF16LE-bytes",
+    "targetStages": [
+      "materialized-argument",
+      "json-loads"
+    ]
+  },
+  {
+    "ordinal": 18,
+    "caseId": "UTF32BE-bytes",
+    "targetStages": [
+      "materialized-argument",
+      "json-loads"
+    ]
+  },
+  {
+    "ordinal": 19,
+    "caseId": "escaped-surrogate-Source-accepted",
+    "targetStages": [
+      "materialized-argument",
+      "json-loads",
+      "ensure-ascii-json"
+    ]
+  },
+  {
+    "ordinal": 20,
+    "caseId": "surrogatepass-UTF8-bytes",
+    "targetStages": [
+      "materialized-argument",
+      "json-loads",
+      "ensure-ascii-json"
+    ]
+  },
+  {
+    "ordinal": 21,
+    "caseId": "invalid-UTF8-byte",
+    "targetStages": [
+      "materialized-argument",
+      "json-loads"
+    ]
+  },
+  {
+    "ordinal": 22,
+    "caseId": "depth128-source-not-candidate-cap",
+    "targetStages": [
+      "materialized-argument",
+      "json-loads"
+    ]
+  },
+  {
+    "ordinal": 23,
+    "caseId": "integer4300-at-limit",
+    "targetStages": [
+      "materialized-argument",
+      "json-loads"
+    ]
+  },
+  {
+    "ordinal": 24,
+    "caseId": "integer4301-above-limit",
+    "targetStages": [
+      "materialized-argument",
+      "json-loads"
+    ]
+  },
+  {
+    "ordinal": 25,
+    "caseId": "negative4301-digits",
+    "targetStages": [
+      "materialized-argument",
+      "json-loads"
+    ]
+  },
+  {
+    "ordinal": 27,
+    "caseId": "quoted4301-not-integer-parse",
+    "targetStages": [
+      "materialized-argument",
+      "json-loads",
+      "ensure-ascii-json"
+    ]
+  },
+  {
+    "ordinal": 28,
+    "caseId": "float4301-not-integer-parse",
+    "targetStages": [
+      "materialized-argument",
+      "json-loads",
+      "source-json-safe"
+    ]
+  },
+  {
+    "ordinal": 29,
+    "caseId": "leading-zero-syntax-before-size",
+    "targetStages": [
+      "materialized-argument",
+      "json-loads"
+    ]
+  },
+  {
+    "ordinal": 30,
+    "caseId": "large-int-before-trailing-garbage",
+    "targetStages": [
+      "materialized-argument",
+      "json-loads"
+    ]
+  },
+  {
+    "ordinal": 32,
+    "caseId": "tagged-integer-text-limit",
+    "targetStages": [
+      "adapter-integer-scalar"
+    ]
+  },
+  {
+    "ordinal": 33,
+    "caseId": "constructed-large-key-format-limit",
+    "targetStages": [
+      "materialized-pow10",
+      "constructed-dictionary",
+      "source-json-safe"
+    ]
+  },
+  {
+    "ordinal": 34,
+    "caseId": "constructed-large-value-encode-limit",
+    "targetStages": [
+      "materialized-pow10",
+      "constructed-dictionary",
+      "source-json-safe",
+      "source-params-fingerprint"
+    ]
+  },
+  {
+    "ordinal": 36,
+    "caseId": "empty-batch-does-not-bypass-JSON-limit",
+    "targetStages": [
+      "materialized-argument",
+      "json-loads"
+    ]
+  },
+  {
+    "ordinal": 37,
+    "caseId": "empty-batch-skips-quoted-params-construction",
+    "targetStages": [
+      "materialized-argument",
+      "json-loads"
+    ]
+  },
+  {
+    "ordinal": 38,
+    "caseId": "confirmation-before-key-format",
+    "targetStages": [
+      "materialized-pow10",
+      "constructed-parameter-dictionary",
+      "source-parameter-resolution",
+      "source-confirmation"
+    ]
+  },
+  {
+    "ordinal": 39,
+    "caseId": "raw-load-before-confirmation",
+    "targetStages": [
+      "materialized-argument",
+      "json-loads"
+    ]
+  }
+]
