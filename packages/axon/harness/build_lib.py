@@ -1,12 +1,12 @@
 """Compile the Xeto lib in a capped offline container and verify actual artifact contents."""
 
 from pathlib import Path
-import subprocess
 import zipfile
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 from packages.axon.harness.library_guard import write_library_witness, verify_image  # noqa: E402
+from packages.axon.harness import process_capture  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
 PACKAGE = ROOT / "packages/axon"
@@ -16,7 +16,7 @@ def main():
     image_id = verify_image(PACKAGE)["imageId"]
     artifact = PACKAGE / "lib/xeto/aceiot.oba.xetolib"
     artifact.unlink(missing_ok=True)
-    subprocess.run(
+    process_capture.run_container(
         [
             "podman",
             "run",
@@ -43,6 +43,8 @@ def main():
             "build",
             "-allWork",
         ],
+        label="xeto-build",
+        image=image_id,
         check=True,
     )
     artifact = PACKAGE / "lib/xeto/aceiot.oba.xetolib"

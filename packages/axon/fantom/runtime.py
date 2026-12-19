@@ -1,12 +1,12 @@
 """Owned capped offline runtime calls for pod builds and standalone checks."""
 
 from pathlib import Path
-import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 from packages.axon.harness.library_guard import verify_image, source_files  # noqa: E402
+from packages.axon.harness import process_capture  # noqa: E402
 
 PACKAGE = ROOT / "packages/axon"
 BUILD = PACKAGE / "build/fantom"
@@ -45,11 +45,14 @@ def run(work: Path, arguments: list[str], label: str, timeout: int = 180, launch
         image["imageId"],
         *arguments,
     ]
-    try:
-        result = subprocess.run(command, capture_output=True, text=True, timeout=timeout)
-    except subprocess.TimeoutExpired:
-        subprocess.run(["podman", "stop", "-t", "1", name], capture_output=True, check=False)
-        raise
+    result = process_capture.run_container(
+        command,
+        label=label,
+        image=image["imageId"],
+        capture_output=True,
+        text=True,
+        timeout=timeout,
+    )
     BUILD.mkdir(parents=True, exist_ok=True)
     (BUILD / (label + "-stdout.log")).write_text(result.stdout)
     (BUILD / (label + "-stderr.log")).write_text(result.stderr)

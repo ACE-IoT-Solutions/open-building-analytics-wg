@@ -1,6 +1,9 @@
 """Reject stale actual compiled/source/image artifacts; never mutate the executing package."""
 
 import json
+import itertools
+import os
+import pickle
 from pathlib import Path
 import shutil
 import sys
@@ -12,12 +15,27 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 from packages.axon.harness.library_guard import verify_image, verify_library, verify_source_mirror  # noqa: E402
+from packages.axon.harness import process_capture  # noqa: E402
 
 PACKAGE = Path(__file__).resolve().parents[1]
 pytestmark = pytest.mark.skipif(
     not (PACKAGE / "build/library-witness.json").exists(),
     reason="Requires the AX workflow's prepared owned image and compiled library",
 )
+
+
+@pytest.fixture(autouse=True)
+def external_capture_namespace(tmp_path, monkeypatch):
+    monkeypatch.setenv("OBA_AXON_CAPTURE_ROOT", str(tmp_path / "real-guard-process-captures"))
+    monkeypatch.setattr(process_capture, "_ROOT", None)
+    monkeypatch.setattr(process_capture, "_SEQUENCE", itertools.count())
+
+
+def durable(path: Path, body: bytes) -> None:
+    with path.open("xb") as stream:
+        stream.write(body)
+        stream.flush()
+        os.fsync(stream.fileno())
 
 
 @pytest.fixture
@@ -142,6 +160,24 @@ def test_source_changed_after_actual_native_execution_is_rejected(package, monke
         def change_after_execution(command: list[str], *args: Any, **kwargs: Any):
             result = real_run(command, *args, **kwargs)
             if command[:2] == ["podman", "run"]:
+                raw = root / "actual-echo-process"
+                raw.mkdir()
+                # Original text=True subprocess actual: retain it before marker checks/source mutation.
+                durable(raw / "actual.pickle", pickle.dumps(result, protocol=5))
+                durable(raw / "stdout.text.utf8", result.stdout.encode("utf-8"))
+                durable(raw / "stderr.text.utf8", result.stderr.encode("utf-8"))
+                durable(
+                    raw / "exit.json",
+                    (
+                        json.dumps(
+                            {
+                                "returncode": result.returncode,
+                                "streamScope": "Original decoded text=True actual, UTF8 serialized; not predecode bytes",
+                            }
+                        )
+                        + "\n"
+                    ).encode(),
+                )
                 evaluated.append(result.returncode == 0 and "OBA_END" in result.stdout)
                 source = copied / "src/predicates.axon"
                 source.write_text(source.read_text() + "\n// changed after execution\n")

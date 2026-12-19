@@ -3,7 +3,7 @@
 import hashlib
 import json
 from pathlib import Path
-import subprocess
+from packages.axon.harness import process_capture
 import zipfile
 
 IMAGE = "localhost/oba-axon-ahus:4.0.7"
@@ -52,8 +52,12 @@ def verify_image(package):
     expected_image = IMAGE
     if record["image"] != expected_image:
         raise ValueError("Unexpected Axon image name")
-    state = subprocess.run(
-        ["podman", "image", "inspect", expected_image], capture_output=True, text=True, check=True
+    state = process_capture.run(
+        ["podman", "image", "inspect", expected_image],
+        label="image-inspect",
+        capture_output=True,
+        text=True,
+        check=True,
     )
     if json.loads(state.stdout)[0]["Id"] != record["imageId"]:
         raise ValueError("Axon runtime image identity changed")
