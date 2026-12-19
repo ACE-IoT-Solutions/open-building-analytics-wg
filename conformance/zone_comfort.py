@@ -79,6 +79,7 @@ def profile_digest(root, language):
         "uv.lock",
         "conformance/zone_comfort_runtime.py",
         "conformance/zone_comfort_compare.py",
+        "conformance/zone_comfort_evidence.py",
     }
     assembly = json.loads((root / MODULE / "source/_generated/assembly.json").read_bytes())
     source_members = set(assembly["moduleMembership"])
@@ -133,12 +134,14 @@ def profile_cells(root, card, reports):
     record = card["implementations"]["python"].get("profiles", {}).get(PROFILE, {})
     if record.get("status") in ("implemented", "verified"):
         cell["status"] = "failing"
+        cell["reason"] = (
+            "Named native implementation has no current installed qualification report."
+        )
         matched_report = False
         for report in reports:
             if report.get("evaluationProfile") != PROFILE or report.get("language") != "python":
                 continue
             matched_report = True
-            capability(root, card, "python", reference)
             from conformance.profiles import validate_report
 
             literal = {k: v for k, v in report.items() if not k.startswith("_")}
@@ -150,6 +153,9 @@ def profile_cells(root, card, reports):
             cell["casesPassed"] = sum(r["pass"] for r in rows)
             cell["status"] = "passing" if all(r["pass"] for r in rows) else "failing"
             cell["reports"].append(report.get("_path", ""))
+            cell["reason"] = (
+                "Accepted saved installed full19/typed-DataFrame qualification; global default remains unavailable."
+            )
         if not matched_report:
             cell["reason"] = (
                 "Named native implementation has no current installed qualification report."

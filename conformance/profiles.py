@@ -247,15 +247,11 @@ def validate_report(report, root):
     ):
         raise ValueError("Profile result has a different conformance level")
     if profile == "oba-zone-comfort-si-pandas-v1":
-        from conformance.zone_comfort import RULES
+        from conformance.zone_comfort_evidence import validate_saved_report
 
         if report["language"] != "python":
             raise ValueError("Zone installed profile requires Python")
-        for rule in RULES:
-            card = loads(
-                (root / "rules/openfdd" / rule.split(".", 1)[1] / "card.yaml").read_bytes()
-            )
-            capability(card, report["language"], profile, reference, root)
+        validate_saved_report(root, report)
     if profile == CONDENSER_WATER:
         from conformance.condenser_water_protocol import RULES
 
