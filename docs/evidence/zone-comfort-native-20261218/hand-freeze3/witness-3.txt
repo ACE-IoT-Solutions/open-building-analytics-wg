@@ -1,0 +1,68 @@
+43:         return "command"
+44:     return name
+45: 
+46: 
+47: def normalize(series: pd.Series, role: str):
+48:     raw = series.copy()
+49:     kind = family(role)
+50:     reason = pd.Series("", index=raw.index, dtype=object)
+51:     null = raw.isna()
+52:     valid = ~null
+53:     reason = reason.mask(null, "NULL")
+54:     numbers = numeric(raw)
+55:     categorical = kind in {"status", "command"} or kind in STATUS or kind in COMMAND
+56:     if categorical:
+57:         accepted = raw.map(
+58:             lambda value: source_text(value).strip().lower()
+59:             in {
+60:                 "occupancy_status",
+61:                 "unoccupied",
+62:                 "occ",
+63:                 "unocc",
+64:                 "true",
+65:                 "false",
+66:                 "on",
+67:                 "off",
+68:                 "yes",
+69:                 "no",
+70:             }
+71:         )
+72:         nonnumeric = (
+73:             ~null
+74:             & numbers.isna()
+75:             & ~raw.map(lambda value: isinstance(value, (bool, np.bool_)))
+76:             & ~accepted.fillna(False)
+77:         )
+78:     else:
+79:         nonnumeric = ~null & numbers.isna()
+80:     reason = reason.mask(nonnumeric, "NON_NUMERIC")
+81:     valid &= ~nonnumeric
+82:     sentinel = pd.Series(False, index=raw.index)
+83:     for number in LITERALS["DEFAULT_SENTINELS"]:
+84:         sentinel |= np.isclose(numbers, number, atol=0.0, rtol=0.0) | (numbers == number)
+85:     sentinel = sentinel.fillna(False)
+86:     reason = reason.mask(sentinel, "SENTINEL")
+87:     valid &= ~sentinel
+88:     command = kind in COMMAND or role.endswith("-cmd")
+89:     bound = (0.0, 100.0) if categorical and command else None if categorical else BOUNDS.get(kind)
+90:     if bound is not None:
+91:         low, high = bound
+92:         outside = pd.Series(False, index=raw.index)
+93:         if low is not None:
+94:             outside |= numbers < low
+95:         if high is not None:
+96:             outside |= numbers > high
+97:         if categorical:
+98:             outside &= ~numbers.between(0.0, 1.0)
+99:         elif kind in POSITION or any(
+100:             (token in kind for token in ("valve", "damper_position", "speed"))
+101:         ):
+102:             outside = ~(numbers.between(0.0, 1.0) | numbers.between(0.0, 100.0))
+103:         elif kind.endswith(("flow", "power", "current")):
+104:             negative = numbers < 0
+105:             reason = reason.mask(negative & valid, "IMPOSSIBLE_FOR_ROLE")
+106:             valid &= ~negative
+107:         reason = reason.mask(outside & valid, "OUT_OF_RANGE")
+108:         valid &= ~outside
+109:     normalized = raw.where(valid) if categorical and (not command) else numbers.where(valid, np.nan)
+110:     valid = valid.fillna(False).astype(bool)

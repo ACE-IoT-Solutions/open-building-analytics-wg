@@ -1,0 +1,12 @@
+--- source-successor2/source/canonical_zone3/parameters.py
++++ source-successor3/source/canonical_zone3/parameters.py
+@@ -20,6 +20,9 @@
+     allowed = set(COMMON) | set(RULES[rule_id]["defaults"]) | {"occupancy_schedule", "zone_band"}
+     bad = []
+     for name, value in overrides.items():
++        if type(name) is not str:
++            bad.append("/parameters")
++            continue
+         where = pointer("parameters", name)
+         if name not in allowed:
+             bad.append(where)

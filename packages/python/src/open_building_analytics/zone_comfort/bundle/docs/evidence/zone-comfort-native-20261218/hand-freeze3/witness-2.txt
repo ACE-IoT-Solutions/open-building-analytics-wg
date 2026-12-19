@@ -1,0 +1,14 @@
+1499: 
+1500: def zone_rh(d, p, poll):
+1501:     """ZONE-RH: RH outside the band while occupied. A zone sensor judges the zone; an air handler is judged on return-air RH only
+1502:     while its supply fan is proven running."""
+1503:     zone = _num_col(d, "zone_air_relative_humidity")
+1504:     rh = zone.where(zone.notna(), _num_col(d, "return_air_relative_humidity"))
+1505:     # the SQL fan test: status above FAN_ON_MIN, else command above it (a sample with neither is not judged)
+1506:     status = _num_col(d, "supply_fan_operating_status")
+1507:     command = norm_cmd(d["supply_fan_command"], representation="fraction") if "supply_fan_command" in d.columns else status * float("nan")
+1508:     fan_on = (status > FAN_ON_MIN).where(status.notna(), command > FAN_ON_MIN)
+1509:     judged = zone.notna() | fan_on.fillna(False).astype(bool)
+1510:     occupied, _src = vav1_occupied_mask(d, p)
+1511:     return rh.notna() & judged & ((rh < _f(p, "rh_lo", 30.0)) | (rh > _f(p, "rh_hi", 60.0))) & occupied
+1512: 

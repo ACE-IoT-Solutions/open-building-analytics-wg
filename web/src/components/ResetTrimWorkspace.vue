@@ -134,8 +134,8 @@ const {
         }})<input
           :id="`reset-trim-${parameter.name}`"
           type="number"
-          :min="parameter.min"
-          :max="parameter.max"
+          :min="parameter.min ?? undefined"
+          :max="parameter.max ?? undefined"
           step="any"
           :value="value(parameter.name)"
           @input="

@@ -45,10 +45,9 @@ fn dtype(name: &str) -> Option<(Dtype, bool)> {
         Dtype::Unsigned(bits.parse().ok()?)
     } else if let Some(bits) = lower.strip_prefix("int") {
         Dtype::Signed(bits.parse().ok()?)
-    } else if let Some(bits) = lower.strip_prefix("float") {
-        Dtype::Float(bits.parse().ok()?)
     } else {
-        return None;
+        let bits = lower.strip_prefix("float")?;
+        Dtype::Float(bits.parse().ok()?)
     };
     match kind {
         Dtype::Signed(8 | 16 | 32 | 64)

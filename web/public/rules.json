@@ -14,16 +14,16 @@
     "provenance": "./catalog-provenance.json"
   },
   "provenance": {
-    "buildCommit": "4134e83f5ad88ebbc1b9760e743b8cd06c5a83d4",
+    "buildCommit": "878f66c8c6083bf59becf3b859b72489c89d5128",
     "worktreeDirty": true,
-    "corpusDigest": "f9eb3515b2f5cf3d7bc2a2ac6d8580aa6a432254ace63431ef2e77edb39fab52",
+    "corpusDigest": "4e0c375991d2da80004872c41392c871ec488e6cab03a40a9743538b8bbb624b",
     "implementationDigests": {
-      "python": "ce761892dde1640090b0c52fbacccfd965764ac57f91f7602368c5eec46d615e",
-      "rust": "5bf4ad011f4d36f0462f5806ca62c3010b14dca279e03e02d57a5e8471b0048f",
-      "sql": "2bb29bc142e0301cf46b5f93bb65c0d85f25b261e15f4a30dfcf704fd0a80a67",
-      "r": "c9308f570a656794af7cd739399bc7c0e7797af54c03ff5cfe0aa06bcb647e32",
-      "axon": "79344d7af27b009913059346a71c16c011cbe589eece69decaccbc15a37e031a",
-      "cdl": "2f49c20e5c085ce4d6741d82bbed6c55803fdf4fd99e8a1dff05fd555e8bdb2d"
+      "python": "319ce12fa2286c150b2de7a16cba812ed778db964d4dd7f06dc4d4c1b20872eb",
+      "rust": "e037b47082e9c73262c1ee886f56ca4ff0a37adde8b8374d9e7fd0675d39b29e",
+      "sql": "424631a599d7a0b7c04e4177de6f061c6b6201f039bb97084f6f3419cd7517aa",
+      "r": "8de198336345d62a5a423c297c83e10c8de0ee305222e8951dfc61b01cd9acad",
+      "axon": "2db4112388fc54fd218123b9aa8528f5e0c8992c5ee41edafbdbdc82c6aee24b",
+      "cdl": "f1b73eb111347f165a66be08b8ea213142b88f9d461323f7ae2e9a7979463fd6"
     },
     "upstream": {
       "repository": "https://github.com/bbartling/open-fdd.git",
@@ -269,7 +269,10 @@
         "openfdd.trim-1",
         "openfdd.util-interval",
         "openfdd.util-monthly",
-        "openfdd.vlv-1"
+        "openfdd.vlv-1",
+        "openfdd.zone-co2-hi",
+        "openfdd.zone-rh",
+        "openfdd.zone-temp-sp"
       ],
       "sourceIds": [
         "oba-original",
@@ -953,6 +956,56 @@
     {
       "name": "zone_air_temperature",
       "unit": "°C",
+      "quantityKind": "temperature"
+    },
+    {
+      "name": "zone_comfort_occupancy_status",
+      "unit": "1",
+      "quantityKind": "opaque-observation"
+    },
+    {
+      "name": "zone_comfort_return_air_relative_humidity",
+      "unit": "1",
+      "quantityKind": "dimensionless"
+    },
+    {
+      "name": "zone_comfort_supply_fan_command",
+      "unit": "1",
+      "quantityKind": "numeric-signal"
+    },
+    {
+      "name": "zone_comfort_supply_fan_operating_status",
+      "unit": "1",
+      "quantityKind": "numeric-signal"
+    },
+    {
+      "name": "zone_comfort_zone_air_co2",
+      "unit": "1",
+      "quantityKind": "dimensionless"
+    },
+    {
+      "name": "zone_comfort_zone_air_relative_humidity",
+      "unit": "1",
+      "quantityKind": "dimensionless"
+    },
+    {
+      "name": "zone_comfort_zone_air_temperature",
+      "unit": "degC",
+      "quantityKind": "temperature"
+    },
+    {
+      "name": "zone_comfort_zone_air_temperature_setpoint",
+      "unit": "degC",
+      "quantityKind": "temperature"
+    },
+    {
+      "name": "zone_comfort_zone_cooling_air_temperature_setpoint",
+      "unit": "degC",
+      "quantityKind": "temperature"
+    },
+    {
+      "name": "zone_comfort_zone_heating_air_temperature_setpoint",
+      "unit": "degC",
       "quantityKind": "temperature"
     },
     {
@@ -12082,6 +12135,288 @@
         "page": "./#rules/openfdd.vlv-1",
         "definition": "./rules/openfdd.vlv-1.json",
         "vectors": "./rule-vectors/openfdd.vlv-1.json",
+        "family": "./#families/openfdd"
+      }
+    },
+    {
+      "id": "openfdd.zone-co2-hi",
+      "title": "Zone CO2 high",
+      "family": "openfdd",
+      "category": "performance",
+      "equipment": [
+        "vav",
+        "zone",
+        "heat-pump",
+        "baseboard"
+      ],
+      "summary": "x > h while occupied. Canonical ratio/seconds semantics are separately versioned from Source-unit compatibility.",
+      "revision": 1,
+      "status": "draft",
+      "requiredRoles": [
+        "zone_comfort_zone_air_co2"
+      ],
+      "optionalRoles": [
+        "zone_comfort_occupancy_status"
+      ],
+      "relatedInputs": {
+        "kind": "multi-relation",
+        "headerMatchSufficient": false,
+        "relations": [
+          "zone_frame",
+          "commissioned_binding",
+          "occupancy_or_calendar",
+          "optional_weather_frame"
+        ],
+        "note": "Headers alone cannot qualify native logical bindings, units/carriers, conditional occupancy or optional weather. Missing RH roles do not establish comfort."
+      },
+      "faultIdeas": [],
+      "verification": {
+        "python": {
+          "status": "not implemented",
+          "reason": "Global contract has no native conformance evidence.",
+          "casesPassed": 0,
+          "casesRequired": 0,
+          "reports": []
+        },
+        "rust": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 0,
+          "reports": []
+        },
+        "sql": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 0,
+          "reports": []
+        },
+        "r": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 0,
+          "reports": []
+        },
+        "axon": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 0,
+          "reports": []
+        },
+        "cdl": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 0,
+          "reports": []
+        }
+      },
+      "verifiedLanguages": [],
+      "browserExampleDeclared": false,
+      "vectorCount": 9,
+      "source": {
+        "path": "rules/openfdd/zone-co2-hi/card.yaml",
+        "sha256": "92be5b51870c650b65bf651825df3e23044fa5b1ef851ca579865135076ab069",
+        "commit": null,
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/main/rules/openfdd/zone-co2-hi/card.yaml"
+      },
+      "links": {
+        "page": "./#rules/openfdd.zone-co2-hi",
+        "definition": "./rules/openfdd.zone-co2-hi.json",
+        "vectors": "./rule-vectors/openfdd.zone-co2-hi.json",
+        "family": "./#families/openfdd"
+      }
+    },
+    {
+      "id": "openfdd.zone-rh",
+      "title": "Zone humidity band",
+      "family": "openfdd",
+      "category": "performance",
+      "equipment": [
+        "vav",
+        "zone",
+        "heat-pump",
+        "baseboard",
+        "air-handling-unit"
+      ],
+      "summary": "h < low or h > high while occupied and judged. Canonical ratio/seconds semantics are separately versioned from Source-unit compatibility.",
+      "revision": 1,
+      "status": "draft",
+      "requiredRoles": [],
+      "optionalRoles": [
+        "zone_comfort_zone_air_relative_humidity",
+        "zone_comfort_return_air_relative_humidity",
+        "zone_comfort_occupancy_status",
+        "zone_comfort_supply_fan_operating_status",
+        "zone_comfort_supply_fan_command"
+      ],
+      "relatedInputs": {
+        "kind": "multi-relation",
+        "headerMatchSufficient": false,
+        "relations": [
+          "zone_frame",
+          "commissioned_binding",
+          "occupancy_or_calendar",
+          "optional_weather_frame"
+        ],
+        "note": "Headers alone cannot qualify native logical bindings, units/carriers, conditional occupancy or optional weather. Missing RH roles do not establish comfort."
+      },
+      "faultIdeas": [],
+      "verification": {
+        "python": {
+          "status": "not implemented",
+          "reason": "Global contract has no native conformance evidence.",
+          "casesPassed": 0,
+          "casesRequired": 0,
+          "reports": []
+        },
+        "rust": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 0,
+          "reports": []
+        },
+        "sql": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 0,
+          "reports": []
+        },
+        "r": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 0,
+          "reports": []
+        },
+        "axon": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 0,
+          "reports": []
+        },
+        "cdl": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 0,
+          "reports": []
+        }
+      },
+      "verifiedLanguages": [],
+      "browserExampleDeclared": false,
+      "vectorCount": 8,
+      "source": {
+        "path": "rules/openfdd/zone-rh/card.yaml",
+        "sha256": "1d1d5a024f483b504bd6355efb7e55d4b540ed5f8ea1f1db14d355f9829af29c",
+        "commit": null,
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/main/rules/openfdd/zone-rh/card.yaml"
+      },
+      "links": {
+        "page": "./#rules/openfdd.zone-rh",
+        "definition": "./rules/openfdd.zone-rh.json",
+        "vectors": "./rule-vectors/openfdd.zone-rh.json",
+        "family": "./#families/openfdd"
+      }
+    },
+    {
+      "id": "openfdd.zone-temp-sp",
+      "title": "Zone temperature setpoint deviation",
+      "family": "openfdd",
+      "category": "performance",
+      "equipment": [
+        "vav",
+        "zone",
+        "heat-pump",
+        "baseboard"
+      ],
+      "summary": "T > cooling+tolerance or T < heating-tolerance while occupied. Canonical ratio/seconds semantics are separately versioned from Source-unit compatibility.",
+      "revision": 1,
+      "status": "draft",
+      "requiredRoles": [
+        "zone_comfort_zone_air_temperature"
+      ],
+      "optionalRoles": [
+        "zone_comfort_zone_air_temperature_setpoint",
+        "zone_comfort_zone_cooling_air_temperature_setpoint",
+        "zone_comfort_zone_heating_air_temperature_setpoint",
+        "zone_comfort_occupancy_status"
+      ],
+      "relatedInputs": {
+        "kind": "multi-relation",
+        "headerMatchSufficient": false,
+        "relations": [
+          "zone_frame",
+          "commissioned_binding",
+          "occupancy_or_calendar",
+          "optional_weather_frame"
+        ],
+        "note": "Headers alone cannot qualify native logical bindings, units/carriers, conditional occupancy or optional weather. Missing RH roles do not establish comfort."
+      },
+      "faultIdeas": [],
+      "verification": {
+        "python": {
+          "status": "not implemented",
+          "reason": "Global contract has no native conformance evidence.",
+          "casesPassed": 0,
+          "casesRequired": 0,
+          "reports": []
+        },
+        "rust": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 0,
+          "reports": []
+        },
+        "sql": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 0,
+          "reports": []
+        },
+        "r": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 0,
+          "reports": []
+        },
+        "axon": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 0,
+          "reports": []
+        },
+        "cdl": {
+          "status": "not implemented",
+          "reason": "No native implementation evidence.",
+          "casesPassed": 0,
+          "casesRequired": 0,
+          "reports": []
+        }
+      },
+      "verifiedLanguages": [],
+      "browserExampleDeclared": false,
+      "vectorCount": 10,
+      "source": {
+        "path": "rules/openfdd/zone-temp-sp/card.yaml",
+        "sha256": "eb2307dc92ae6e94f0fde55dcde1241274c511881eb73d4575a505814a41b105",
+        "commit": null,
+        "url": "https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/blob/main/rules/openfdd/zone-temp-sp/card.yaml"
+      },
+      "links": {
+        "page": "./#rules/openfdd.zone-temp-sp",
+        "definition": "./rules/openfdd.zone-temp-sp.json",
+        "vectors": "./rule-vectors/openfdd.zone-temp-sp.json",
         "family": "./#families/openfdd"
       }
     },

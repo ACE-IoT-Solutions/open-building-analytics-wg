@@ -5,7 +5,14 @@ import SourceScreeningTiming from "./SourceScreeningTiming.vue";
 defineProps<{ rule: Rule }>();
 </script>
 <template>
-  <p v-if="'condenserWaterPrimary' in rule.pipeline">
+  <p v-if="'zoneComfort' in rule.pipeline">
+    This completed batch includes the current forward hold before testing
+    confirmation, so row labels are retrospective. Positive holds through one
+    hour count; longer gaps break confirmation and the final row holds zero.
+    Unknown semantic values and conditional occupancy retain their own
+    evidence/status meanings; no browser timing calculation is performed.
+  </p>
+  <p v-else-if="'condenserWaterPrimary' in rule.pipeline">
     Source eligibility, explicit proof and forward-held samples follow the
     numbered procedure above. Read the stored traces for each hand case. This
     page performs no timing calculation or equipment-state inference.

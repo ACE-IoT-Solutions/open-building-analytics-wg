@@ -1,0 +1,25 @@
+{
+  "policyManifestSHA256": "18372b9efe1463c91d287e4a968baddf1a8e49e0ec7b53aa0ef16b9b08bf3168",
+  "rootAcceptanceReceipt": {
+    "path": "/tmp/oba-zone-three-display-policy-parent-review-20261218/receipt.json",
+    "sha256": "54e3f5d901fce422f59c96c60de51178b2b9c91f19259cc9db2d422349a6c652"
+  },
+  "importOnlySnapshotManifestSHA256": "4f03e1834d8964fc0abf5ca10f9b4ae32fcf38533f0ec894329d4dc998e5683b",
+  "changes": [
+    {
+      "path": "packages/python/src/open_building_analytics/zone_comfort/_native/canonical_zone3/plots.py",
+      "beforeSHA256": "1a4612f1f261b3ce4da2e9a37dbe70408589c07462f2464d7fe4681efb6280e8",
+      "afterSHA256": "8af84d2a13c1c16c261c890827d8bb0517b2431e70c768fd89f54fad0692beee",
+      "unifiedDiff": "--- import-only/plots.py\n+++ authored-display/plots.py\n@@ -2,6 +2,7 @@\n \n from ..zone_shared.quality import LITERALS\n from ..zone_shared.typing_helpers import numeric\n+from . import display\n \n \n def selected(frame, required):\n@@ -33,14 +34,14 @@\n     if result and not any(role in result for role in LITERALS[\"_STATUS_BOOL_ROLES\"]):\n         for role in LITERALS[\"_STATUS_BOOL_ROLES\"]:\n             if role in frame.columns and frame[role].notna().any():\n-                result[role] = frame[role]\n+                result[role] = display.signal(frame[role], role)\n                 break\n         else:\n             for role in LITERALS[\"_STATUS_CMD_FALLBACKS\"]:\n                 if role in frame.columns and frame[role].notna().any():\n-                    result[\"motor-on\"] = (\n-                        numeric(frame[role]).astype(float).fillna(0) > 0.05\n-                    ).astype(float)\n+                    result[\"motor-on\"] = display.indicator(\n+                        (numeric(frame[role]).astype(float).fillna(0) > 0.05).astype(float)\n+                    )\n                     break\n     dewpoint = \"weather_service_air_dew_point_temperature\"\n     if dewpoint not in result and any(role in result for role in LITERALS[\"_OAT_PLOT_ROLES\"]):\n"
+    },
+    {
+      "path": "packages/python/src/open_building_analytics/zone_comfort/_native/canonical_zone3/display.py",
+      "before": null,
+      "afterSHA256": "b244849ba6f11d671164f01d4addd32819000658536893d8940e10c1ed802394"
+    }
+  ],
+  "inverse": "Remove newly authored display.py and restore exact preserved import-only plots.py; all other Source5 clone payloads remain import-only inverse. Separate from prior30 private proof.",
+  "source5Unchanged": true,
+  "old27Unchanged": true,
+  "old30EpochUnchanged": true
+}

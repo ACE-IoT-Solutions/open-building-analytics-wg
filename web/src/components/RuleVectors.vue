@@ -15,8 +15,13 @@ function download(value: unknown, filename: string) {
 }
 </script>
 <template>
+  <p v-if="rule.zoneComfortPresentation">
+    Exact typed request, complete19 expected and sidecar JSON downloads appear
+    in the canonical zone comfort section. No CSV or browser-evaluated
+    substitute is manufactured.
+  </p>
   <UtilitySIVectors
-    v-if="rule.utilitySIPresentation"
+    v-else-if="rule.utilitySIPresentation"
     :presentation="rule.utilitySIPresentation"
   />
   <ChilledWaterVectors

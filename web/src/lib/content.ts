@@ -2,14 +2,33 @@ import type { Rule as GeneratedRule } from "./generated/cards";
 export type { RuleIndex } from "./generated/cards";
 
 export type Rule = GeneratedRule & {
+  zoneComfortPresentation?: {
+    profileId: string;
+    availability: string;
+    numericDomain: string;
+    readiness: string;
+    configuration: unknown;
+    parameters: {
+      name: string;
+      unit: string;
+      default: number | null;
+      description: string;
+    }[];
+    figures: { kind: string; title: string; alt: string; url: string }[];
+    examples: {
+      id: string;
+      kind: string;
+      files: { name: string; url: string; sha256: string }[];
+    }[];
+  };
   utilitySIPresentation?: {
+    figures?: { kind: string; title: string; alt: string; url: string }[];
     profileId: string;
     conformanceLevel: 1;
     coverage: string;
     historyRolesOptional: true;
     relatedInputs: string[];
     readiness: string;
-    figures?: { kind: string; title: string; alt: string; url: string }[];
     examples: {
       id: string;
       title: string;

@@ -103,3 +103,17 @@ and one recursion observation-only case. Root independently checked95 opaque pay
 all seven custody checks pass. The new process observed integer limit4300; the original124
 policy remains unobserved. Full portable stream/reference review passes without Source
 or evaluator replay. No candidate cap, refusal, implementation or capability is promoted.
+
+The [canonical zone integration checkpoint](../zone-comfort-native-20261218/README.md)
+adds three draft cards,27 unchanged independent typed vectors, three teaching pages
+and nine original diagrams. All global and named Zone capabilities remain unavailable;
+new installed qualification is still pending. The catalog now registers43 of89 Open-FDD
+identities within126 total cards, leaving46 identities. The matrix reports463 stale
+failures,224 not implemented and69 not expressible cells; no old report is restamped.
+Source/data peers verify the331-resource/68-native/72-module closure and preservation
+of123 prior cards,13,267 prior vector files and16 reports. Twelve browser combinations,
+36 SVG downloads,81 literal vector files,703 maintained Python type checks, nine metadata
+publication tests, Rust workspace strict Clippy and two metadata/preaccess regression
+tests pass. Shared resource corrections and equivalent Rust lint changes retain exact
+inverses and separate source epochs. Native artifact manufacture, default-NIM guards,
+positive physical admission, broader domains and other language coverage remain open.

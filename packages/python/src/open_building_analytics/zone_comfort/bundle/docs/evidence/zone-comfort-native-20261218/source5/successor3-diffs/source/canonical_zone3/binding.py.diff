@@ -1,0 +1,109 @@
+--- source-successor2/source/canonical_zone3/binding.py
++++ source-successor3/source/canonical_zone3/binding.py
+@@ -3,9 +3,9 @@
+ import math
+ from numbers import Real
+ import pandas as pd
+-from .catalog import OCCUPANCY, SIGNALS
+ from .errors import AdmissionError, pointer
+ from .numeric import cell
++from .role_policy import lookup, QUANTITY_UNITS
+ 
+ UNITS = frozenset(("degC", "K", "Pa", "m3/s", "W", "A", "%", "1"))
+ CONVERSIONS = {
+@@ -19,50 +19,56 @@
+ }
+ 
+ 
+-def expected_unit(role):
+-    if role in OCCUPANCY:
+-        return "1"
+-    if role in SIGNALS or "relative_humidity" in role or role == "zone_air_co2":
+-        return "1"
+-    if "temperature" in role or role in ("temp_f", "dry_bulb_f", "oat", "dp_f", "oa_dewpoint"):
+-        return "degC"
+-    return None
+-
+-
+ def validate(binding):
+     if not isinstance(binding, dict):
+         raise AdmissionError("invalid_configuration", "/binding")
+     issues = []
+     for role, row in binding.items():
++        if type(role) is not str or not role:
++            issues.append("/binding")
++            continue
+         where = pointer("binding", role)
+-        if not isinstance(role, str) or not role or not isinstance(row, dict):
++        if not isinstance(row, dict):
+             issues.append(where)
+             continue
+         if not isinstance(row.get("column"), str) or not row["column"]:
+             issues.append(where + "/column")
++        policy = lookup(role)
+         unit = row.get("unit")
+-        if unit not in UNITS or (expected_unit(role) is not None and unit != expected_unit(role)):
++        unit_valid = type(unit) is str and unit in UNITS
++        if not unit_valid:
+             issues.append(where + "/unit")
+-        carrier = row.get(
+-            "carrier", "opaque" if role in OCCUPANCY else "signal" if role in SIGNALS else "numeric"
+-        )
+-        if carrier not in ("numeric", "signal", "opaque"):
++        elif policy is not None and unit != policy["unit"]:
++            issues.append(where + "/unit")
++        default_carrier = policy["carrier"] if policy is not None else "numeric"
++        carrier = row.get("carrier", default_carrier)
++        carrier_valid = type(carrier) is str and carrier in ("numeric", "signal", "opaque")
++        if not carrier_valid:
+             issues.append(where + "/carrier")
+-        if (role in OCCUPANCY and carrier != "opaque") or (role in SIGNALS and carrier != "signal"):
++        elif policy is not None and carrier != policy["carrier"]:
+             issues.append(where + "/carrier")
+-        if carrier == "opaque" and unit != "1":
++        if carrier_valid and carrier == "opaque" and unit_valid and unit != "1":
+             issues.append(where + "/carrier")
+-        if (
+-            expected_unit(role) is not None
+-            and role not in OCCUPANCY | SIGNALS
+-            and carrier != "numeric"
+-        ):
+-            issues.append(where + "/carrier")
++        if policy is not None and "quantity" in row:
++            declared_quantity = row["quantity"]
++            if type(declared_quantity) is not str or declared_quantity != policy["quantity"]:
++                issues.append(where + "/quantity")
++        if policy is None:
++            quantity = row.get("quantity")
++            if type(quantity) is not str or quantity not in QUANTITY_UNITS:
++                issues.append(where + "/quantity")
++            elif unit_valid and unit != QUANTITY_UNITS[quantity]:
++                issues.append(where + "/unit")
++            if "qualityBounds" not in row:
++                issues.append(where + "/qualityBounds")
+         source = row.get("sourceUnit", unit)
+-        if source != unit and (source, unit) not in CONVERSIONS:
++        if "sourceUnit" in row and type(source) is not str:
+             issues.append(where + "/sourceUnit")
+-        if carrier == "opaque" and source != unit:
+-            issues.append(where + "/sourceUnit")
++        elif unit_valid and type(source) is str:
++            if source != unit and (source, unit) not in CONVERSIONS:
++                issues.append(where + "/sourceUnit")
++            if carrier_valid and carrier == "opaque" and source != unit:
++                issues.append(where + "/sourceUnit")
+         for key in ("missingValues", "qualityBounds"):
+             if key not in row:
+                 continue
+@@ -121,9 +127,8 @@
+         raise AdmissionError("invalid_input", "/frame")
+     columns, carriers, units, witness, conversion_reasons = {}, {}, {}, {}, {}
+     for role, row in binding.items():
+-        carrier = row.get(
+-            "carrier", "opaque" if role in OCCUPANCY else "signal" if role in SIGNALS else "numeric"
+-        )
++        policy = lookup(role)
++        carrier = row.get("carrier", policy["carrier"] if policy is not None else "numeric")
+         carriers[role] = carrier
+         units[role] = row["unit"]
+         column = (

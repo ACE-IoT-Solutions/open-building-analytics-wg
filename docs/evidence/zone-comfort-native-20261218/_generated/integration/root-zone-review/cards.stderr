@@ -1,0 +1,23 @@
+Traceback (most recent call last):
+  File "/private/tmp/oba-native-profiles-sql-portal-integration-20261216/scripts/validate_cards.py", line 436, in <module>
+    main()
+    ~~~~^^
+  File "/private/tmp/oba-native-profiles-sql-portal-integration-20261216/scripts/validate_cards.py", line 430, in main
+    cards, errors = validate(args.root)
+                    ~~~~~~~~^^^^^^^^^^^
+  File "/private/tmp/oba-native-profiles-sql-portal-integration-20261216/scripts/validate_cards.py", line 115, in validate
+    f"{label}: CHW aggregate: {e}" for e in validate_chilled_water(path, root)
+                                            ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/private/tmp/oba-native-profiles-sql-portal-integration-20261216/scripts/chilled_water/validate.py", line 235, in validate_card
+    validate(root, path)
+    ~~~~~~~~^^^^^^^^^^^^
+  File "/private/tmp/oba-native-profiles-sql-portal-integration-20261216/scripts/chilled_water/validate.py", line 25, in validate
+    validator("rule-card.schema.json", root).validate(card)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/oba-native-profiles-sql-portal-integration-20261216/scripts/minimum_oa/validate.py", line 75, in validator
+    resource = Resource.from_contents(value)
+  File "/private/tmp/oba-native-profiles-sql-portal-integration-20261216/.venv/lib/python3.13/site-packages/referencing/_core.py", line 215, in from_contents
+    specification = default_specification.detect(contents)
+  File "/private/tmp/oba-native-profiles-sql-portal-integration-20261216/.venv/lib/python3.13/site-packages/referencing/_core.py", line 50, in _detect_or_error
+    raise exceptions.CannotDetermineSpecification(contents)
+referencing.exceptions.CannotDetermineSpecification: {'schemaVersion': 'oba-zone-comfort-configuration-description-v1', 'profileId': 'oba-zone-comfort-si-pandas-v1', 'bindingKeys': 'Exact native logical keys, explicit published localRole->logicalBindingKey map; no prefix stripping or alias inference.', 'numericParameters': 'Finite binary64; min/max:null do not impose new caps.', 'booleanDefaults': {'require_occupied': True, 'require_operational_gates': True}, 'structuredOptions': ['occupancy_schedule', 'zone_band'], 'additionalCommissionedRoles': 'Native unknown logical roles require explicit quantity/unit/carrier/qualityBounds; no registry membership allowlist.', 'plotPolicy': 'Accepted authored plot-policy-freeze3: display-only Boolean1/+0, finitebits preserved, semanticmissing, fresh actualunit1 for signal/derivedmotor; raw witnesses/Source5 untouched.', 'nativeEquipmentKindsByRule': {'openfdd.zone-co2-hi': ['vav', 'zone_other', 'heatpump', 'baseboard'], 'openfdd.zone-rh': ['vav', 'zone_other', 'heatpump', 'baseboard', 'ahu'], 'openfdd.zone-temp-sp': ['vav', 'zone_other', 'heatpump', 'baseboard']}, 'catalogEquipmentCorrespondence': {'zone': 'zone_other', 'heat-pump': 'heatpump', 'air-handling-unit': 'ahu'}, 'equipmentSpellingPolicy': 'Correspondence is editorial only. API passes native equipment_kind unchanged; catalog category spellings are NOT accepted aliases or normalized.', 'declaredConversions': [{'sourceUnit': 'percent-RH', 'canonicalUnit': '1', 'operation': 'divide100'}, {'sourceUnit': 'ppm', 'canonicalUnit': '1', 'operation': 'divide1000000'}, {'sourceUnit': '%', 'canonicalUnit': '1', 'operation': 'divide100'}, {'sourceUnit': 'degF', 'canonicalUnit': 'degC', 'operation': 'fahrenheit'}, {'sourceUnit': 'L/s', 'canonicalUnit': 'm3/s', 'operation': 'divide1000'}, {'sourceUnit': 'kW', 'canonicalUnit': 'W', 'operation': 'multiply1000'}, {'sourceUnit': 'kPa', 'canonicalUnit': 'Pa', 'operation': 'multiply1000'}], 'errorBoundary': 'Physical availability/selector raise ZoneComfortError; optional .wire gives error{profileId,code,path,message}. Native configuration/frame errors remain returned error{code,path}, unchanged. No uniform schema or catchall is claimed.'}

@@ -114,7 +114,7 @@ fn independently_declared_numeric_storage_and_masks() {
     assert!(actual.values[1].is_none());
     assert!(matches!(actual.values[2], Some(Number::Boolean(false))));
     let unsigned: Value = serde_json::from_str("9223372036854775808").unwrap();
-    let input = series("object", &[unsigned.clone()]);
+    let input = series("object", std::slice::from_ref(&unsigned));
     let actual = Column::from_series(&input).unwrap();
     assert_eq!(actual.dtype, Dtype::Unsigned(64));
     assert!(!actual.nullable);

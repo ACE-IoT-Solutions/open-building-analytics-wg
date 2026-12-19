@@ -1,0 +1,11 @@
+The first stdlib preparation command returned exit1. This is a transcription of its tool-reported diagnostic, not a separately captured raw stderr file:
+
+```
+Traceback (most recent call last):
+  File "/tmp/oba-zone-three-configuration-description-delta-20261219/prepare.py", line 37, in <module>
+    assert list(index['files'])==assembly['resources']
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+```
+
+Original source is preserved as first-prepare.py. No overlay/before/metadata outputs were written before this assertion. Authority entries intentionally contain path/hash; assembly entries additionally contain bytes. Corrected prepare.py compares path/hash projections and independently checks actual resource bytes against assembly lengths. Corrected run stdout/stderr are saved directly as preparation.stdout/preparation.stderr (exit0).

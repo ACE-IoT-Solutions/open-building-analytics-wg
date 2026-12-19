@@ -94,6 +94,10 @@ def validate(root=ROOT):
         )
         if card["specVersion"] not in readable:
             errors.append(f"{label}: specVersion is not supported by spec compatibility")
+        if "zoneComfort" in card["pipeline"]:
+            from scripts.zone_comfort.validate import validate_card as validate_zone
+            errors.extend(f"{label}: zone: {e}" for e in validate_zone(path, root))
+            continue
         if "utilitySIAggregate" in card["pipeline"]:
             from scripts.utility_si_metadata import validate_card as validate_utility_si
 

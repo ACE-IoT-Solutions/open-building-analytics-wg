@@ -40,6 +40,7 @@ def build_agent_assets(root: Path, catalog, site):
         "chw-low-delta",
         "cw-primary",
         "utility-si",
+        "zone-comfort",
     ):
         for path in sorted((root / "spec" / directory).rglob("*")):
             if path.is_file() and path.suffix in {".json", ".md"}:

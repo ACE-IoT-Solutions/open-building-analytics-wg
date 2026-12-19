@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openbuildinganalytics.org/spec/zone-comfort/v1/request-recipe.schema.json",
+  "description": "Independent fixture constructor recipe; public API receives actual DataFrames and native logical-key config, not this JSON. Recipes do not constrain arbitrary public labels/timestamps.",
+  "type": "object",
+  "properties": {
+    "profileId": {
+      "const": "oba-zone-comfort-si-pandas-v1"
+    },
+    "ruleId": {
+      "enum": [
+        "openfdd.zone-co2-hi",
+        "openfdd.zone-rh",
+        "openfdd.zone-temp-sp"
+      ]
+    },
+    "input": {
+      "type": "object",
+      "required": [
+        "indexSeconds",
+        "rows",
+        "parameters",
+        "equipmentKind",
+        "equipmentType",
+        "pollSeconds",
+        "applyQuality",
+        "units"
+      ],
+      "properties": {
+        "indexSeconds": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "parameters": {
+          "type": "object"
+        },
+        "equipmentKind": {
+          "type": "string"
+        },
+        "equipmentType": {
+          "type": "string"
+        },
+        "pollSeconds": {
+          "type": "number"
+        },
+        "applyQuality": {
+          "type": "boolean"
+        },
+        "units": {
+          "type": "object"
+        }
+      }
+    },
+    "bindingRecipe": {
+      "type": "object",
+      "properties": {
+        "binding": {
+          "$ref": "binding.schema.json"
+        },
+        "weatherBinding": {
+          "$ref": "binding.schema.json"
+        }
+      },
+      "required": [
+        "binding"
+      ],
+      "additionalProperties": false
+    },
+    "constructor": {
+      "type": "object",
+      "required": [
+        "frameDtype",
+        "indexDtype",
+        "indexEpochUTC",
+        "indexName",
+        "typedDecoder"
+      ],
+      "properties": {
+        "indexEpochUTC": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "indexDtype": {
+          "const": "datetime64[us, UTC]"
+        }
+      }
+    }
+  },
+  "required": [
+    "profileId",
+    "ruleId",
+    "input",
+    "bindingRecipe",
+    "constructor"
+  ],
+  "additionalProperties": false
+}

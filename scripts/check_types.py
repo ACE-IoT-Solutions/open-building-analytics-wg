@@ -32,6 +32,12 @@ def main() -> int:
             # Preserve the audited upstream renderer/SQL bundle verbatim; check OBA transport.
             if relative.is_relative_to("packages/sql/openfdd_profile/upstream"):
                 continue
+            # Exact owned zone resource mirror: archived sources/actors are byte-pinned
+            # evidence, not maintained Python. Active zone modules remain checked.
+            if relative.is_relative_to(
+                "packages/python/src/open_building_analytics/zone_comfort/bundle"
+            ):
+                continue
             if "legacy" not in relative.parts:
                 paths.append(str(path.relative_to(ROOT)))
     return subprocess.run(["uv", "run", "pyrefly", "check", *sorted(paths)], cwd=ROOT).returncode

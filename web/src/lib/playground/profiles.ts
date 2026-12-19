@@ -12,7 +12,8 @@ export function nativeProfiles(cards: Rule[]): Profile[] {
         !("economizerScreening" in card.pipeline) &&
         !("vpacc" in card.pipeline) &&
         !("scheduleRuntime" in card.pipeline) &&
-        !("resetTrim" in card.pipeline),
+        !("resetTrim" in card.pipeline) &&
+        !("zoneComfort" in card.pipeline),
     )
     .map((card) => ({
       id: card.id,
@@ -41,7 +42,12 @@ export function nativeProfiles(cards: Rule[]): Profile[] {
           throw new Error(
             "Native profiles require commissioned numeric defaults.",
           );
-        return { ...parameter, default: parameter.default };
+        return {
+          ...parameter,
+          default: parameter.default,
+          min: parameter.min ?? undefined,
+          max: parameter.max ?? undefined,
+        };
       }),
     }));
 }

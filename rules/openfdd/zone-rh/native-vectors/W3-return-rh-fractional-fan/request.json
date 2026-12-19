@@ -1,0 +1,74 @@
+{
+  "profileId": "oba-zone-comfort-si-pandas-v1",
+  "ruleId": "openfdd.zone-rh",
+  "input": {
+    "indexSeconds": [
+      0,
+      300,
+      600,
+      900
+    ],
+    "indexName": null,
+    "rows": [
+      {
+        "occupancy_status": 1,
+        "return_air_relative_humidity": 0.25,
+        "supply_fan_operating_status": 0.5
+      },
+      {
+        "occupancy_status": 1,
+        "return_air_relative_humidity": 0.25,
+        "supply_fan_operating_status": 0.5
+      },
+      {
+        "occupancy_status": 1,
+        "return_air_relative_humidity": 0.25,
+        "supply_fan_operating_status": 0.5
+      },
+      {
+        "occupancy_status": 1,
+        "return_air_relative_humidity": 0.25,
+        "supply_fan_operating_status": 0.5
+      }
+    ],
+    "parameters": {},
+    "equipmentKind": "vav",
+    "equipmentType": "VAV",
+    "pollSeconds": 300,
+    "applyQuality": true,
+    "units": {
+      "occupancy_status": "opaque-occupancy",
+      "return_air_relative_humidity": "1",
+      "supply_fan_operating_status": "1"
+    },
+    "bindings": {
+      "supply_fan_operating_status": "zone_comfort_fan_status_signal"
+    }
+  },
+  "bindingRecipe": {
+    "binding": {
+      "occupancy_status": {
+        "column": "occupancy_status",
+        "unit": "1",
+        "carrier": "opaque"
+      },
+      "return_air_relative_humidity": {
+        "column": "return_air_relative_humidity",
+        "unit": "1",
+        "carrier": "numeric"
+      },
+      "supply_fan_operating_status": {
+        "column": "supply_fan_operating_status",
+        "unit": "1",
+        "carrier": "signal"
+      }
+    }
+  },
+  "constructor": {
+    "frameDtype": "object per literal column",
+    "indexDtype": "datetime64[us, UTC]",
+    "indexEpochUTC": "1970-01-01T00:00:00Z",
+    "indexName": null,
+    "typedDecoder": "number.float64Bits->binary64; string.value->exact Unicode; no blanket float coercion"
+  }
+}

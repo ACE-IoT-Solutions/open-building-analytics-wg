@@ -11,7 +11,7 @@ PROFILES = {
     "condenser_water": (
         "bundled-condenser-water",
         "cw-apr-1",
-        "a66119a0073c972b0e2b905291a6629fe82edf1cb2fd2635b86530f7e4f7564f",
+        "e71ba69a8b7dc376b9e640ec5d4437c59123b463f6f874908881009df8fe82f2",
     ),
     "minimum_oa": (
         "bundled-minimum-oa",
@@ -21,7 +21,7 @@ PROFILES = {
     "chilled_water": (
         "bundled-chilled-water",
         "chw-1",
-        "aa74e93952d0f1b48ce6e8878969ba12fd30f2d3cc7152fa9f5ee713a4e7d130",
+        "04a8b9d7969782424d673d2d24dff0c1fda03907663648be5ba2e70779a7d625",
     ),
 }
 
@@ -62,6 +62,7 @@ class CustomBuildHook(BuildHookInterface):
             )
             includes[str(card)] = destination
         self.bundle_utility_si(package, repository, source_layout, includes)
+        bundle_zone_comfort(package, includes, self.target_name)
         for module, (bundled, slug, pinned) in PROFILES.items():
             self.bundle_profile(
                 package, repository, source_layout, rules, includes, module, bundled, slug, pinned
@@ -162,3 +163,66 @@ class CustomBuildHook(BuildHookInterface):
 
     def finalize(self, version: str, build_data: dict, artifact_path: str) -> None:
         self._oa_resource_stage.cleanup()
+
+
+def bundle_zone_comfort(package, includes, target_name):
+    module = package / "src/open_building_analytics/zone_comfort"
+    assembly = json.loads((module / "source/_generated/assembly.json").read_bytes())
+    if module.is_symlink() or module.parent.is_symlink():
+        raise RuntimeError("Aliased zone source package/module anchor")
+    bundle = module / "bundle"
+    if bundle.is_symlink() or not bundle.is_dir():
+        raise RuntimeError("Missing own zone-comfort bundle")
+    seen = set()
+    for item in assembly["resources"]:
+        relative = Path(item["path"])
+        if relative.is_absolute() or ".." in relative.parts or item["path"] in seen:
+            raise RuntimeError("Invalid zone resource membership")
+        seen.add(item["path"])
+        source = bundle / relative
+        current = bundle
+        for part in relative.parts:
+            current = current / part
+            if current.is_symlink():
+                raise RuntimeError("Borrowed zone resource symlink")
+        if hashlib.sha256(source.read_bytes()).hexdigest() != item["sha256"]:
+            raise RuntimeError("Zone resource byte drift")
+        prefix = "src/" if target_name == "sdist" else ""
+        includes[str(source)] = (
+            prefix + "open_building_analytics/zone_comfort/bundle/" + relative.as_posix()
+        )
+    for card in assembly["physicalCards"]:
+        origin = bundle / card["path"]
+        suffix = card["path"].removeprefix("rules/")
+        destination = (
+            "bundled-cards/" if target_name == "sdist" else "open_building_analytics/data/"
+        ) + suffix
+        duplicates = [name for name, dest in includes.items() if dest == destination]
+        if duplicates:
+            if any(Path(name).read_bytes() != origin.read_bytes() for name in duplicates):
+                raise RuntimeError("Conflicting physical zone card destinations")
+        else:
+            includes[str(origin)] = destination
+
+    # Explicit closed source metadata/module membership; compiled caches are not artifact source.
+    for name in assembly["moduleMembership"]:
+        relative = Path(name)
+        if (
+            relative.is_absolute()
+            or ".." in relative.parts
+            or "__pycache__" in relative.parts
+            or relative.suffix in (".pyc", ".pyo")
+        ):
+            raise RuntimeError("Invalid zone module membership")
+        source = module / relative
+        current = module
+        for part in relative.parts:
+            current = current / part
+            if current.is_symlink():
+                raise RuntimeError("Borrowed zone module component")
+        if not source.is_file():
+            raise RuntimeError("Missing zone module member")
+        prefix = "src/" if target_name == "sdist" else ""
+        includes[str(source)] = (
+            prefix + "open_building_analytics/zone_comfort/" + relative.as_posix()
+        )

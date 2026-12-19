@@ -1,0 +1,7330 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openbuildinganalytics.org/spec/zone-comfort/v1/binding.schema.json",
+  "description": "Metadata projection of native logical-key binding. Full numeric finiteness/source-unit-pair semantics stay in native validation; unknown commissioned roles remain allowed with explicit quantity and bounds. This is not a raw DataFrame JSON ingress.",
+  "type": "object",
+  "properties": {
+    "zone_air_co2": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "1"
+            },
+            "carrier": {
+              "const": "numeric"
+            }
+          }
+        }
+      ]
+    },
+    "zone_air_relative_humidity": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "1"
+            },
+            "carrier": {
+              "const": "numeric"
+            }
+          }
+        }
+      ]
+    },
+    "return_air_relative_humidity": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "1"
+            },
+            "carrier": {
+              "const": "numeric"
+            }
+          }
+        }
+      ]
+    },
+    "zone_air_temperature": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "degC"
+            },
+            "carrier": {
+              "const": "numeric"
+            }
+          }
+        }
+      ]
+    },
+    "zone_air_temperature_setpoint": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "degC"
+            },
+            "carrier": {
+              "const": "numeric"
+            }
+          }
+        }
+      ]
+    },
+    "zone_cooling_air_temperature_setpoint": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "degC"
+            },
+            "carrier": {
+              "const": "numeric"
+            }
+          }
+        }
+      ]
+    },
+    "zone_heating_air_temperature_setpoint": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "degC"
+            },
+            "carrier": {
+              "const": "numeric"
+            }
+          }
+        }
+      ]
+    },
+    "occupancy_status": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "1"
+            },
+            "carrier": {
+              "const": "opaque"
+            }
+          }
+        }
+      ]
+    },
+    "supply_fan_operating_status": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "1"
+            },
+            "carrier": {
+              "const": "signal"
+            }
+          }
+        }
+      ]
+    },
+    "supply_fan_command": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "1"
+            },
+            "carrier": {
+              "const": "signal"
+            }
+          }
+        }
+      ]
+    },
+    "pump_operating_status": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "1"
+            },
+            "carrier": {
+              "const": "signal"
+            }
+          }
+        }
+      ]
+    },
+    "chilled_water_pump_operating_status": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "1"
+            },
+            "carrier": {
+              "const": "signal"
+            }
+          }
+        }
+      ]
+    },
+    "hw-pump-status": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "1"
+            },
+            "carrier": {
+              "const": "signal"
+            }
+          }
+        }
+      ]
+    },
+    "chiller_operating_status": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "1"
+            },
+            "carrier": {
+              "const": "signal"
+            }
+          }
+        }
+      ]
+    },
+    "compressor_operating_status": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "1"
+            },
+            "carrier": {
+              "const": "signal"
+            }
+          }
+        }
+      ]
+    },
+    "chiller_electric_current": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "A"
+            },
+            "carrier": {
+              "const": "numeric"
+            }
+          }
+        }
+      ]
+    },
+    "chiller_electric_power": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "W"
+            },
+            "carrier": {
+              "const": "numeric"
+            }
+          }
+        }
+      ]
+    },
+    "chilled_water_volume_flow_rate": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "m3/s"
+            },
+            "carrier": {
+              "const": "numeric"
+            }
+          }
+        }
+      ]
+    },
+    "pump-cmd": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "1"
+            },
+            "carrier": {
+              "const": "signal"
+            }
+          }
+        }
+      ]
+    },
+    "chilled_water_pump_command": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "1"
+            },
+            "carrier": {
+              "const": "signal"
+            }
+          }
+        }
+      ]
+    },
+    "hw-pump-cmd": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "1"
+            },
+            "carrier": {
+              "const": "signal"
+            }
+          }
+        }
+      ]
+    },
+    "equipment-enable": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "1"
+            },
+            "carrier": {
+              "const": "signal"
+            }
+          }
+        }
+      ]
+    },
+    "outdoor_air_intake_damper_position_command": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "%"
+            },
+            "carrier": {
+              "const": "numeric"
+            }
+          }
+        }
+      ]
+    },
+    "cooling_valve_position_command": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "%"
+            },
+            "carrier": {
+              "const": "numeric"
+            }
+          }
+        }
+      ]
+    },
+    "heating_valve_position_command": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "%"
+            },
+            "carrier": {
+              "const": "numeric"
+            }
+          }
+        }
+      ]
+    },
+    "terminal_unit_heating_valve_position_command": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "%"
+            },
+            "carrier": {
+              "const": "numeric"
+            }
+          }
+        }
+      ]
+    },
+    "outdoor_air_intake_temperature": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "degC"
+            },
+            "carrier": {
+              "const": "numeric"
+            }
+          }
+        }
+      ]
+    },
+    "weather_service_air_temperature": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "degC"
+            },
+            "carrier": {
+              "const": "numeric"
+            }
+          }
+        }
+      ]
+    },
+    "weather_service_air_relative_humidity": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "1"
+            },
+            "carrier": {
+              "const": "numeric"
+            }
+          }
+        }
+      ]
+    },
+    "weather_service_air_dew_point_temperature": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "degC"
+            },
+            "carrier": {
+              "const": "numeric"
+            }
+          }
+        }
+      ]
+    },
+    "weather_service_air_wet_bulb_temperature": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "degC"
+            },
+            "carrier": {
+              "const": "numeric"
+            }
+          }
+        }
+      ]
+    },
+    "discharge_air_temperature": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "degC"
+            },
+            "carrier": {
+              "const": "numeric"
+            }
+          }
+        }
+      ]
+    },
+    "mixed_air_temperature": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "degC"
+            },
+            "carrier": {
+              "const": "numeric"
+            }
+          }
+        }
+      ]
+    },
+    "return_air_temperature": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "degC"
+            },
+            "carrier": {
+              "const": "numeric"
+            }
+          }
+        }
+      ]
+    },
+    "supply_chilled_water_temperature": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "degC"
+            },
+            "carrier": {
+              "const": "numeric"
+            }
+          }
+        }
+      ]
+    },
+    "return_chilled_water_temperature": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "degC"
+            },
+            "carrier": {
+              "const": "numeric"
+            }
+          }
+        }
+      ]
+    },
+    "supply_hot_water_temperature": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "degC"
+            },
+            "carrier": {
+              "const": "numeric"
+            }
+          }
+        }
+      ]
+    },
+    "return_hot_water_temperature": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "degC"
+            },
+            "carrier": {
+              "const": "numeric"
+            }
+          }
+        }
+      ]
+    },
+    "discharge_air_volume_flow_rate": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "m3/s"
+            },
+            "carrier": {
+              "const": "numeric"
+            }
+          }
+        }
+      ]
+    },
+    "discharge_air_static_pressure": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "Pa"
+            },
+            "carrier": {
+              "const": "numeric"
+            }
+          }
+        }
+      ]
+    },
+    "chilled_water_pressure_delta": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "Pa"
+            },
+            "carrier": {
+              "const": "numeric"
+            }
+          }
+        }
+      ]
+    },
+    "damper_position": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "%"
+            },
+            "carrier": {
+              "const": "numeric"
+            }
+          }
+        }
+      ]
+    },
+    "boiler_operating_status": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "1"
+            },
+            "carrier": {
+              "const": "signal"
+            }
+          }
+        }
+      ]
+    },
+    "operating_mode_status": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "1"
+            },
+            "carrier": {
+              "const": "signal"
+            }
+          }
+        }
+      ]
+    },
+    "cooling_tower_fan_command": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "1"
+            },
+            "carrier": {
+              "const": "signal"
+            }
+          }
+        }
+      ]
+    },
+    "return_fan_command": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "1"
+            },
+            "carrier": {
+              "const": "signal"
+            }
+          }
+        }
+      ]
+    },
+    "occ_mode": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "1"
+            },
+            "carrier": {
+              "const": "opaque"
+            }
+          }
+        }
+      ]
+    },
+    "occ-mode": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "1"
+            },
+            "carrier": {
+              "const": "opaque"
+            }
+          }
+        }
+      ]
+    },
+    "web_oa_temp": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "degC"
+            },
+            "carrier": {
+              "const": "numeric"
+            }
+          }
+        }
+      ]
+    },
+    "web_outside_air_temp": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "degC"
+            },
+            "carrier": {
+              "const": "numeric"
+            }
+          }
+        }
+      ]
+    },
+    "outside_air_temp_f": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "degC"
+            },
+            "carrier": {
+              "const": "numeric"
+            }
+          }
+        }
+      ]
+    },
+    "temperature_2m": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "degC"
+            },
+            "carrier": {
+              "const": "numeric"
+            }
+          }
+        }
+      ]
+    },
+    "temp_f": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "degC"
+            },
+            "carrier": {
+              "const": "numeric"
+            }
+          }
+        }
+      ]
+    },
+    "dry_bulb_f": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "degC"
+            },
+            "carrier": {
+              "const": "numeric"
+            }
+          }
+        }
+      ]
+    },
+    "oat": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "degC"
+            },
+            "carrier": {
+              "const": "numeric"
+            }
+          }
+        }
+      ]
+    },
+    "dewpoint_2m": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "degC"
+            },
+            "carrier": {
+              "const": "numeric"
+            }
+          }
+        }
+      ]
+    },
+    "dew_point_f": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "degC"
+            },
+            "carrier": {
+              "const": "numeric"
+            }
+          }
+        }
+      ]
+    },
+    "dewpoint_f": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "degC"
+            },
+            "carrier": {
+              "const": "numeric"
+            }
+          }
+        }
+      ]
+    },
+    "oa_dewpoint": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "degC"
+            },
+            "carrier": {
+              "const": "numeric"
+            }
+          }
+        }
+      ]
+    },
+    "dp_f": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "degC"
+            },
+            "carrier": {
+              "const": "numeric"
+            }
+          }
+        }
+      ]
+    },
+    "relative_humidity_2m": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "1"
+            },
+            "carrier": {
+              "const": "numeric"
+            }
+          }
+        }
+      ]
+    },
+    "rh": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "1"
+            },
+            "carrier": {
+              "const": "numeric"
+            }
+          }
+        }
+      ]
+    },
+    "humidity": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "1"
+            },
+            "carrier": {
+              "const": "numeric"
+            }
+          }
+        }
+      ]
+    },
+    "outside_air_humidity": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "1"
+            },
+            "carrier": {
+              "const": "numeric"
+            }
+          }
+        }
+      ]
+    },
+    "oa_rh": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "degC",
+                "K",
+                "Pa",
+                "m3/s",
+                "W",
+                "A",
+                "%",
+                "1"
+              ]
+            },
+            "sourceUnit": {
+              "type": "string"
+            },
+            "carrier": {
+              "enum": [
+                "numeric",
+                "signal",
+                "opaque"
+              ]
+            },
+            "quantity": {
+              "enum": [
+                "temperature",
+                "temperature-difference",
+                "pressure",
+                "volume-flow",
+                "power",
+                "current",
+                "percent",
+                "dimensionless",
+                "relative-humidity",
+                "numeric-signal",
+                "opaque-observation"
+              ]
+            },
+            "missingValues": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "qualityBounds": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "column",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "carrier": {
+                    "const": "opaque"
+                  }
+                },
+                "required": [
+                  "carrier"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "unit": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "unit": {
+              "const": "1"
+            },
+            "carrier": {
+              "const": "numeric"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "additionalProperties": {
+    "allOf": [
+      {
+        "type": "object",
+        "properties": {
+          "column": {
+            "type": "string",
+            "minLength": 1
+          },
+          "unit": {
+            "enum": [
+              "degC",
+              "K",
+              "Pa",
+              "m3/s",
+              "W",
+              "A",
+              "%",
+              "1"
+            ]
+          },
+          "sourceUnit": {
+            "type": "string"
+          },
+          "carrier": {
+            "enum": [
+              "numeric",
+              "signal",
+              "opaque"
+            ]
+          },
+          "quantity": {
+            "enum": [
+              "temperature",
+              "temperature-difference",
+              "pressure",
+              "volume-flow",
+              "power",
+              "current",
+              "percent",
+              "dimensionless",
+              "relative-humidity",
+              "numeric-signal",
+              "opaque-observation"
+            ]
+          },
+          "missingValues": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "qualityBounds": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "required": [
+          "column",
+          "unit"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "carrier": {
+                  "const": "opaque"
+                }
+              },
+              "required": [
+                "carrier"
+              ]
+            },
+            "then": {
+              "properties": {
+                "unit": {
+                  "const": "1"
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "required": [
+          "quantity",
+          "qualityBounds"
+        ]
+      }
+    ]
+  }
+}

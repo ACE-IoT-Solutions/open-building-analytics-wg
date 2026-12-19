@@ -1,0 +1,26 @@
+--- unchanged-source/pandas_zone3_full/gates.py
++++ canonical/gates.py
+@@ -1,4 +1,4 @@
+-"""Zone conditional gate owner; no sensor-sweep proof gate is borrowed."""
++"""Canonical conditional gates, direct seconds, no global run proof."""
+ 
+ import numpy as np
+ import pandas as pd
+@@ -14,7 +14,7 @@
+         active_sample_count=int(len(frame)),
+         active_coverage_pct=100.0,
+     )
+-    require = bool(int(float(parameters.get("require_operational_gate", 1))))
++    require = parameters["require_operational_gates"]
+     if not enabled or not require:
+         meta["gate_source"] = "disabled"
+         return pd.Series(True, index=frame.index), meta
+@@ -22,7 +22,7 @@
+     if source.startswith("ungated"):
+         meta["gate_source"] = source
+         return pd.Series(True, index=frame.index), meta
+-    delay = float(parameters.get("startup_delay_min", 0.0)) * 60.0
++    delay = parameters["startup_seconds"]
+     if delay <= 0:
+         active = active.fillna(False)
+     else:

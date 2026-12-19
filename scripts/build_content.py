@@ -45,6 +45,8 @@ def build():
         vectors = []
         for case in sorted(path.parent.glob("vectors/*/case.json")):
             case_data = json.loads(case.read_text())
+            if "zoneComfort" in card["pipeline"]:
+                continue  # Dedicated typed JSON branch; never generic CSV.
             if "utilitySIAggregate" in card["pipeline"]:
                 # Request/aggregate examples are published below, never read as CSV/series.
                 continue
@@ -114,6 +116,9 @@ def build():
             "notes": notes.read_text() if notes.exists() else "",
             "notesSourcePath": notes.relative_to(ROOT).as_posix(),
         }
+        if "zoneComfort" in card["pipeline"]:
+            from scripts.zone_comfort.presentation import presentation as zone_presentation
+            payload["zoneComfortPresentation"] = zone_presentation(ROOT, path, public_files)
         if "utilitySIAggregate" in card["pipeline"]:
             payload["utilitySIPresentation"] = utility_presentation(path, public_files)
             code["sql"] = (

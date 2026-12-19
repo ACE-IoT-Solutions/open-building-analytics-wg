@@ -98,6 +98,8 @@ def build_catalog(root: Path, matrix: dict[str, Any] | None = None):
             raise ValueError(f"{identifier}: required role is not in the role registry")
         cases = []
         for case_path in sorted(path.parent.glob("vectors/*/case.json")):
+            if "zoneComfort" in card["pipeline"]:
+                continue  # Dedicated typed links; no generic CSV/title access.
             if "utilitySIAggregate" in card["pipeline"]:
                 cases.append(utility_case(case_path, identifier))
                 continue
@@ -126,6 +128,9 @@ def build_catalog(root: Path, matrix: dict[str, Any] | None = None):
                     },
                 }
             )
+        if "zoneComfort" in card["pipeline"]:
+            from scripts.zone_comfort.presentation import catalog_cases
+            cases = catalog_cases(root, path)
         entry = {
             key: card[key]
             for key in [
@@ -159,6 +164,10 @@ def build_catalog(root: Path, matrix: dict[str, Any] | None = None):
                 if "utilitySIAggregate" in card["pipeline"]
                 else {}
             ),
+            **({"relatedInputs": {"kind":"multi-relation","headerMatchSufficient":False,
+                "relations":["zone_frame","commissioned_binding","occupancy_or_calendar","optional_weather_frame"],
+                "note":"Headers alone cannot qualify native logical bindings, units/carriers, conditional occupancy or optional weather. Missing RH roles do not establish comfort."}}
+                if "zoneComfort" in card["pipeline"] else {}),
             faultIdeas=[
                 idea["faultIdea"]
                 for idea in crosswalk

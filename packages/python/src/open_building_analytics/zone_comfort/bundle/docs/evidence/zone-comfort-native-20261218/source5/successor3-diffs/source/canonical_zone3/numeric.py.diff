@@ -1,0 +1,15 @@
+--- source-successor2/source/canonical_zone3/numeric.py
++++ source-successor3/source/canonical_zone3/numeric.py
+@@ -40,8 +40,11 @@
+             codes.append(code)
+         diagnostics[role] = frame[role].copy()
+         reasons[role] = pd.Series(codes, index=frame.index, dtype=object)
++        preserved_boolean = carrier == "signal" and any(
++            isinstance(value, (bool, np.bool_)) for value in values
++        )
+         result[role] = pd.Series(
+-            values, index=frame.index, dtype=object if carrier == "signal" else "float64", name=role
++            values, index=frame.index, dtype=object if preserved_boolean else "float64", name=role
+         )
+     result.attrs.update(frame.attrs)
+     result.attrs["_canonical_original_carriers"] = diagnostics

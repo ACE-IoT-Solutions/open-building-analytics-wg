@@ -1,0 +1,313 @@
+{
+  "id": "openfdd.zone-rh",
+  "family": "openfdd",
+  "title": "Zone humidity band",
+  "revision": 1,
+  "status": "draft",
+  "specVersion": "0.7.0",
+  "sources": [
+    {
+      "id": "openfdd-5.1.0",
+      "locator": "16b34032255f76fc4ff527c094c1b63f6f7085bd: open_fdd/rules/cookbook_catalog.py and runner.py; pinned native Source compatibility is separate.",
+      "basis": "open-source-code"
+    },
+    {
+      "id": "oba-original",
+      "locator": "Direct SI/seconds proposal, independent canonical HAND21 plus6 whole-result supplements and separately acquired weather formulas.",
+      "basis": "oba-original"
+    }
+  ],
+  "derivedFrom": [
+    "OpenFDD zone comfort Source profile16b34032"
+  ],
+  "variants": [],
+  "licenceNote": "MIT code; educational reference screening, not commissioned controls.",
+  "equipment": [
+    "vav",
+    "zone",
+    "heat-pump",
+    "baseboard",
+    "air-handling-unit"
+  ],
+  "category": "performance",
+  "applicability": {
+    "operatingStates": [
+      "Explicit conditional occupancy; equipment operating-status proof is exempt."
+    ],
+    "requiredGates": [
+      "Commissioned zone/equipment boundary and column/unit/carrier binding.",
+      "Occupied evidence or pinned calendar semantics; missing/unavailable outcomes remain distinct."
+    ],
+    "limitations": "Educational screening only; missing RH may PASS without comfort proof. No installed/default/public availability or arbitrary domain/provider equivalence is established."
+  },
+  "roles": {
+    "required": [],
+    "optional": [
+      {
+        "name": "zone_comfort_zone_air_relative_humidity",
+        "unit": "1",
+        "quantityKind": "dimensionless"
+      },
+      {
+        "name": "zone_comfort_return_air_relative_humidity",
+        "unit": "1",
+        "quantityKind": "dimensionless"
+      },
+      {
+        "name": "zone_comfort_occupancy_status",
+        "unit": "1",
+        "quantityKind": "opaque-observation"
+      },
+      {
+        "name": "zone_comfort_supply_fan_operating_status",
+        "unit": "1",
+        "quantityKind": "numeric-signal"
+      },
+      {
+        "name": "zone_comfort_supply_fan_command",
+        "unit": "1",
+        "quantityKind": "numeric-signal"
+      }
+    ]
+  },
+  "parameters": [
+    {
+      "name": "confirm_seconds",
+      "unit": "s",
+      "default": 300.0,
+      "description": "Direct seconds, no minutes roundtrip.",
+      "label": "confirm_seconds",
+      "defaultSource": "oba-original",
+      "min": null,
+      "max": null,
+      "domain": "finite-binary64",
+      "kind": "number"
+    },
+    {
+      "name": "startup_seconds",
+      "unit": "s",
+      "default": 0.0,
+      "description": "Direct seconds, no global run proof.",
+      "label": "startup_seconds",
+      "defaultSource": "oba-original",
+      "min": null,
+      "max": null,
+      "domain": "finite-binary64",
+      "kind": "number"
+    },
+    {
+      "name": "minimum_active_coverage_pct",
+      "unit": "%",
+      "default": 5.0,
+      "description": "Conditional occupancy coverage threshold.",
+      "label": "minimum_active_coverage_pct",
+      "defaultSource": "oba-original",
+      "min": null,
+      "max": null,
+      "domain": "finite-binary64",
+      "kind": "number"
+    },
+    {
+      "name": "min_valid_coverage",
+      "unit": "1",
+      "default": 0.5,
+      "description": "Quality confidence annotation threshold.",
+      "label": "min_valid_coverage",
+      "defaultSource": "oba-original",
+      "min": null,
+      "max": null,
+      "domain": "finite-binary64",
+      "kind": "number"
+    },
+    {
+      "name": "rh_low_ratio",
+      "unit": "1",
+      "default": 0.3,
+      "description": "Direct canonical literal; no Source percent/ppm predicate conversion.",
+      "label": "rh_low_ratio",
+      "defaultSource": "oba-original",
+      "min": null,
+      "max": null,
+      "domain": "finite-binary64",
+      "kind": "number"
+    },
+    {
+      "name": "rh_high_ratio",
+      "unit": "1",
+      "default": 0.6,
+      "description": "Direct canonical literal; no Source percent/ppm predicate conversion.",
+      "label": "rh_high_ratio",
+      "defaultSource": "oba-original",
+      "min": null,
+      "max": null,
+      "domain": "finite-binary64",
+      "kind": "number"
+    }
+  ],
+  "logic": {
+    "kind": "procedural",
+    "steps": [
+      "Validate explicit bindings and build finite/unknown semantic numeric view independently of optional physical quality cleanup.",
+      "Preserve reachable weather/calendar/quality order and conditional occupancy gates. No global equipment run proof.",
+      "h < low or h > high while occupied and judged",
+      "Use direct-second confirmation and completed forward holds; preserve last-row zero time and irregular index behavior.",
+      "Return complete19 with actual typed masks/index/numeric plots; missing/off outcomes retain their pinned branches, and a missing-RH PASS is not comfort proof."
+    ],
+    "cdlReason": "Complete native pipeline contains typed calendar/quality/weather/plot stages; no CDL implementation is admitted."
+  },
+  "math": {
+    "latex": "O\\land J\\land((r<L)\\lor(r>H))",
+    "symbols": [
+      {
+        "symbol": "O",
+        "meaning": "Modeled occupied gate from the explicit opaque point/calendar contract.",
+        "unit": "1"
+      },
+      {
+        "symbol": "r",
+        "meaning": "Zone RH where known; otherwise return-air RH. Both are ratios.",
+        "unit": "1"
+      },
+      {
+        "symbol": "J",
+        "meaning": "Zone RH known, or proven-on fractional fan status with per-cell command fallback.",
+        "unit": "1"
+      },
+      {
+        "symbol": "L",
+        "meaning": "Low ratio threshold.",
+        "unit": "1",
+        "parameter": "rh_low_ratio"
+      },
+      {
+        "symbol": "H",
+        "meaning": "High ratio threshold.",
+        "unit": "1",
+        "parameter": "rh_high_ratio"
+      }
+    ]
+  },
+  "pipeline": {
+    "zoneComfort": {
+      "policyId": "oba-zone-comfort-si-pandas-v1",
+      "ruleId": "openfdd.zone-rh"
+    }
+  },
+  "outputs": {
+    "kind": "zone-comfort-complete-result",
+    "schema": "zone-comfort/v1/result.schema.json",
+    "fields": [
+      "rule_id",
+      "equipment_id",
+      "status",
+      "applicable",
+      "site_id",
+      "building_id",
+      "equipment_type",
+      "missing_roles",
+      "fault_hours",
+      "fault_pct",
+      "sample_count",
+      "fault_sample_count",
+      "metrics",
+      "debug",
+      "notes",
+      "raw_fault",
+      "confirmed_fault",
+      "plot_series",
+      "params_fingerprint"
+    ]
+  },
+  "summary": "h < low or h > high while occupied and judged. Canonical ratio/seconds semantics are separately versioned from Source-unit compatibility.",
+  "whyItMatters": "Persistent zone comfort deviations can reveal sensor, ventilation or control problems; interpretation needs commissioning context.",
+  "likelyCauses": [
+    "Input or binding error",
+    "Unmet zone demand",
+    "Control or equipment limitation"
+  ],
+  "falsePositiveNotes": [
+    "Unoccupied/off/missing states must not become healthy or faulty operating evidence.",
+    "Source-unit profile comparisons and canonical SI qualification are different scopes."
+  ],
+  "figures": [
+    {
+      "kind": "equipment",
+      "path": "figures/equipment.json"
+    },
+    {
+      "kind": "logic",
+      "path": "figures/logic.json"
+    },
+    {
+      "kind": "timing",
+      "path": "figures/timing.json"
+    }
+  ],
+  "workedExample": "fault",
+  "implementations": {
+    "python": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "Source-only canonical draft; installed canonical conformance remains pending.",
+      "profiles": {
+        "oba-zone-comfort-si-pandas-v1": {
+          "schemaVersion": "oba-profile-capability-v3",
+          "profileId": "oba-zone-comfort-si-pandas-v1",
+          "outputContractId": "oba-zone-comfort-complete19-typed-v1",
+          "conformanceLevel": 2,
+          "status": "not_implemented",
+          "path": null,
+          "authorityId": "oba-zone-comfort-independent-hand-20261218-v1",
+          "membershipManifest": {
+            "path": "spec/evaluation-profiles/_generated/zone-comfort-v1.json",
+            "sha256": "82f46f2c32014cb9eddeeeb4846c1f7a6215a2e77e2b1235120bbc546c4832aa"
+          },
+          "seriesSemantics": "source-screening-booleans"
+        }
+      }
+    },
+    "rust": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "Source-only canonical draft; installed canonical conformance remains pending."
+    },
+    "sql": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "Source-only canonical draft; installed canonical conformance remains pending."
+    },
+    "r": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "Source-only canonical draft; installed canonical conformance remains pending."
+    },
+    "axon": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "Source-only canonical draft; installed canonical conformance remains pending."
+    },
+    "cdl": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "Source-only canonical draft; installed canonical conformance remains pending."
+    }
+  },
+  "reviewers": [],
+  "nextChecks": [
+    "Independent source/schema/role/teaching review",
+    "Default-unavailable and installed artifact qualification under separate GO",
+    "Shared-authority inverse recut and current profile report admission"
+  ]
+}

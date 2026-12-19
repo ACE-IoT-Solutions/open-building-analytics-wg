@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import hashlib
+import json
 
 ROOT = Path(__file__).resolve().parents[1]
 EXCLUDED = {
@@ -51,13 +52,13 @@ def generated_szvav_public_literal(relative: Path) -> bool:
     )
 
 
-# Generated0.7 metadata, including the exact two-role utility addition and closed
-# aggregate schema branch. Their whole-document witnesses and foreign inverses are
-# archived in docs/evidence/utility-si-canonical-integration-20261218/_generated.
-# Exact reviewed bytes only; authored generators remain checked.
+# Exact shared generated metadata after the closed utility and Zone3 additions.
+# Zone3 role/schema preimages, postimages and whole foreign inverses are retained in
+# docs/evidence/zone-comfort-native-20261218/shared-inverse. Rust sync and the public
+# role mirror receive these same bytes. Authored generators remain length-checked.
 CW_METADATA = {
-    "spec/rule-card.schema.json": "b77be9a0388de9e59f72de80f95ad9e4ca2b58225cd580dc2f0f34b1cc562b21",
-    "spec/roles/oba-roles.json": "0c9e5aefe3cad878087a08b7d325fee79379d4f01cdd1803a75233bc33a26f56",
+    "spec/rule-card.schema.json": "2be77a9b593243eb8125e8904fc4d0a0d40a3a95129563a6d51cf45115f0938e",
+    "spec/roles/oba-roles.json": "4032a1646de94791dc5fe5576f53cbe3874d302d2e8ef79875f820686a688769",
 }
 
 
@@ -78,8 +79,44 @@ def generated_cw_metadata(path: Path, relative: Path) -> bool:
     )
 
 
+ZONE_LITERAL_REGISTRY = (
+    "docs/evidence/zone-comfort-native-20261218/_generated/file-length-literals.json"
+)
+ZONE_LITERAL_REGISTRY_SHA = "368762762ef051963fe4d8b4297b06d3b202023c6900c1bbfc6f06bc0ad9a71a"
+
+
+def zone_literal_hashes() -> dict[str, str]:
+    """Only the pinned serialized/witness files; source and generators stay checked."""
+    body = (ROOT / ZONE_LITERAL_REGISTRY).read_bytes()
+    if hashlib.sha256(body).hexdigest() != ZONE_LITERAL_REGISTRY_SHA:
+        raise ValueError("Zone3 file-length literal registry changed")
+    registry = json.loads(body)
+    rows = registry["files"]
+    result = {row["path"]: row["sha256"] for row in rows}
+    if len(rows) != 39 or len(result) != 39:
+        raise ValueError("Zone3 file-length literal membership differs")
+    return result
+
+
+def generated_zone_literal(path: Path, relative: Path, literals: dict[str, str]) -> bool:
+    name = relative.as_posix()
+    # Agent assets publish exact copies of the four pinned generated zone schemas/maps.
+    # Unlisted paths or bytes still receive the ordinary authored-source limit.
+    if name.startswith("web/public/spec/zone-comfort/v1/"):
+        name = name.removeprefix("web/public/")
+    expected = literals.get(name)
+    return bool(
+        expected and path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == expected
+    )
+
+
 def main() -> int:
     failures = []
+    try:
+        zone_literals = zone_literal_hashes()
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        failures.append(f"Zone3 pinned literal registry: {error}")
+        zone_literals = {}
     for path in ROOT.rglob("*"):
         relative = path.relative_to(ROOT)
         if any(part in EXCLUDED for part in relative.parts):
@@ -131,6 +168,7 @@ def main() -> int:
             # Exact fourteen IDs/paths only; generators, prose and schemas stay checked.
             or generated_szvav_public_literal(relative)
             or generated_cw_metadata(path, relative)
+            or generated_zone_literal(path, relative, zone_literals)
             # Byte-exact copy of this one 527-line independent CHW request. The
             # closed CHW validator pins it to the original public projection; the
             # Rust synchronizer checks the exact standalone mirror bytes.

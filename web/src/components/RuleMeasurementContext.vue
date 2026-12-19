@@ -15,7 +15,18 @@ defineProps<{ rule: Rule; highlighted: string }>();
 </script>
 <template>
   <section
-    v-if="'utilitySIAggregate' in rule.pipeline"
+    v-if="'zoneComfort' in rule.pipeline"
+    aria-label="Commissioned zone comfort context"
+  >
+    <p>{{ rule.zoneComfortPresentation?.readiness }}</p>
+    <p>
+      Native logical binding keys map explicitly to local registry metadata.
+      Unit1 numeric ratios, signal unions and opaque occupancy are distinct
+      carriers. Headers do not establish that contract.
+    </p>
+  </section>
+  <section
+    v-else-if="'utilitySIAggregate' in rule.pipeline"
     aria-label="Utility multi-relation input context"
   >
     <p>

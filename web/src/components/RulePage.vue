@@ -24,6 +24,7 @@ import ResetTrimWorkspace from "./ResetTrimWorkspace.vue";
 import MinimumOAWorkspace from "./MinimumOAWorkspace.vue";
 import ChilledWaterWorkspace from "./ChilledWaterWorkspace.vue";
 import CondenserWaterExamples from "./CondenserWaterExamples.vue";
+import ZoneComfortTeaching from "./ZoneComfortTeaching.vue";
 import sources from "../data/generated/sources.json";
 import matrix from "../../public/conformance.json";
 import OperatingStates from "./OperatingStates.vue";
@@ -183,6 +184,12 @@ watch(
           This completed-window condition is a fixed procedure over qualified
           cohorts, collectors and local dates. Read-only labels describe stored
           evidence; they are not an executable Boolean or browser evaluator.
+        </p>
+        <p v-else-if="'zoneComfort' in rule.pipeline">
+          This canonical named proposal preserves complete typed19, conditional
+          occupancy, direct ratio/temperature/seconds predicates and explicit
+          display-only signal projections. Default and browser availability
+          remain separate.
         </p>
         <p v-else-if="'condenserWaterPrimary' in rule.pipeline">
           This condenser-water procedure preserves its own source proof,
@@ -393,7 +400,12 @@ watch(
         Interactive evaluation awaits a native Rust implementation. The worked
         vectors and available language implementations remain available below.
       </p>
+      <ZoneComfortTeaching
+        v-if="rule.zoneComfortPresentation"
+        :presentation="rule.zoneComfortPresentation"
+      />
       <RuleParameters
+        v-else
         :rule="rule"
         :imperial="imperial"
         :highlighted="highlighted"

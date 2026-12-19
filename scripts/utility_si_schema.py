@@ -10,6 +10,8 @@ AFTER_GZIP_SHA256 = "ccd6282975df27891a3e3905e03c8dfc56cbadd26cd01f6bd8e048a6769
 
 
 def before_utility_si_schema(value):
+    from scripts.zone_comfort.inverse import before_zone_schema
+    value = before_zone_schema(value)
     root = Path(__file__).resolve().parents[1]
     folder = root / "docs/evidence/utility-si-canonical-integration-20261218/_generated/schema"
 

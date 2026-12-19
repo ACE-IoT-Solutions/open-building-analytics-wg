@@ -1,0 +1,20 @@
+42: def norm_cmd(
+43:     s: pd.Series | None,
+44:     *,
+45:     representation: str = "percent",
+46: ) -> pd.Series:
+47:     """Command or position as a fraction 0–1.
+48: 
+49:     Damper, valve and fan-speed roles arrive as PERCENT 0–100 (roles 1.1.0). The default divides by 100.
+50:     A start/stop command is boolean 0/1: pass ``representation='fraction'`` so a stored 1 stays on.
+51:     There is no magnitude guess.
+52:     """
+53:     from open_fdd.units.convert import norm_command
+54: 
+55:     if representation not in {"percent", "fraction"}:
+56:         raise ValueError(
+57:             f"norm_cmd representation must be percent|fraction, got {representation!r}"
+58:         )
+59:     return norm_command(s, representation=representation)  # type: ignore[arg-type]
+60: 
+61: 

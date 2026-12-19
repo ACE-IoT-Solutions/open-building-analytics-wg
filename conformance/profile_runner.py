@@ -32,6 +32,12 @@ def run(
     sql_user=None,
     raw_out=None,
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    if profile_id == "oba-zone-comfort-si-pandas-v1":
+        if evaluator is not None:
+            raise ValueError("Zone requires the actual installed named DataFrame API")
+        from conformance.zone_comfort import run as run_zone
+
+        return run_zone(root, language, raw_out=raw_out)
     if profile_id == "oba-utility-si-pg17.12-v1":
         if evaluator is not None:
             raise ValueError("Utility requires its actual installed PG-backed public API")

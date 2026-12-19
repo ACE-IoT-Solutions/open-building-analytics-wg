@@ -1,0 +1,247 @@
+{
+  "scope": "17 independent pre-code metadata controls; no frame construction or candidate calls",
+  "cases": [
+    {
+      "id": "discharge_air_static_pressure-wrong-unit",
+      "role": "discharge_air_static_pressure",
+      "binding": {
+        "column": "x",
+        "unit": "1",
+        "carrier": "numeric"
+      },
+      "expected": {
+        "error": {
+          "code": "invalid_configuration",
+          "path": "/binding/discharge_air_static_pressure/unit"
+        }
+      },
+      "basis": "Pinned canonical quantity Pa, not numeric magnitude"
+    },
+    {
+      "id": "discharge_air_static_pressure-correct-unit",
+      "role": "discharge_air_static_pressure",
+      "binding": {
+        "column": "x",
+        "unit": "Pa",
+        "carrier": "numeric"
+      },
+      "expectedMetadata": "admitted with original typed cells untouched"
+    },
+    {
+      "id": "discharge_air_volume_flow_rate-wrong-unit",
+      "role": "discharge_air_volume_flow_rate",
+      "binding": {
+        "column": "x",
+        "unit": "1",
+        "carrier": "numeric"
+      },
+      "expected": {
+        "error": {
+          "code": "invalid_configuration",
+          "path": "/binding/discharge_air_volume_flow_rate/unit"
+        }
+      },
+      "basis": "Pinned canonical quantity m3/s, not numeric magnitude"
+    },
+    {
+      "id": "discharge_air_volume_flow_rate-correct-unit",
+      "role": "discharge_air_volume_flow_rate",
+      "binding": {
+        "column": "x",
+        "unit": "m3/s",
+        "carrier": "numeric"
+      },
+      "expectedMetadata": "admitted with original typed cells untouched"
+    },
+    {
+      "id": "chiller_electric_power-wrong-unit",
+      "role": "chiller_electric_power",
+      "binding": {
+        "column": "x",
+        "unit": "1",
+        "carrier": "numeric"
+      },
+      "expected": {
+        "error": {
+          "code": "invalid_configuration",
+          "path": "/binding/chiller_electric_power/unit"
+        }
+      },
+      "basis": "Pinned canonical quantity W, not numeric magnitude"
+    },
+    {
+      "id": "chiller_electric_power-correct-unit",
+      "role": "chiller_electric_power",
+      "binding": {
+        "column": "x",
+        "unit": "W",
+        "carrier": "numeric"
+      },
+      "expectedMetadata": "admitted with original typed cells untouched"
+    },
+    {
+      "id": "chiller_electric_current-wrong-unit",
+      "role": "chiller_electric_current",
+      "binding": {
+        "column": "x",
+        "unit": "1",
+        "carrier": "numeric"
+      },
+      "expected": {
+        "error": {
+          "code": "invalid_configuration",
+          "path": "/binding/chiller_electric_current/unit"
+        }
+      },
+      "basis": "Pinned canonical quantity A, not numeric magnitude"
+    },
+    {
+      "id": "chiller_electric_current-correct-unit",
+      "role": "chiller_electric_current",
+      "binding": {
+        "column": "x",
+        "unit": "A",
+        "carrier": "numeric"
+      },
+      "expectedMetadata": "admitted with original typed cells untouched"
+    },
+    {
+      "id": "cooling_valve_position_command-wrong-unit",
+      "role": "cooling_valve_position_command",
+      "binding": {
+        "column": "x",
+        "unit": "1",
+        "carrier": "numeric"
+      },
+      "expected": {
+        "error": {
+          "code": "invalid_configuration",
+          "path": "/binding/cooling_valve_position_command/unit"
+        }
+      },
+      "basis": "Pinned canonical quantity %, not numeric magnitude"
+    },
+    {
+      "id": "cooling_valve_position_command-correct-unit",
+      "role": "cooling_valve_position_command",
+      "binding": {
+        "column": "x",
+        "unit": "%",
+        "carrier": "numeric"
+      },
+      "expectedMetadata": "admitted with original typed cells untouched"
+    },
+    {
+      "id": "pressure-wrong-carrier",
+      "role": "discharge_air_static_pressure",
+      "binding": {
+        "column": "x",
+        "unit": "Pa",
+        "carrier": "opaque"
+      },
+      "expected": {
+        "error": {
+          "code": "invalid_configuration",
+          "path": "/binding/discharge_air_static_pressure/carrier"
+        }
+      }
+    },
+    {
+      "id": "fractional-signal-correct-carrier",
+      "role": "supply_fan_operating_status",
+      "binding": {
+        "column": "x",
+        "unit": "1",
+        "carrier": "signal"
+      },
+      "expectedMetadata": "admit fractional0.5 and Boolean tags; no0/1 cap"
+    },
+    {
+      "id": "fractional-signal-wrong-carrier",
+      "role": "supply_fan_operating_status",
+      "binding": {
+        "column": "x",
+        "unit": "1",
+        "carrier": "numeric"
+      },
+      "expected": {
+        "error": {
+          "code": "invalid_configuration",
+          "path": "/binding/supply_fan_operating_status/carrier"
+        }
+      }
+    },
+    {
+      "id": "legacy-power-explicit-owner",
+      "role": "fan-power",
+      "binding": {
+        "column": "x",
+        "unit": "W",
+        "carrier": "numeric",
+        "quantity": "power",
+        "qualityBounds": [
+          null,
+          null
+        ]
+      },
+      "expectedMetadata": "admit with no guessed500 bound; no payload magnitude refusal"
+    },
+    {
+      "id": "legacy-power-wrong-unit",
+      "role": "fan-power",
+      "binding": {
+        "column": "x",
+        "unit": "1",
+        "carrier": "numeric",
+        "quantity": "power",
+        "qualityBounds": [
+          null,
+          null
+        ]
+      },
+      "expected": {
+        "error": {
+          "code": "invalid_configuration",
+          "path": "/binding/fan-power/unit"
+        }
+      }
+    },
+    {
+      "id": "legacy-power-unowned-quantity",
+      "role": "fan-power",
+      "binding": {
+        "column": "x",
+        "unit": "W",
+        "carrier": "numeric",
+        "qualityBounds": [
+          null,
+          null
+        ]
+      },
+      "expected": {
+        "error": {
+          "code": "invalid_configuration",
+          "path": "/binding/fan-power/quantity"
+        }
+      },
+      "scope": "missing commissioning metadata, not scientific payload refusal"
+    },
+    {
+      "id": "legacy-power-unowned-bounds",
+      "role": "fan-power",
+      "binding": {
+        "column": "x",
+        "unit": "W",
+        "carrier": "numeric",
+        "quantity": "power"
+      },
+      "expected": {
+        "error": {
+          "code": "invalid_configuration",
+          "path": "/binding/fan-power/qualityBounds"
+        }
+      },
+      "scope": "missing commissioning metadata, not unsupported legacy domain"
+    }
+  ]
+}

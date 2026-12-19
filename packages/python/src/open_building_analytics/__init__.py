@@ -45,3 +45,7 @@ from .unitary_szvav import UnitarySZVAVError, evaluate_unitary_szvav
 from .utility_si.public import evaluate_utility_si as evaluate_utility_si
 
 __all__.append("evaluate_utility_si")
+
+# Named typed19 profile; this export does not activate global run().
+from .zone_comfort import evaluate_zone_comfort as evaluate_zone_comfort
+__all__.append("evaluate_zone_comfort")

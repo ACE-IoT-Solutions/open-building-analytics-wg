@@ -1,0 +1,678 @@
+{
+  "id": "openfdd.zone-rh",
+  "family": "openfdd",
+  "title": "Zone humidity band",
+  "revision": 1,
+  "status": "draft",
+  "specVersion": "0.7.0",
+  "sources": [
+    {
+      "id": "openfdd-5.1.0",
+      "locator": "16b34032255f76fc4ff527c094c1b63f6f7085bd: open_fdd/rules/cookbook_catalog.py and runner.py; pinned native Source compatibility is separate.",
+      "basis": "open-source-code"
+    },
+    {
+      "id": "oba-original",
+      "locator": "Direct SI/seconds proposal, independent canonical HAND21 plus6 whole-result supplements and separately acquired weather formulas.",
+      "basis": "oba-original"
+    }
+  ],
+  "derivedFrom": [
+    "OpenFDD zone comfort Source profile16b34032"
+  ],
+  "variants": [],
+  "licenceNote": "MIT code; educational reference screening, not commissioned controls.",
+  "equipment": [
+    "vav",
+    "zone",
+    "heat-pump",
+    "baseboard",
+    "air-handling-unit"
+  ],
+  "category": "performance",
+  "applicability": {
+    "operatingStates": [
+      "Explicit conditional occupancy; equipment operating-status proof is exempt."
+    ],
+    "requiredGates": [
+      "Commissioned zone/equipment boundary and column/unit/carrier binding.",
+      "Occupied evidence or pinned calendar semantics; missing/unavailable outcomes remain distinct."
+    ],
+    "limitations": "Educational screening only; missing RH may PASS without comfort proof. No installed/default/public availability or arbitrary domain/provider equivalence is established."
+  },
+  "roles": {
+    "required": [],
+    "optional": [
+      {
+        "name": "zone_comfort_zone_air_relative_humidity",
+        "unit": "1",
+        "quantityKind": "dimensionless"
+      },
+      {
+        "name": "zone_comfort_return_air_relative_humidity",
+        "unit": "1",
+        "quantityKind": "dimensionless"
+      },
+      {
+        "name": "zone_comfort_occupancy_status",
+        "unit": "1",
+        "quantityKind": "opaque-observation"
+      },
+      {
+        "name": "zone_comfort_supply_fan_operating_status",
+        "unit": "1",
+        "quantityKind": "numeric-signal"
+      },
+      {
+        "name": "zone_comfort_supply_fan_command",
+        "unit": "1",
+        "quantityKind": "numeric-signal"
+      }
+    ]
+  },
+  "parameters": [
+    {
+      "name": "confirm_seconds",
+      "unit": "s",
+      "default": 300,
+      "description": "Direct seconds, no minutes roundtrip.",
+      "label": "confirm_seconds",
+      "defaultSource": "oba-original",
+      "min": null,
+      "max": null,
+      "domain": "finite-binary64",
+      "kind": "number"
+    },
+    {
+      "name": "startup_seconds",
+      "unit": "s",
+      "default": 0,
+      "description": "Direct seconds, no global run proof.",
+      "label": "startup_seconds",
+      "defaultSource": "oba-original",
+      "min": null,
+      "max": null,
+      "domain": "finite-binary64",
+      "kind": "number"
+    },
+    {
+      "name": "minimum_active_coverage_pct",
+      "unit": "%",
+      "default": 5,
+      "description": "Conditional occupancy coverage threshold.",
+      "label": "minimum_active_coverage_pct",
+      "defaultSource": "oba-original",
+      "min": null,
+      "max": null,
+      "domain": "finite-binary64",
+      "kind": "number"
+    },
+    {
+      "name": "min_valid_coverage",
+      "unit": "1",
+      "default": 0.5,
+      "description": "Quality confidence annotation threshold.",
+      "label": "min_valid_coverage",
+      "defaultSource": "oba-original",
+      "min": null,
+      "max": null,
+      "domain": "finite-binary64",
+      "kind": "number"
+    },
+    {
+      "name": "rh_low_ratio",
+      "unit": "1",
+      "default": 0.3,
+      "description": "Direct canonical literal; no Source percent/ppm predicate conversion.",
+      "label": "rh_low_ratio",
+      "defaultSource": "oba-original",
+      "min": null,
+      "max": null,
+      "domain": "finite-binary64",
+      "kind": "number"
+    },
+    {
+      "name": "rh_high_ratio",
+      "unit": "1",
+      "default": 0.6,
+      "description": "Direct canonical literal; no Source percent/ppm predicate conversion.",
+      "label": "rh_high_ratio",
+      "defaultSource": "oba-original",
+      "min": null,
+      "max": null,
+      "domain": "finite-binary64",
+      "kind": "number"
+    }
+  ],
+  "logic": {
+    "kind": "procedural",
+    "steps": [
+      "Validate explicit bindings and build finite/unknown semantic numeric view independently of optional physical quality cleanup.",
+      "Preserve reachable weather/calendar/quality order and conditional occupancy gates. No global equipment run proof.",
+      "h < low or h > high while occupied and judged",
+      "Use direct-second confirmation and completed forward holds; preserve last-row zero time and irregular index behavior.",
+      "Return complete19 with actual typed masks/index/numeric plots; missing/off outcomes retain their pinned branches, and a missing-RH PASS is not comfort proof."
+    ],
+    "cdlReason": "Complete native pipeline contains typed calendar/quality/weather/plot stages; no CDL implementation is admitted."
+  },
+  "math": {
+    "latex": "O\\land J\\land((r<L)\\lor(r>H))",
+    "symbols": [
+      {
+        "symbol": "O",
+        "meaning": "Modeled occupied gate from the explicit opaque point/calendar contract.",
+        "unit": "1"
+      },
+      {
+        "symbol": "r",
+        "meaning": "Zone RH where known; otherwise return-air RH. Both are ratios.",
+        "unit": "1"
+      },
+      {
+        "symbol": "J",
+        "meaning": "Zone RH known, or proven-on fractional fan status with per-cell command fallback.",
+        "unit": "1"
+      },
+      {
+        "symbol": "L",
+        "meaning": "Low ratio threshold.",
+        "unit": "1",
+        "parameter": "rh_low_ratio"
+      },
+      {
+        "symbol": "H",
+        "meaning": "High ratio threshold.",
+        "unit": "1",
+        "parameter": "rh_high_ratio"
+      }
+    ]
+  },
+  "pipeline": {
+    "zoneComfort": {
+      "policyId": "oba-zone-comfort-si-pandas-v1",
+      "ruleId": "openfdd.zone-rh"
+    }
+  },
+  "outputs": {
+    "kind": "zone-comfort-complete-result",
+    "schema": "zone-comfort/v1/result.schema.json",
+    "fields": [
+      "rule_id",
+      "equipment_id",
+      "status",
+      "applicable",
+      "site_id",
+      "building_id",
+      "equipment_type",
+      "missing_roles",
+      "fault_hours",
+      "fault_pct",
+      "sample_count",
+      "fault_sample_count",
+      "metrics",
+      "debug",
+      "notes",
+      "raw_fault",
+      "confirmed_fault",
+      "plot_series",
+      "params_fingerprint"
+    ]
+  },
+  "summary": "h < low or h > high while occupied and judged. Canonical ratio/seconds semantics are separately versioned from Source-unit compatibility.",
+  "whyItMatters": "Persistent zone comfort deviations can reveal sensor, ventilation or control problems; interpretation needs commissioning context.",
+  "likelyCauses": [
+    "Input or binding error",
+    "Unmet zone demand",
+    "Control or equipment limitation"
+  ],
+  "falsePositiveNotes": [
+    "Unoccupied/off/missing states must not become healthy or faulty operating evidence.",
+    "Source-unit profile comparisons and canonical SI qualification are different scopes."
+  ],
+  "figures": [
+    {
+      "kind": "equipment",
+      "path": "figures/equipment.json"
+    },
+    {
+      "kind": "logic",
+      "path": "figures/logic.json"
+    },
+    {
+      "kind": "timing",
+      "path": "figures/timing.json"
+    }
+  ],
+  "workedExample": "fault",
+  "implementations": {
+    "python": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "Source-only canonical draft; installed canonical conformance remains pending.",
+      "profiles": {
+        "oba-zone-comfort-si-pandas-v1": {
+          "schemaVersion": "oba-profile-capability-v3",
+          "profileId": "oba-zone-comfort-si-pandas-v1",
+          "outputContractId": "oba-zone-comfort-complete19-typed-v1",
+          "conformanceLevel": 2,
+          "status": "not_implemented",
+          "path": null,
+          "authorityId": "oba-zone-comfort-independent-hand-20261218-v1",
+          "membershipManifest": {
+            "path": "spec/evaluation-profiles/_generated/zone-comfort-v1.json",
+            "sha256": "82f46f2c32014cb9eddeeeb4846c1f7a6215a2e77e2b1235120bbc546c4832aa"
+          },
+          "seriesSemantics": "source-screening-booleans"
+        }
+      }
+    },
+    "rust": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "Source-only canonical draft; installed canonical conformance remains pending."
+    },
+    "sql": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "Source-only canonical draft; installed canonical conformance remains pending."
+    },
+    "r": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "Source-only canonical draft; installed canonical conformance remains pending."
+    },
+    "axon": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "Source-only canonical draft; installed canonical conformance remains pending."
+    },
+    "cdl": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "Source-only canonical draft; installed canonical conformance remains pending."
+    }
+  },
+  "reviewers": [],
+  "nextChecks": [
+    "Independent source/schema/role/teaching review",
+    "Default-unavailable and installed artifact qualification under separate GO",
+    "Shared-authority inverse recut and current profile report admission"
+  ],
+  "vectors": [],
+  "figureData": {
+    "equipment": {
+      "kind": "equipment",
+      "title": "zone-rh equipment",
+      "svg": "figures/equipment.svg",
+      "basis": "oba-original",
+      "authority": "native-vectors/fault/case.json",
+      "notes": "Original sensor/logic/timing illustration; renderer exposes SVG/download, no TypeScript rule evaluation."
+    },
+    "logic": {
+      "kind": "logic",
+      "title": "zone-rh logic",
+      "svg": "figures/logic.svg",
+      "basis": "oba-original",
+      "authority": "native-vectors/fault/case.json",
+      "notes": "Original sensor/logic/timing illustration; renderer exposes SVG/download, no TypeScript rule evaluation."
+    },
+    "timing": {
+      "kind": "timing",
+      "title": "zone-rh timing",
+      "svg": "figures/timing.svg",
+      "basis": "oba-original",
+      "authority": "native-vectors/fault/case.json",
+      "notes": "Original sensor/logic/timing illustration; renderer exposes SVG/download, no TypeScript rule evaluation."
+    }
+  },
+  "code": {},
+  "notes": "# zone-rh: canonical screening proposal\n\n## 1. Plain description\nThis rule screens occupied zone observations for a sustained deviation. It uses the explicit canonical quantity and preserves skipped/missing states separately from a healthy result.\n\n## 2. Why it matters\nSustained humidity deviations can prompt comfort, moisture or sensor checks; this screen does not measure moisture damage or certify comfort. No health, energy-savings or regulatory quantitative claim is made.\n\n## 3. Applicability\nExplicitly commissioned zone/VAV/heat-pump/baseboard input scope; RH also supports the pinned AHU context. Occupancy is conditional and modeled from its own opaque point/calendar contract. No global equipment run proof is inserted. Off, absent-occupancy, missing-required and insufficient-coverage branches retain their pinned statuses. A PASS with missing RH means no detected RH fault in this screening contract, not proof of comfort.\n\n## 4. Inputs and units\nZone relative humidity as a ratio. Return-air relative humidity is a fallback only when the zone value is unavailable and fractional supply-fan evidence exceeds0.05. Canonical CO2/RH are unit1 ratios, temperature degC and temperature differences K. Bindings declare column,canonical unit,carrier and any sourceUnit conversion; no magnitude guessing. Optional evidence is consumed only if physically present. Registry local zone_comfort_* IDs map explicitly to native logical binding keys in spec/zone-comfort/v1/role-bindings.json. Existing upstream role definitions are unchanged.\n\n## 5. Governing math and symbols\nRaw test: `r < L or r > H` while the conditional occupancy gate is active. Equality is not a fault. r is the declared measurement; H/L are high/low ratio thresholds; S is the commissioned setpoint and d the positive worked-example temperature difference. The installed named implementation preserves its complete pipeline, not an isolated predicate substitution. Card math and diagrams carry the same strict comparisons.\n\n## 6. Equipment, logic and timing diagrams\nThe three original SVGs in figures/ show the commissioned sensor boundary, strict predicate after semantic/gating stages, and the exact fault-hand completed holds. JSON figure descriptors retain portal download links and basis. Original source math is cited; no licensed figure or table is reproduced.\n\n## 7. Parameters and configuration\nRule threshold default: 0.3 / 0.6; confirm_seconds300 s, startup_seconds0 s, minimum_active_coverage_pct5%, min_valid_coverage0.5. These are the explicitly versioned canonical proposal defaults, not an assertion that all upstream defaults match. Numeric admissibility follows the native finite-binary64 contract; no narrower operational cap is invented. Commission sites separately. require_occupied=true and require_operational_gates=true are actual Boolean configurations. Optional occupancy_schedule and zone_band retain their pinned structured contracts; weather merge/quality flags are explicit API Booleans, not numeric substitutions. Direct seconds avoid a minutes roundtrip. Full defaults/allowed configuration names are pinned in parameter-contract.json.\n\n## 8. Worked fault vector\nFour occupied samples at0,300,600,900 seconds. Each hasr=0.25. Each0.25 ratio is below0.3. Raw and confirmed masks are [true,true,true,true] with confirmation300 seconds; completed forward holds are [300,300,300,0] seconds. Confirmed duration900 seconds is0.25 hours and100% of active completed time. The final row contributes no future duration.\nThe exact downloadable fault request,complete19 and typed-sidecar authority are linked by hash. The arithmetic is independent hand evidence; generated expected values or candidate outputs are not substituted.\n\n## 9. False positives, limits and tuning\nSensor drift, misplaced sensors, occupancy assumptions and station mismatch can create misleading alerts. Physical quality cleanup is optional, while semantic nonnumeric/nonfinite values remain unknown even when cleanup is disabled. Quality annotations are evidence, not an automatic sensor repair. General calendar/weather/provider and commissioned-domain coverage remains open; original Source-unit epochs are separate. Internal W1/W2weather and W4semantic sidecars absent from the actual API return remain outside the recorded auxiliary comparison scope.\n\n## 10. Likely causes and next checks\nCheck humidity sensor calibration, local moisture sources, coil operation and return-air representativeness. Verify the explicit fractional fan evidence. Review the raw and confirmed masks, gate source, quality reasons, completed holds and actual typed plot units before acting.\n\n## 11. Variants\nThe return-air fallback is a distinct station assumption. A zone sensor takes precedence; this is not a Boolean fan ontology or a whole-building humidity assessment. The preserved Source43 profile and full61/raw94 epochs use their own original units,operands and runtimes. Direct canonical predicates do not roundtrip through Source ppm/percent. The separately acquired weather40 observations support only the17 exact matched operand rows, not general provider equivalence.\n\n## 12. Provenance and licence\nBasis open-source-code: Open-FDD16b34032255f76fc4ff527c094c1b63f6f7085bd cookbook_catalog.py,runner.py and the named zone twins, pinned in bundled source5. Basis oba-original: immutable hand-freeze3 HAND21 plus WEATHER-AUX-QUALITY-HAND6; card direct-SI policy and original prose/SVGs. Code MIT; teaching is original OBA content under repository policy. Educational reference screening logic, not commissioned controls.\n\n## 13. Implementations\nAll global language capabilities remain not_implemented/pathnull. Python's named profile is metadata_only/NIM until distinct installed-artifact qualification and independent admission. Earlier private Source5 thirty whole-record observations do not activate this package or claim other languages. Default SDK run and browser examples remain unavailable. Future named Python API returns actual full19/Series storage, rather than a smaller RuleResult projection.\n\n## 14. Vectors\nSeven minimum kinds per rule: healthy,fault,boundary,missing,gap,gate_off,irregular. The six supplemental weather/quality/fan hands remain separate exact original authority records, not replacements for missing kinds. Typed request/expected JSON downloads preserve carrier tags,negative zero,indices and dtypes; no dummy CSV is manufactured. Later installed reports must cover exact membership and use current artifact provenance; no prior report is restamped.\n\nThe explicitly approved canonical display addendum projects admitted Boolean signal states to a separate float64 display1/+0, keeps finite numeric bits/negativezero, and gives derived motor-on actual unit1 metadata. Raw/admitted carriers and Source5 plotting remain unchanged. Seven new independently frozen stage/full19 controls are separate from the original27/30 proof; no installed execution of them has occurred.\n\nApproved authored canonical display policy maps admitted Boolean signal states to separate float64 display1/+0, preserves finite bits/negativezero, and stamps newly derived motor-on actualunit1 metadata. Raw/admitted carriers and Source5 plotting stay unchanged. Seven new independent stage/full19 controls are separate from old27/30 proof; no installed execution occurred.\n",
+  "notesSourcePath": "rules/openfdd/zone-rh/notes.md",
+  "zoneComfortPresentation": {
+    "profileId": "oba-zone-comfort-si-pandas-v1",
+    "availability": "metadata_only",
+    "examples": [
+      {
+        "id": "W3-return-rh-fractional-fan",
+        "kind": "fault",
+        "files": [
+          {
+            "name": "case.json",
+            "url": "./vectors/openfdd.zone-rh/native/W3-return-rh-fractional-fan/case.json",
+            "sha256": "211ee6c8c665b4b8c7afb6823a78efa46748df2a909a50065621d824fc312f2b"
+          },
+          {
+            "name": "request.json",
+            "url": "./vectors/openfdd.zone-rh/native/W3-return-rh-fractional-fan/request.json",
+            "sha256": "b61a1ab3bfe9917633be05bab5332aa4ccee0ccdcea33a44adc129ca34634355"
+          },
+          {
+            "name": "expected.json",
+            "url": "./vectors/openfdd.zone-rh/native/W3-return-rh-fractional-fan/expected.json",
+            "sha256": "3d71c926fd328e1b0acf7e63a167a9525793ef7d263a14b1028108a34c39e9ee"
+          }
+        ]
+      },
+      {
+        "id": "openfdd.zone-rh--boundary",
+        "kind": "boundary",
+        "files": [
+          {
+            "name": "case.json",
+            "url": "./vectors/openfdd.zone-rh/native/openfdd.zone-rh--boundary/case.json",
+            "sha256": "fb7b0494433e9ea64bfae94d7c2209cc100e604adc55247a4f799dc9c6fdf9b6"
+          },
+          {
+            "name": "request.json",
+            "url": "./vectors/openfdd.zone-rh/native/openfdd.zone-rh--boundary/request.json",
+            "sha256": "1268e23904741dc934e5f14167c6c3ffa0925c9c9aa3884598d14c99fc8d32f1"
+          },
+          {
+            "name": "expected.json",
+            "url": "./vectors/openfdd.zone-rh/native/openfdd.zone-rh--boundary/expected.json",
+            "sha256": "45322eb53e54590d89a4c340041af7706c8df95e0ebf69d07e2318a94b5142ed"
+          }
+        ]
+      },
+      {
+        "id": "openfdd.zone-rh--fault",
+        "kind": "fault",
+        "files": [
+          {
+            "name": "case.json",
+            "url": "./vectors/openfdd.zone-rh/native/openfdd.zone-rh--fault/case.json",
+            "sha256": "8260179be998a05504b496b2cadfc39ea594df578675561aa91a433213257e66"
+          },
+          {
+            "name": "request.json",
+            "url": "./vectors/openfdd.zone-rh/native/openfdd.zone-rh--fault/request.json",
+            "sha256": "8f98e7d6c95a9b80ea3bc0b21e72273bb1a9a2769083c3f438c5b23e3f0fc0b7"
+          },
+          {
+            "name": "expected.json",
+            "url": "./vectors/openfdd.zone-rh/native/openfdd.zone-rh--fault/expected.json",
+            "sha256": "16f48392e933bf456251dc76db500d0ecd2b963fc4ca7c4d3fca0a5cedc8e535"
+          }
+        ]
+      },
+      {
+        "id": "openfdd.zone-rh--gap",
+        "kind": "gap",
+        "files": [
+          {
+            "name": "case.json",
+            "url": "./vectors/openfdd.zone-rh/native/openfdd.zone-rh--gap/case.json",
+            "sha256": "6fc3608108925dce1a408707e88ea6bef46e36b2898fa162d79ed72cfffd3934"
+          },
+          {
+            "name": "request.json",
+            "url": "./vectors/openfdd.zone-rh/native/openfdd.zone-rh--gap/request.json",
+            "sha256": "1648551ef03c039b8798f2bf9d3c001ec0136f3c786697d4b8dcda9d8b332414"
+          },
+          {
+            "name": "expected.json",
+            "url": "./vectors/openfdd.zone-rh/native/openfdd.zone-rh--gap/expected.json",
+            "sha256": "8360f218018335fa4a3fe497981cf8031eba5864a75bf1f1c4f5872f81cdd7e3"
+          }
+        ]
+      },
+      {
+        "id": "openfdd.zone-rh--gate_off",
+        "kind": "gate_off",
+        "files": [
+          {
+            "name": "case.json",
+            "url": "./vectors/openfdd.zone-rh/native/openfdd.zone-rh--gate_off/case.json",
+            "sha256": "f5959129d87b1dc77cb2d476c52f685f972e3d0df277db9cc19eb9cf5069050c"
+          },
+          {
+            "name": "request.json",
+            "url": "./vectors/openfdd.zone-rh/native/openfdd.zone-rh--gate_off/request.json",
+            "sha256": "f79c4a84b219dc80ecd8ccd7f16956ea32f34ff409a81bc34400865a5c71061e"
+          },
+          {
+            "name": "expected.json",
+            "url": "./vectors/openfdd.zone-rh/native/openfdd.zone-rh--gate_off/expected.json",
+            "sha256": "04a286857e805698218cd9c219bf806507ba3c78ad6e7421cf968ad46a64c3f9"
+          }
+        ]
+      },
+      {
+        "id": "openfdd.zone-rh--healthy",
+        "kind": "healthy",
+        "files": [
+          {
+            "name": "case.json",
+            "url": "./vectors/openfdd.zone-rh/native/openfdd.zone-rh--healthy/case.json",
+            "sha256": "33993d32922aee355cb55563bfd00dc9af07c2a69ed663500e1ff70281016e42"
+          },
+          {
+            "name": "request.json",
+            "url": "./vectors/openfdd.zone-rh/native/openfdd.zone-rh--healthy/request.json",
+            "sha256": "00cff7ec9409580fffeb00a98eeb117d797fa51bec2380d6309681d5b71ccbf1"
+          },
+          {
+            "name": "expected.json",
+            "url": "./vectors/openfdd.zone-rh/native/openfdd.zone-rh--healthy/expected.json",
+            "sha256": "45322eb53e54590d89a4c340041af7706c8df95e0ebf69d07e2318a94b5142ed"
+          }
+        ]
+      },
+      {
+        "id": "openfdd.zone-rh--irregular",
+        "kind": "irregular",
+        "files": [
+          {
+            "name": "case.json",
+            "url": "./vectors/openfdd.zone-rh/native/openfdd.zone-rh--irregular/case.json",
+            "sha256": "a40e71537a8ad056c2b78fc79cb6f7a82bbf152d73418f8b60ed7c1d4dad0235"
+          },
+          {
+            "name": "request.json",
+            "url": "./vectors/openfdd.zone-rh/native/openfdd.zone-rh--irregular/request.json",
+            "sha256": "39e459c04425a511178f871ccbb134c84ff8aaa68861a400c8044b026ba425c2"
+          },
+          {
+            "name": "expected.json",
+            "url": "./vectors/openfdd.zone-rh/native/openfdd.zone-rh--irregular/expected.json",
+            "sha256": "9ba175ec89ba7ffa516e4276da3d398f98e8198d4a002770cfb38c9dad1cf291"
+          }
+        ]
+      },
+      {
+        "id": "openfdd.zone-rh--missing",
+        "kind": "missing",
+        "files": [
+          {
+            "name": "case.json",
+            "url": "./vectors/openfdd.zone-rh/native/openfdd.zone-rh--missing/case.json",
+            "sha256": "05fcce6e80c9f98a14040dcf41693c676129f340561058fddac710b4deb5ade3"
+          },
+          {
+            "name": "request.json",
+            "url": "./vectors/openfdd.zone-rh/native/openfdd.zone-rh--missing/request.json",
+            "sha256": "2a7addc20293e29d60731d26fede6e5b736c2db26202bfdac5bb49f79f5c541c"
+          },
+          {
+            "name": "expected.json",
+            "url": "./vectors/openfdd.zone-rh/native/openfdd.zone-rh--missing/expected.json",
+            "sha256": "9a33424579c101cb33e2d58a87c8953392990249c167c800430e1fb747d22059"
+          }
+        ]
+      }
+    ],
+    "figures": [
+      {
+        "kind": "equipment",
+        "title": "zone-rh equipment",
+        "alt": "Original educational diagram derived from the pinned fault hand; no commissioned control instructions.",
+        "url": "./vectors/openfdd.zone-rh/figures/equipment.svg"
+      },
+      {
+        "kind": "logic",
+        "title": "zone-rh logic",
+        "alt": "Original educational diagram derived from the pinned fault hand; no commissioned control instructions.",
+        "url": "./vectors/openfdd.zone-rh/figures/logic.svg"
+      },
+      {
+        "kind": "timing",
+        "title": "zone-rh timing",
+        "alt": "Original educational diagram derived from the pinned fault hand; no commissioned control instructions.",
+        "url": "./vectors/openfdd.zone-rh/figures/timing.svg"
+      }
+    ],
+    "numericDomain": "Finite binary64; no invented operational bounds.",
+    "configuration": {
+      "profileId": "oba-zone-comfort-si-pandas-v1",
+      "numericDomain": "Any finite binary64 accepted by canonical native parameters.resolve; null min/max mean no narrower cap",
+      "sourceFiles": [
+        "canonical_zone3/parameters.py",
+        "canonical_zone3/catalog.py",
+        "pandas_zone3/band.py",
+        "zone_shared/indexed.py"
+      ],
+      "publicFlagDefaults": {
+        "require_operational_gates": true,
+        "skip_weather_merge": false,
+        "apply_quality": true
+      },
+      "nativeCommonDefaults": {
+        "confirm_seconds": 300,
+        "startup_seconds": 0,
+        "minimum_active_coverage_pct": 5,
+        "min_valid_coverage": 0.5,
+        "require_occupied": true,
+        "require_operational_gates": true
+      },
+      "optionalStructuredOverrides": [
+        "occupancy_schedule",
+        "zone_band"
+      ],
+      "noNewValidation": "No numeric cap,length limit,clock whitelist,provider denylist or expected-derived tolerances introduced.",
+      "numericDefaultsByRule": {
+        "openfdd.zone-co2-hi": {
+          "confirm_seconds": 300,
+          "startup_seconds": 0,
+          "minimum_active_coverage_pct": 5,
+          "min_valid_coverage": 0.5,
+          "co2_high_ratio": 0.001
+        },
+        "openfdd.zone-rh": {
+          "confirm_seconds": 300,
+          "startup_seconds": 0,
+          "minimum_active_coverage_pct": 5,
+          "min_valid_coverage": 0.5,
+          "rh_low_ratio": 0.3,
+          "rh_high_ratio": 0.6
+        },
+        "openfdd.zone-temp-sp": {
+          "confirm_seconds": 300,
+          "startup_seconds": 0,
+          "minimum_active_coverage_pct": 5,
+          "min_valid_coverage": 0.5,
+          "temp_tol": 2.777778
+        }
+      },
+      "sourceMethod": "Static AST literal ownership from Source5 catalog.py; no candidate imports/calls."
+    },
+    "parameters": [
+      {
+        "name": "confirm_seconds",
+        "unit": "s",
+        "default": 300,
+        "description": "Direct seconds, no minutes roundtrip.",
+        "label": "confirm_seconds",
+        "defaultSource": "oba-original",
+        "min": null,
+        "max": null,
+        "domain": "finite-binary64",
+        "kind": "number"
+      },
+      {
+        "name": "startup_seconds",
+        "unit": "s",
+        "default": 0,
+        "description": "Direct seconds, no global run proof.",
+        "label": "startup_seconds",
+        "defaultSource": "oba-original",
+        "min": null,
+        "max": null,
+        "domain": "finite-binary64",
+        "kind": "number"
+      },
+      {
+        "name": "minimum_active_coverage_pct",
+        "unit": "%",
+        "default": 5,
+        "description": "Conditional occupancy coverage threshold.",
+        "label": "minimum_active_coverage_pct",
+        "defaultSource": "oba-original",
+        "min": null,
+        "max": null,
+        "domain": "finite-binary64",
+        "kind": "number"
+      },
+      {
+        "name": "min_valid_coverage",
+        "unit": "1",
+        "default": 0.5,
+        "description": "Quality confidence annotation threshold.",
+        "label": "min_valid_coverage",
+        "defaultSource": "oba-original",
+        "min": null,
+        "max": null,
+        "domain": "finite-binary64",
+        "kind": "number"
+      },
+      {
+        "name": "rh_low_ratio",
+        "unit": "1",
+        "default": 0.3,
+        "description": "Direct canonical literal; no Source percent/ppm predicate conversion.",
+        "label": "rh_low_ratio",
+        "defaultSource": "oba-original",
+        "min": null,
+        "max": null,
+        "domain": "finite-binary64",
+        "kind": "number"
+      },
+      {
+        "name": "rh_high_ratio",
+        "unit": "1",
+        "default": 0.6,
+        "description": "Direct canonical literal; no Source percent/ppm predicate conversion.",
+        "label": "rh_high_ratio",
+        "defaultSource": "oba-original",
+        "min": null,
+        "max": null,
+        "domain": "finite-binary64",
+        "kind": "number"
+      }
+    ],
+    "readiness": "Headers alone do not establish commissioned bindings, carrier/units, occupancy/calendar or optional weather context. Browser examples remain unavailable pending separately qualified Rust worker support."
+  },
+  "mathHtml": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>O</mi><mo>∧</mo><mi>J</mi><mo>∧</mo><mo stretchy=\"false\">(</mo><mo stretchy=\"false\">(</mo><mi>r</mi><mo>&lt;</mo><mi>L</mi><mo stretchy=\"false\">)</mo><mo>∨</mo><mo stretchy=\"false\">(</mo><mi>r</mi><mo>&gt;</mo><mi>H</mi><mo stretchy=\"false\">)</mo><mo stretchy=\"false\">)</mo></mrow><annotation encoding=\"application/x-tex\">O\\land J\\land((r&lt;L)\\lor(r&gt;H))</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.6833em;\"></span><span class=\"mord mathnormal\" style=\"margin-right:0.0278em;\">O</span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span><span class=\"mbin\">∧</span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span></span><span class=\"base\"><span class=\"strut\" style=\"height:0.6833em;\"></span><span class=\"mord mathnormal\" style=\"margin-right:0.0962em;\">J</span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span><span class=\"mbin\">∧</span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span></span><span class=\"base\"><span class=\"strut\" style=\"height:1em;vertical-align:-0.25em;\"></span><span class=\"mopen\">((</span><span class=\"mord mathnormal\" style=\"margin-right:0.0278em;\">r</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span><span class=\"mrel\">&lt;</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span></span><span class=\"base\"><span class=\"strut\" style=\"height:1em;vertical-align:-0.25em;\"></span><span class=\"mord mathnormal\">L</span><span class=\"mclose\">)</span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span><span class=\"mbin\">∨</span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span></span><span class=\"base\"><span class=\"strut\" style=\"height:1em;vertical-align:-0.25em;\"></span><span class=\"mopen\">(</span><span class=\"mord mathnormal\" style=\"margin-right:0.0278em;\">r</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span><span class=\"mrel\">&gt;</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span></span><span class=\"base\"><span class=\"strut\" style=\"height:1em;vertical-align:-0.25em;\"></span><span class=\"mord mathnormal\" style=\"margin-right:0.0813em;\">H</span><span class=\"mclose\">))</span></span></span></span>",
+  "symbolHtml": {
+    "O": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>O</mi></mrow><annotation encoding=\"application/x-tex\">O</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.6833em;\"></span><span class=\"mord mathnormal\" style=\"margin-right:0.0278em;\">O</span></span></span></span>",
+    "r": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>r</mi></mrow><annotation encoding=\"application/x-tex\">r</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.4306em;\"></span><span class=\"mord mathnormal\" style=\"margin-right:0.0278em;\">r</span></span></span></span>",
+    "J": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>J</mi></mrow><annotation encoding=\"application/x-tex\">J</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.6833em;\"></span><span class=\"mord mathnormal\" style=\"margin-right:0.0962em;\">J</span></span></span></span>",
+    "L": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>L</mi></mrow><annotation encoding=\"application/x-tex\">L</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.6833em;\"></span><span class=\"mord mathnormal\">L</span></span></span></span>",
+    "H": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>H</mi></mrow><annotation encoding=\"application/x-tex\">H</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.6833em;\"></span><span class=\"mord mathnormal\" style=\"margin-right:0.0813em;\">H</span></span></span></span>"
+  },
+  "notesHtml": "<h1>zone-rh: canonical screening proposal</h1>\n<h2>1. Plain description</h2>\n<p>This rule screens occupied zone observations for a sustained deviation. It uses the explicit canonical quantity and preserves skipped/missing states separately from a healthy result.</p>\n<h2>2. Why it matters</h2>\n<p>Sustained humidity deviations can prompt comfort, moisture or sensor checks; this screen does not measure moisture damage or certify comfort. No health, energy-savings or regulatory quantitative claim is made.</p>\n<h2>3. Applicability</h2>\n<p>Explicitly commissioned zone/VAV/heat-pump/baseboard input scope; RH also supports the pinned AHU context. Occupancy is conditional and modeled from its own opaque point/calendar contract. No global equipment run proof is inserted. Off, absent-occupancy, missing-required and insufficient-coverage branches retain their pinned statuses. A PASS with missing RH means no detected RH fault in this screening contract, not proof of comfort.</p>\n<h2>4. Inputs and units</h2>\n<p>Zone relative humidity as a ratio. Return-air relative humidity is a fallback only when the zone value is unavailable and fractional supply-fan evidence exceeds0.05. Canonical CO2/RH are unit1 ratios, temperature degC and temperature differences K. Bindings declare column,canonical unit,carrier and any sourceUnit conversion; no magnitude guessing. Optional evidence is consumed only if physically present. Registry local zone_comfort_* IDs map explicitly to native logical binding keys in spec/zone-comfort/v1/role-bindings.json. Existing upstream role definitions are unchanged.</p>\n<h2>5. Governing math and symbols</h2>\n<p>Raw test: <code>r &lt; L or r &gt; H</code> while the conditional occupancy gate is active. Equality is not a fault. r is the declared measurement; H/L are high/low ratio thresholds; S is the commissioned setpoint and d the positive worked-example temperature difference. The installed named implementation preserves its complete pipeline, not an isolated predicate substitution. Card math and diagrams carry the same strict comparisons.</p>\n<h2>6. Equipment, logic and timing diagrams</h2>\n<p>The three original SVGs in figures/ show the commissioned sensor boundary, strict predicate after semantic/gating stages, and the exact fault-hand completed holds. JSON figure descriptors retain portal download links and basis. Original source math is cited; no licensed figure or table is reproduced.</p>\n<h2>7. Parameters and configuration</h2>\n<p>Rule threshold default: 0.3 / 0.6; confirm_seconds300 s, startup_seconds0 s, minimum_active_coverage_pct5%, min_valid_coverage0.5. These are the explicitly versioned canonical proposal defaults, not an assertion that all upstream defaults match. Numeric admissibility follows the native finite-binary64 contract; no narrower operational cap is invented. Commission sites separately. require_occupied=true and require_operational_gates=true are actual Boolean configurations. Optional occupancy_schedule and zone_band retain their pinned structured contracts; weather merge/quality flags are explicit API Booleans, not numeric substitutions. Direct seconds avoid a minutes roundtrip. Full defaults/allowed configuration names are pinned in parameter-contract.json.</p>\n<h2>8. Worked fault vector</h2>\n<p>Four occupied samples at0,300,600,900 seconds. Each hasr=0.25. Each0.25 ratio is below0.3. Raw and confirmed masks are [true,true,true,true] with confirmation300 seconds; completed forward holds are [300,300,300,0] seconds. Confirmed duration900 seconds is0.25 hours and100% of active completed time. The final row contributes no future duration.\nThe exact downloadable fault request,complete19 and typed-sidecar authority are linked by hash. The arithmetic is independent hand evidence; generated expected values or candidate outputs are not substituted.</p>\n<h2>9. False positives, limits and tuning</h2>\n<p>Sensor drift, misplaced sensors, occupancy assumptions and station mismatch can create misleading alerts. Physical quality cleanup is optional, while semantic nonnumeric/nonfinite values remain unknown even when cleanup is disabled. Quality annotations are evidence, not an automatic sensor repair. General calendar/weather/provider and commissioned-domain coverage remains open; original Source-unit epochs are separate. Internal W1/W2weather and W4semantic sidecars absent from the actual API return remain outside the recorded auxiliary comparison scope.</p>\n<h2>10. Likely causes and next checks</h2>\n<p>Check humidity sensor calibration, local moisture sources, coil operation and return-air representativeness. Verify the explicit fractional fan evidence. Review the raw and confirmed masks, gate source, quality reasons, completed holds and actual typed plot units before acting.</p>\n<h2>11. Variants</h2>\n<p>The return-air fallback is a distinct station assumption. A zone sensor takes precedence; this is not a Boolean fan ontology or a whole-building humidity assessment. The preserved Source43 profile and full61/raw94 epochs use their own original units,operands and runtimes. Direct canonical predicates do not roundtrip through Source ppm/percent. The separately acquired weather40 observations support only the17 exact matched operand rows, not general provider equivalence.</p>\n<h2>12. Provenance and licence</h2>\n<p>Basis open-source-code: Open-FDD16b34032255f76fc4ff527c094c1b63f6f7085bd cookbook_catalog.py,runner.py and the named zone twins, pinned in bundled source5. Basis oba-original: immutable hand-freeze3 HAND21 plus WEATHER-AUX-QUALITY-HAND6; card direct-SI policy and original prose/SVGs. Code MIT; teaching is original OBA content under repository policy. Educational reference screening logic, not commissioned controls.</p>\n<h2>13. Implementations</h2>\n<p>All global language capabilities remain not_implemented/pathnull. Python's named profile is metadata_only/NIM until distinct installed-artifact qualification and independent admission. Earlier private Source5 thirty whole-record observations do not activate this package or claim other languages. Default SDK run and browser examples remain unavailable. Future named Python API returns actual full19/Series storage, rather than a smaller RuleResult projection.</p>\n<h2>14. Vectors</h2>\n<p>Seven minimum kinds per rule: healthy,fault,boundary,missing,gap,gate_off,irregular. The six supplemental weather/quality/fan hands remain separate exact original authority records, not replacements for missing kinds. Typed request/expected JSON downloads preserve carrier tags,negative zero,indices and dtypes; no dummy CSV is manufactured. Later installed reports must cover exact membership and use current artifact provenance; no prior report is restamped.</p>\n<p>The explicitly approved canonical display addendum projects admitted Boolean signal states to a separate float64 display1/+0, keeps finite numeric bits/negativezero, and gives derived motor-on actual unit1 metadata. Raw/admitted carriers and Source5 plotting remain unchanged. Seven new independently frozen stage/full19 controls are separate from the original27/30 proof; no installed execution of them has occurred.</p>\n<p>Approved authored canonical display policy maps admitted Boolean signal states to separate float64 display1/+0, preserves finite bits/negativezero, and stamps newly derived motor-on actualunit1 metadata. Raw/admitted carriers and Source5 plotting stay unchanged. Seven new independent stage/full19 controls are separate from old27/30 proof; no installed execution occurred.</p>\n",
+  "codeHtml": {},
+  "codeAssets": {},
+  "presentationDigest": "14b8d921d81f3666efe3a65ecc38f0776e8178c86ee1a9d7fafae2d5c7a38df2"
+}

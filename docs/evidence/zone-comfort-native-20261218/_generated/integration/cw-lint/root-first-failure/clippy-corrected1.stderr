@@ -1,0 +1,41 @@
+    Checking serde v1.0.230
+   Compiling oba-rules v0.1.0 (/private/tmp/oba-native-profiles-sql-portal-integration-20261216/packages/rust/crates/oba-rules)
+   Compiling wasm-bindgen-macro v0.2.130
+    Checking wasm-bindgen v0.2.130
+    Checking js-sys v0.3.107
+    Checking oba-cli v0.1.0 (/private/tmp/oba-native-profiles-sql-portal-integration-20261216/packages/rust/crates/oba-cli)
+    Checking serde-wasm-bindgen v0.6.5
+    Checking oba-wasm v0.1.0 (/private/tmp/oba-native-profiles-sql-portal-integration-20261216/packages/rust/crates/oba-wasm)
+error: this block may be rewritten with the `?` operator
+  --> packages/rust/crates/oba-rules/src/cw3_primary_candidate/numeric.rs:48:12
+   |
+48 |       } else if let Some(bits) = lower.strip_prefix("float") {
+   |  ____________^
+49 | |         Dtype::Float(bits.parse().ok()?)
+50 | |     } else {
+51 | |         return None;
+52 | |     };
+   | |_____^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#question_mark
+   = note: `-D clippy::question-mark` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::question_mark)]`
+help: replace it with
+   |
+48 ~     } else {
+49 +         let bits = lower.strip_prefix("float")?;
+50 +         Dtype::Float(bits.parse().ok()?)
+51 ~     };
+   |
+
+error: unnecessary use of `clone` to create a slice from a reference
+   --> packages/rust/crates/oba-rules/src/cw3_primary_candidate/numeric_tests.rs:117:34
+    |
+117 |     let input = series("object", &[unsigned.clone()]);
+    |                                  ^^^^^^^^^^^^^^^^^^^ help: try: `std::slice::from_ref(&unsigned)`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#cloned_ref_to_slice_refs
+    = note: `-D clippy::cloned-ref-to-slice-refs` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::cloned_ref_to_slice_refs)]`
+
+error: could not compile `oba-rules` (lib test) due to 2 previous errors

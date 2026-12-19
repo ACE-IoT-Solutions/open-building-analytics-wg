@@ -177,7 +177,7 @@ fn verify_chw_closure(root: &Path, files: &std::collections::BTreeMap<String, St
     let contract_body = fs::read(contract_path).expect("registered CHW contract");
     assert_eq!(
         format!("{:x}", Sha256::digest(&contract_body)),
-        "aa13ed16f30428876a5c1e34401244f9c4e0080191f5cddcd3a47436f743bc85",
+        "04a8b9d7969782424d673d2d24dff0c1fda03907663648be5ba2e70779a7d625",
         "registered CHW contract snapshot drift"
     );
     let contract: serde_json::Value = serde_json::from_slice(&contract_body).unwrap();

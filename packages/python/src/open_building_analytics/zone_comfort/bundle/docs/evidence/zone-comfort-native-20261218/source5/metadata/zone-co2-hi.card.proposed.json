@@ -1,0 +1,201 @@
+{
+  "id": "openfdd.zone-co2-hi",
+  "family": "openfdd",
+  "title": "Zone CO2 high",
+  "revision": "0.1.0",
+  "status": "draft",
+  "specVersion": "0.7.0",
+  "sources": [
+    {
+      "id": "openfdd-5.1.0",
+      "locator": "16b34032255f76fc4ff527c094c1b63f6f7085bd: open_fdd/rules/cookbook_catalog.py and runner.py; pinned native Source compatibility is separate.",
+      "basis": "open-source-code"
+    },
+    {
+      "id": "oba-original",
+      "locator": "Direct SI/seconds proposal, independent canonical HAND21 plus6 whole-result supplements and separately acquired weather formulas.",
+      "basis": "oba-original"
+    }
+  ],
+  "derivedFrom": [
+    "OpenFDD zone comfort Source profile16b34032"
+  ],
+  "variants": [],
+  "licenceNote": "MIT code; educational reference screening, not commissioned controls.",
+  "equipment": [
+    "vav",
+    "zone",
+    "heat-pump",
+    "baseboard"
+  ],
+  "category": "comfort",
+  "applicability": "Explicit commissioned zone inputs and modeled occupancy. Operating-status EXEMPT; RH return-air fallback has its own fractional fan-signal condition.",
+  "roles": {
+    "required": [
+      {
+        "name": "zone_comfort_zone_air_co2",
+        "unit": "1",
+        "quantityKind": "concentration"
+      }
+    ],
+    "optional": [
+      {
+        "name": "zone_comfort_occupancy_status",
+        "unit": "1",
+        "quantityKind": "opaque-occupancy"
+      }
+    ]
+  },
+  "parameters": [
+    {
+      "name": "confirm_seconds",
+      "unit": "s",
+      "default": 300.0,
+      "description": "Direct seconds, no minutes roundtrip.",
+      "label": "confirm_seconds",
+      "defaultSource": "oba-original"
+    },
+    {
+      "name": "startup_seconds",
+      "unit": "s",
+      "default": 0.0,
+      "description": "Direct seconds, no global run proof.",
+      "label": "startup_seconds",
+      "defaultSource": "oba-original"
+    },
+    {
+      "name": "minimum_active_coverage_pct",
+      "unit": "%",
+      "default": 5.0,
+      "description": "Conditional occupancy coverage threshold.",
+      "label": "minimum_active_coverage_pct",
+      "defaultSource": "oba-original"
+    },
+    {
+      "name": "min_valid_coverage",
+      "unit": "1",
+      "default": 0.5,
+      "description": "Quality confidence annotation threshold.",
+      "label": "min_valid_coverage",
+      "defaultSource": "oba-original"
+    },
+    {
+      "name": "co2_high_ratio",
+      "unit": "1",
+      "default": 0.001,
+      "description": "Direct canonical literal; no Source percent/ppm predicate conversion.",
+      "label": "co2_high_ratio",
+      "defaultSource": "oba-original"
+    }
+  ],
+  "logic": {
+    "kind": "procedural",
+    "steps": [
+      "Validate explicit bindings and build finite/unknown semantic numeric view independently of optional physical quality cleanup.",
+      "Preserve reachable weather/calendar/quality order and conditional occupancy gates. No global equipment run proof.",
+      "x > h while occupied",
+      "Use direct-second confirmation and completed forward holds; preserve last-row zero time and irregular index behavior.",
+      "Return complete19 with strict typed masks/indices/plots and diagnostics; no healthy verdict from missing or off gates."
+    ],
+    "cdlReason": "Complete native pipeline contains typed calendar/quality/weather/plot stages; no CDL implementation is admitted."
+  },
+  "math": {
+    "latex": "x > h while occupied",
+    "symbols": []
+  },
+  "pipeline": {
+    "zoneComfort": {
+      "policyId": "oba-zone-comfort-si-pandas-v1",
+      "ruleId": "openfdd.zone-co2-hi"
+    }
+  },
+  "outputs": {
+    "kind": "zone-comfort-complete-result",
+    "schema": "zone-comfort/v1/result.schema.json",
+    "fields": [
+      "rule_id",
+      "equipment_id",
+      "status",
+      "applicable",
+      "site_id",
+      "building_id",
+      "equipment_type",
+      "missing_roles",
+      "fault_hours",
+      "fault_pct",
+      "sample_count",
+      "fault_sample_count",
+      "metrics",
+      "debug",
+      "notes",
+      "raw_fault",
+      "confirmed_fault",
+      "plot_series",
+      "params_fingerprint"
+    ]
+  },
+  "summary": "x > h while occupied. Canonical ratio/seconds semantics are separately versioned from Source-unit compatibility.",
+  "whyItMatters": "Persistent zone comfort deviations can reveal sensor, ventilation or control problems; interpretation needs commissioning context.",
+  "likelyCauses": [
+    "Input or binding error",
+    "Unmet zone demand",
+    "Control or equipment limitation"
+  ],
+  "falsePositiveNotes": [
+    "Unoccupied/off/missing states must not become healthy or faulty operating evidence.",
+    "Source-unit profile comparisons and canonical SI qualification are different scopes."
+  ],
+  "figures": [],
+  "workedExample": "fault",
+  "implementations": {
+    "python": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "Source-only canonical draft; installed canonical conformance remains pending."
+    },
+    "rust": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "Source-only canonical draft; installed canonical conformance remains pending."
+    },
+    "sql": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "Source-only canonical draft; installed canonical conformance remains pending."
+    },
+    "r": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "Source-only canonical draft; installed canonical conformance remains pending."
+    },
+    "axon": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "Source-only canonical draft; installed canonical conformance remains pending."
+    },
+    "cdl": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "Source-only canonical draft; installed canonical conformance remains pending."
+    }
+  },
+  "reviewers": [],
+  "nextChecks": [
+    "Independent source review",
+    "Installed canonical27+weather qualification",
+    "Seven-kind vector registration and original teaching figures",
+    "Shared role/schema authority recut and current reports"
+  ]
+}

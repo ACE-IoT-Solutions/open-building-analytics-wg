@@ -1,0 +1,97 @@
+{
+  "generated": true,
+  "math": {
+    "eq": "c(t)=O(t)\\ \\land\\ \\big(T_z(t)>T_{clg}(t)+\\delta\\ \\lor\\ T_z(t)<T_{htg}(t)-\\delta\\big)",
+    "note": "A sample with no zone temperature is unknown, never a fault. With `require_occupied` set to 0 the occupancy test is skipped.",
+    "where": [
+      [
+        "T_z",
+        "zone air temperature, degC"
+      ],
+      [
+        "O",
+        "occupied: true unless the occupancy point says unoccupied (an unoccupied label such as unoccupied, off, night or setback, or a numeric value of 0.05 or less); an unknown occupancy sample counts as occupied; with no occupancy point bound the equipment is not assessed"
+      ],
+      [
+        "T_{clg}, T_{htg}",
+        "zone cooling and heating air temperature setpoints, degC; a side with no setpoint of its own uses the single zone air temperature setpoint, and a side with neither is not judged"
+      ],
+      [
+        "\\delta",
+        "tolerance beyond the setpoint, K",
+        "temp_tol"
+      ]
+    ],
+    "why": "A zone that sits well away from its own setpoint while occupied is not being conditioned: the plant, the box or the sensor has a problem. VAV-1 scores a fixed comfort band; this rule scores the miss against the zone's cooling and heating setpoints, so a setback-aware or reset setpoint is respected. ASHRAE 55 sets the comfort range."
+  },
+  "registry": {
+    "confirm_seconds": 900,
+    "delete_python_candidate": false,
+    "description": "Zone temperature beyond its cooling or heating setpoint by 2.8 K while occupied (ASHRAE 55); a single setpoint judges both sides when it is the only one bound. VAV-1 scores a fixed band instead. An implausible sensor reading (a planted 80 degC) faults here too, and SV-RANGE flags the root cause. No occupancy source is NOT_ASSESSED_NO_OCCUPANCY",
+    "equipment_kinds": [
+      "vav",
+      "zone_other",
+      "heatpump",
+      "baseboard"
+    ],
+    "operating_status": "exempt",
+    "optional_roles": [
+      "zone_cooling_air_temperature_setpoint",
+      "zone_heating_air_temperature_setpoint",
+      "zone_air_temperature_setpoint",
+      "occupancy_status"
+    ],
+    "output_columns": [
+      "equipment_id",
+      "fault_hours",
+      "covered_hours",
+      "fault_pct"
+    ],
+    "pandas_function": "zone_temp_sp",
+    "parameters": {
+      "confirm_seconds": {
+        "default": 900,
+        "frontend_control": "slider",
+        "kind": "duration_seconds",
+        "label": "Confirm time",
+        "max": 3600,
+        "min": 0,
+        "sql_placeholder": "CONFIRM_SECONDS",
+        "step": 300,
+        "unit": "SEC"
+      },
+      "require_occupied": {
+        "default": 1.0,
+        "frontend_control": "slider",
+        "kind": "boolean",
+        "label": "Require occupied",
+        "max": 1.0,
+        "min": 0.0,
+        "sql_placeholder": "REQUIRE_OCCUPIED",
+        "step": 1.0,
+        "unit": "boolean"
+      },
+      "temp_tol": {
+        "default": 2.777778,
+        "frontend_control": "slider",
+        "kind": "temperature_difference",
+        "label": "Setpoint tolerance",
+        "max": 5.555556,
+        "min": 0.555556,
+        "sql_placeholder": "TEMP_TOL",
+        "step": 0.277778,
+        "unit": "K"
+      }
+    },
+    "parity_status": "sql_screening",
+    "priority": "P1",
+    "required_roles": [
+      "zone_air_temperature"
+    ],
+    "rule_id": "ZONE-TEMP-SP",
+    "run_proof_note": "zone comfort while occupied; independent of the air handler running",
+    "sql_file": "zone_temp_sp.sql"
+  },
+  "status": "draft",
+  "upstreamCommit": "16b34032255f76fc4ff527c094c1b63f6f7085bd"
+}

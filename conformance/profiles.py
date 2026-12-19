@@ -50,6 +50,10 @@ def preservation(root, reference):
 
 
 def membership(root, profile_id):
+    if profile_id == "oba-zone-comfort-si-pandas-v1":
+        from conformance.zone_comfort import membership as zone_membership
+
+        return zone_membership(root)
     if profile_id == "oba-utility-si-pg17.12-v1":
         from conformance.utility_si import membership as utility_membership
 
@@ -97,6 +101,10 @@ def membership(root, profile_id):
 
 
 def profile_digest(root, language, profile_id):
+    if profile_id == "oba-zone-comfort-si-pandas-v1":
+        from conformance.zone_comfort import profile_digest as zone_digest
+
+        return zone_digest(root, language)
     if profile_id == "oba-utility-si-pg17.12-v1":
         from conformance.utility_si import profile_digest as utility_digest
 
@@ -155,6 +163,10 @@ def profile_digest(root, language, profile_id):
 
 
 def capability(card, language, profile_id, reference, root):
+    if profile_id == "oba-zone-comfort-si-pandas-v1":
+        from conformance.zone_comfort import capability as zone_capability
+
+        return zone_capability(root, card, language, reference)
     if profile_id == "oba-utility-si-pg17.12-v1":
         from conformance.utility_si import capability as utility_capability
 
@@ -234,6 +246,16 @@ def validate_report(report, root):
         type(row["level"]) is not int or row["level"] != expected_level for row in report["results"]
     ):
         raise ValueError("Profile result has a different conformance level")
+    if profile == "oba-zone-comfort-si-pandas-v1":
+        from conformance.zone_comfort import RULES
+
+        if report["language"] != "python":
+            raise ValueError("Zone installed profile requires Python")
+        for rule in RULES:
+            card = loads(
+                (root / "rules/openfdd" / rule.split(".", 1)[1] / "card.yaml").read_bytes()
+            )
+            capability(card, report["language"], profile, reference, root)
     if profile == CONDENSER_WATER:
         from conformance.condenser_water_protocol import RULES
 

@@ -264,8 +264,8 @@ const displayGap = computed(() =>
         :id="parameter.name"
         :value="params[parameter.name] ?? parameter.default"
         :type="isApar || isScreening ? 'number' : 'range'"
-        :min="parameter.min"
-        :max="parameter.max"
+        :min="parameter.min ?? undefined"
+        :max="parameter.max ?? undefined"
         :step="
           isApar || isScreening ? 'any' : parameter.unit === '1' ? 0.01 : 1
         "

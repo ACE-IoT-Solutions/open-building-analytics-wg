@@ -6,7 +6,7 @@ from pathlib import Path
 
 from .errors import PROFILE, unavailable
 
-CONTRACT_SHA = "aa74e93952d0f1b48ce6e8878969ba12fd30f2d3cc7152fa9f5ee713a4e7d130"
+CONTRACT_SHA = "04a8b9d7969782424d673d2d24dff0c1fda03907663648be5ba2e70779a7d625"
 SOURCE = Path(__file__).parent / "source/_generated"
 
 
