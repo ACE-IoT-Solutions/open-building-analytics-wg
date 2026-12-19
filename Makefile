@@ -1,7 +1,7 @@
 .PHONY: lint test conformance conformance-profiles conformance-cw-primary conformance-utility-si web wasm python rust sql cards axon cdl
 
 OBA_CDL_CLI ?= cdl
-PROFILE_REPORTS := $(foreach profile,szvav oa1 chw1,$(foreach language,python rust,conformance/profile-results/$(profile)-$(language).json)) $(wildcard conformance/profile-results/cw3-python.json conformance/profile-results/cw3-rust.json conformance/profile-results/utility-si-sql.json)
+PROFILE_REPORTS := $(foreach profile,szvav oa1 chw1,$(foreach language,python rust,conformance/profile-results/$(profile)-$(language).json)) $(wildcard conformance/profile-results/cw3-python.json conformance/profile-results/cw3-rust.json conformance/profile-results/utility-si-sql.json conformance/profile-results/zone-comfort-python.json)
 
 lint:
 	uv run python scripts/sync_rust_package.py --check
