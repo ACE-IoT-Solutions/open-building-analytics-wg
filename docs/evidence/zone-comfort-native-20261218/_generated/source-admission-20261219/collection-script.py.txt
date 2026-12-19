@@ -1,0 +1,81 @@
+"""Closed source-admission metadata only; no SDK, package build or runtime copy."""
+import gzip
+import hashlib
+import json
+from pathlib import Path
+import stat
+
+P = Path(__file__).parent
+STORE = P / 'overlay/docs/evidence/zone-comfort-native-20261218/_generated/source-admission-20261219'
+FILES = {}
+OMITTED = []
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def add(path, group):
+    assert path.is_file() and not path.is_symlink(), str(path)
+    if 'pytest-cache' in path.parts or '__pycache__' in path.parts or path.suffix in {'.pyc', '.pyo'}:
+        OMITTED.append({'path': str(path), 'sha256': sha(path), 'bytes': path.stat().st_size,
+                        'reason': 'Disposable test/compiled cache omitted; no deletion'})
+        return
+    row = {'source': str(path), 'sha256': sha(path), 'bytes': path.stat().st_size,
+           'mode': stat.S_IMODE(path.stat().st_mode), 'groups': [group]}
+    if str(path) in FILES:
+        FILES[str(path)]['groups'].append(group)
+    else:
+        FILES[str(path)] = row
+
+
+for root in [Path('/tmp/oba-zone-positive-candidate-source-20261219'),
+             Path('/tmp/oba-zone-positive-candidate-source-20261219-successor1'),
+             Path('/tmp/oba-zone-positive-candidate-source-20261219-successor2')]:
+    manifest = json.loads((root / 'MANIFEST.json').read_bytes())
+    add(root / 'MANIFEST.json', 'immutable-proposal-seal')
+    for row in manifest['files']:
+        path = root / row['path']
+        assert sha(path) == row['sha256'] and path.stat().st_size == row['bytes']
+        add(path, 'preserved-proposal-history')
+for root in [Path('/tmp/oba-zone-positive-source-peer-20261219'),
+             Path('/tmp/oba-zone-positive-static-checks-20261219')]:
+    for path in sorted(root.rglob('*')):
+        if path.is_file():
+            add(path, 'closed-peer-or-Root-static-evidence')
+review = Path('/tmp/oba-root-resume-review-20261219')
+for name in ['zone_positive_source_review.py', 'zone-positive-source-receipt.json']:
+    add(review / name, 'closed-Root-source-review')
+for path in sorted((P / 'raw-git').iterdir()):
+    add(path, 'actual-Source39-and-generated15-Git-diffs')
+freeze = {'state': 'FROZEN_CLOSED_METADATA_MEMBERSHIP_BEFORE_COMPRESSION',
+          'files': list(FILES.values()), 'omitted': OMITTED,
+          'fullSourceRuntimeOrArtifactCopies': False, 'sourceEpoch': '1a6b83836ac30b6bf668bd4e88d2f5619f426be5',
+          'cleanCatalogEpoch': 'd8edafca6ce95e7126087999062140382a75631b'}
+(P / 'INPUT-FREEZE.json').write_text(json.dumps(freeze, indent=2) + '\n')
+(P / 'INPUT-FREEZE.json').chmod(0o444)
+objects = STORE / 'objects'
+objects.mkdir(parents=True, exist_ok=False)
+rows = []
+for row in FILES.values():
+    source = Path(row['source'])
+    assert sha(source) == row['sha256']
+    target = objects / (row['sha256'] + '.gz')
+    if not target.exists():
+        with source.open('rb') as inp, target.open('xb') as out:
+            with gzip.GzipFile(filename='', mode='wb', fileobj=out, mtime=0, compresslevel=6) as stream:
+                stream.write(inp.read())
+        target.chmod(0o444)
+    decoded = gzip.decompress(target.read_bytes())
+    assert hashlib.sha256(decoded).hexdigest() == row['sha256'] and len(decoded) == row['bytes']
+    assert sha(source) == row['sha256'] and stat.S_IMODE(source.stat().st_mode) == row['mode']
+    rows.append({**row, 'stored': target.relative_to(STORE).as_posix(),
+                 'storedSHA256': sha(target), 'storedBytes': target.stat().st_size,
+                 'storage': 'gzip/full-stream verified/0444'})
+summary = {'state': 'SOURCE_ADMISSION_METADATA_ONLY_FULL_GZIP_VERIFICATION',
+           'files': rows, 'omitted': OMITTED, 'logicalFiles': len(rows),
+           'uniqueObjects': len(list(objects.iterdir())), 'logicalBytes': sum(r['bytes'] for r in rows),
+           'storedBytes': sum(x.stat().st_size for x in objects.iterdir()),
+           'qualificationCredit': False, 'runtimeEqualityClaim': False}
+(STORE / 'COPY-INDEX.json').write_text(json.dumps(summary, indent=2) + '\n')
+print(json.dumps({k: summary[k] for k in ['logicalFiles', 'uniqueObjects', 'logicalBytes', 'storedBytes']}))

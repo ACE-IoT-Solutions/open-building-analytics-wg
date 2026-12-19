@@ -1,0 +1,35 @@
+# Implemented source candidate admission, 2026-12-19
+
+Source commit `1a6b83836ac30b6bf668bd4e88d2f5619f426be5` applied the reviewed39-file Zone source candidate and its complete metadata owners. The generated catalog/provenance refresh is separately committed as `d8edafca6ce95e7126087999062140382a75631b`. This is source admission, not installed numerical qualification: the positive37 whole-result campaign, stage/domain controls and physical mutation campaign remain pending.
+
+The named Python profile is `implemented` and unverified, with membership availability `implemented`; global/default capabilities remain NIM/pathnull. The actual public API/gate still requires complete owned cards, registry, contract, resources and source hashes. Metadata-only remains unavailable; existing qualified behavior is preserved. No caller availability flag, fixture allowlist, bypass, numerical default, expected value or tolerance was added. The old315e artifact, its two targets and closed30 default-unavailable observations remain immutable historical epochs.
+
+The physical source closure contains331 Zone resources,68 source hashes and72 module members, including both license files. The shared membership schema's narrow Zone implemented state required a CW179 metadata/index/contract/build-pin recut and current Rust mirrors/inventory. CW cards/scientific source/qualified membership, CHW/OA ownership and old report bytes remain unchanged. Zone contract is `cc3304062bcbb75e640351237397858f5925e554183038042761da63d7c21b93`; CW contract is `8ba33c55508244a957d11139d392ef24e4aa76f398b587625645871862c5f956`.
+
+## Held proposals and integration corrections
+
+The sealed32 proposal `36e55c83...`, held39 successor `15077811...` and final39 successor `b1cdb88e...` are preserved with their before/post images, literal/AST inverses, source/data checks and reviewer history. The composed corrections retained the synthetic old metadata-only/NIM no-SDK/no-credit test and made section13 teaching notes describe a source candidate whose installed manufacture/qualification is still pending. No unsupported Rust notes were added: current Rust inventory owns five changed mirror rows, not eight.
+
+The final source fixes implemented/no-evidence presentation: empty or irrelevant reports produce failing/pending cells with zero credit and no SDK import. Matching reports retain the maintained literal validation and actual physical capability preflight; the real producer still preflights before constructors. Broader matching-report/bootstrap behavior remains unqualified future work. The source/data plan pins37 whole calls per route (27 existing membership +10 additional qualification calls),68 active stage case owners and29 physical policies; exact future subcalls and artifact/runtime/constructor freezes precede any SCI GO.
+
+The independent peer final receipt `4ec99cfd...` and Root's source review passed all39 postimages,331/179 closures and2,384 Rust inventory rows. Root retained a preliminary enumeration correction: suffix-only enumeration missed two licenses, so the final check used complete tracked membership. The first inverse-checker classification error for Rust compiled.rs was retained and corrected without changing product bytes.
+
+## Recorded source checks
+
+All nine recorded commands passed: changed Python Ruff, Ruff format, maintained type checker; three publication tests, card validation, file length; Rust bundle sync check, cargo fmt and locked workspace/all-target clippy with warnings denied. Exact argv/cwd ownership, raw stdout/stderr and exit receipts are retained. The publication tests explicitly veto project SDK imports in their metadata-only/no-evidence guards. This is not a globally instrumented claim of zero SDK calls/imports during every build step.
+
+The full portal command `npm --prefix web run build` passed with explicit `UV_NO_SYNC=1`. The subsequent catalog metadata refresh passed and produced126 source cards. Its exact `uv run --no-sync python scripts/build_catalog.py` command declaration was added retrospectively from the tool call; full inherited environment was not captured and no effective-environment equality is claimed for that ordinary metadata refresh. Its original stdout/stderr/hyphen-exit record is unchanged. Full portal traversal includes metadata of other existing profiles.
+
+The catalog review confirms all126 global rows unchanged, only three Zone named cells changed with zero passed cases, old dated reports byte-identical and exact Source1a6 card links. Global counts remain463 failing/stale,224 not implemented and69 not expressible. No positive Zone37/scientific qualification was performed or requested by these source checks.
+
+## Editable development-package refresh
+
+`python-style-2.stderr` records an important side effect. The outer command used `uv run --no-sync python scripts/check_types.py`, but that helper internally invokes `uv run pyrefly check` without its own no-sync flag. The tool built the local open-building-analytics project, uninstalled one package and installed one package, then reported zero type errors with12 configured ignores. This was an editable development-project package refresh. No dependency-version upgrade is reported by those logs; broad physical runtime equality across that refresh is neither established nor claimed.
+
+That internal build/install is not the separately approved fresh direct-wheel/sdist/rebuilt-wheel manufacture, target installation or scientific qualification. It must not be hidden or credited as an admitted artifact. The next manufacture freeze must freshly observe the current maintained runtime/development metadata, tools/dependencies, caches, links and native references rather than reuse the old10,175-file baseline. Existing dependencies remain shared; no runtime copy or upgrade is requested. Any future nested helper that can sync must be controlled before a frozen campaign.
+
+## Evidence and next boundary
+
+The [copy index](_generated/source-admission-20261219/COPY-INDEX.json) preserves400 closed logical files as148 deduplicated immutable gzip objects (7,871,788 logical bytes;581,023 stored bytes). Full streams, original hashes/sizes/modes and membership were verified. The [supplement](_generated/source-admission-20261219/SUPPLEMENT-1.json) separately adds the retrospective catalog command declaration after that base freeze; it does not rewrite original logs or the base index. Source39 and generated15 actual Git diffs retain literal bytes. No full source tree, installed target, runtime or release artifact is copied.
+
+This evidence overlay remains unapplied through the next candidate epoch so Root's clean d8 source/runtime basis can stay stable. The next work requires a separately frozen actuald8 source export, freshly observed runtime, honest implemented/unverified artifact metadata audits and independent Utility generated-output ownership, followed by separate build/install/SDK/SCI permissions. No future HEAD, artifact hash, public result, report credit or verified capability is invented here. These remain educational screening implementations, not commissioned controls.
