@@ -1,0 +1,163 @@
+{
+  "scope": "Prefrozen internal-owner source/hand controls only; no Source goldens or candidate observations; unexecuted",
+  "arithmeticPolicy": "Existing UNADOPTED arithmetic owner remains unchanged; these single-contribution exact-rational examples do not select a general reducer/tie policy",
+  "common": {
+    "history": [
+      {
+        "token": [
+          1
+        ],
+        "clock": {
+          "kind": 0,
+          "ticks": 1767225600,
+          "unit": "s"
+        },
+        "energy_j": 36000000.0,
+        "power_w": null
+      }
+    ],
+    "threshold_percent": 10.0,
+    "scope": {
+      "equipment_id": "hand",
+      "equipment_kind": "AHU"
+    },
+    "history_order": [
+      [
+        1
+      ]
+    ],
+    "monthly_orders": {
+      "2026,1": [
+        [
+          1
+        ]
+      ]
+    }
+  },
+  "expectedOwner": {
+    "kind": "internal-unlinked-Obligation",
+    "owner": "monthly-period-codec",
+    "detail": "Bind opaque monthly period before group lookup"
+  },
+  "controls": [
+    {
+      "id": "positive-opaque-potential-match",
+      "bill": {
+        "token": [
+          2
+        ],
+        "period": {
+          "kind": "OpaquePeriod",
+          "text": "2026-01"
+        },
+        "energy_j": 36000000.0
+      },
+      "expected": "monthly-period-codec obligation",
+      "derivation": "Text could bind to the actual January key; no codec has established equality or inequality. It cannot manufacture BAS=0."
+    },
+    {
+      "id": "positive-opaque-potential-unmatch",
+      "bill": {
+        "token": [
+          2
+        ],
+        "period": {
+          "kind": "OpaquePeriod",
+          "text": "2099-12"
+        },
+        "energy_j": 36000000.0
+      },
+      "expected": "monthly-period-codec obligation",
+      "derivation": "A spelling that appears unmatched still requires the unadmitted lexical codec; no string heuristic is selected."
+    },
+    {
+      "id": "positive-null-period",
+      "bill": {
+        "token": [
+          2
+        ],
+        "period": null,
+        "energy_j": 36000000.0
+      },
+      "expected": {
+        "kind": "aggregate-sourceProxy",
+        "value": 720.0
+      },
+      "derivation": "NULL join key never equals a UTC month; known BAS=0; abs(0-36000000)/36000000*100=100>10; one fixed proxy720."
+    },
+    {
+      "id": "positive-bound-month-match",
+      "bill": {
+        "token": [
+          2
+        ],
+        "period": {
+          "kind": "Month",
+          "year": 2026,
+          "month": 1
+        },
+        "energy_j": 36000000.0
+      },
+      "expected": {
+        "kind": "aggregate-sourceProxy",
+        "value": 0.0
+      },
+      "derivation": "Internal bound Month matches the only contribution; absolute difference0; 0>10 false."
+    },
+    {
+      "id": "positive-bound-month-unmatch",
+      "bill": {
+        "token": [
+          2
+        ],
+        "period": {
+          "kind": "Month",
+          "year": 2099,
+          "month": 12
+        },
+        "energy_j": 36000000.0
+      },
+      "expected": {
+        "kind": "aggregate-sourceProxy",
+        "value": 720.0
+      },
+      "derivation": "Different proven Month key gives BAS=0;100>10 true. This is not an opaque text assertion."
+    },
+    {
+      "id": "nonpositive-opaque-not-demanded",
+      "bill": {
+        "token": [
+          2
+        ],
+        "period": {
+          "kind": "OpaquePeriod",
+          "text": "2026-01"
+        },
+        "energy_j": 0.0
+      },
+      "expected": {
+        "kind": "aggregate-sourceProxy",
+        "value": 0.0
+      },
+      "derivation": "Existing nonpositive short-circuit precedes period lookup; do not eagerly reject a lexical field that is never demanded."
+    },
+    {
+      "id": "null-energy-opaque-not-demanded",
+      "bill": {
+        "token": [
+          2
+        ],
+        "period": {
+          "kind": "OpaquePeriod",
+          "text": "2026-01"
+        },
+        "energy_j": null
+      },
+      "expected": {
+        "kind": "aggregate-sourceProxy",
+        "value": null
+      },
+      "derivation": "No nonnull-energy utility rows; existing early aggregate(None) precedes history and period lookup."
+    }
+  ]
+}

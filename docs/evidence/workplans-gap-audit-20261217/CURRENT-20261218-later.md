@@ -51,3 +51,11 @@ The first test-compilation failure is preserved with its narrow test-only repair
 Combined with earlier SPIKE evidence this covers all 124 original sensor cases across
 explicit epochs. It is not one artifact's fresh 124, public/package admission or
 closure of broader provider, timestamp and nullable domains.
+
+The [three canonical teaching drafts](../zone-three-original-teaching-20261218/README.md)
+now include all fourteen sections and nine original, rendered diagrams. Exact source
+and hand pins were independently checked. They remain unpublished drafts without
+catalog or conformance credit. The [native utility source correction](../utility-native-source-correction-20261218/README.md)
+also passes narrow independent static review: an unresolved monthly-period codec
+can no longer silently manufacture an unmatched-month result in the unlinked core.
+Native runtime/domain qualification and public admission remain open.

@@ -1,0 +1,23 @@
+--- freeze1/source/utility_native/util_monthly.py
++++ corrected1/source/utility_native/util_monthly.py
+@@ -6,6 +6,7 @@
+ from .clock_core import utc_month
+ from .fold import history_energy
+ from .model import ExecutionWitness, HistoryRow, MonthlyBill, Obligation, Scope, Month, Token
++from .model import OpaquePeriod
+ from .output import aggregate
+ 
+ 
+@@ -38,7 +39,11 @@
+         if skip:
+             continue
+         period = bill.period
+-        values = groups.get(period, {}) if isinstance(period, tuple) else {}
++        if isinstance(period, OpaquePeriod):
++            return Obligation(
++                "monthly-period-codec", "Bind opaque monthly period before group lookup"
++            )
++        values = groups.get(period, {}) if period is not None else {}
+         if values:
+             # One demanded reduction per month, reused by every duplicate bill.
+             if period not in totals:
