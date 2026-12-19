@@ -7,9 +7,32 @@ from typing import Any
 
 def profile_cells(root, card, reports) -> dict[str, Any]:
     if card.get("id") in {"openfdd.zone-co2-hi", "openfdd.zone-rh", "openfdd.zone-temp-sp"}:
+        from conformance.zone_comfort import PROFILE, membership as zone_membership
         from conformance.zone_comfort import profile_cells as zone_cells
 
-        return zone_cells(root, card, reports)
+        manifest, _ = zone_membership(root)
+        cells = zone_cells(root, card, reports)[PROFILE]
+        cells = {
+            language: {
+                **cell,
+                "status": "verified" if cell["status"] == "passing" else cell["status"],
+            }
+            for language, cell in cells.items()
+        }
+        return {
+            PROFILE: {
+                **{
+                    key: manifest[key]
+                    for key in (
+                        "authorityId",
+                        "outputContractId",
+                        "conformanceLevel",
+                        "seriesSemantics",
+                    )
+                },
+                "languages": cells,
+            }
+        }
     if card.get("id") in {"openfdd.util-interval", "openfdd.util-monthly"}:
         from conformance.utility_si_matrix import profile_cells as utility_cells
 
