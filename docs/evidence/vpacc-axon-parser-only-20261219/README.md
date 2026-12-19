@@ -1,0 +1,9 @@
+# VPACC Axon declaration syntax evidence
+
+The corrected declaration program parsed once with the pinned Haxall image. This covers 14 handwritten native modules (55 definitions), five existing helper files (46 definitions), and two metadata definitions. The direct Parser driver performs syntax and parser literal processing; it never evaluates the returned AST or calls a candidate function. Builtin signatures, lossless transport, DateTime interoperability, scientific results and public qualification remain open.
+
+The first parser failure is retained. Its combined line 647 maps to clock_numeric.axon line 23: the tokenizer absorbed an adjacent numeric minus into a numeric literal. The corrected source adds exactly two spaces in `86400000000 - micro`. The complete program and every native file have exact inverse checks. The previous source packet remains historical.
+
+The corrected run emitted the fixed success marker and the exact declared OpenJDK SVE warning copied from the first emitted stderr line. The warning was present; no suppression flags or global changes were used. Input files, Python runtime and critical image metadata matched before and after, and the owned container name was absent after cleanup.
+
+[The generated copy index](_generated/COPY-INDEX.json) binds original logical bytes and capture modes to content-deduplicated gzip objects under `_generated/objects/`. Stored paths are relative to this evidence directory. Decompression restores original bytes; `captureMode` records original permissions independently of checkout permissions. All archived code and logs are compressed. No runtime binaries, image layers or full repository copies are included. Source inventories and exact external binary/image references remain evidence. Explicit exclusions cover disposable Ruff caches. This evidence changes no implementation, capability or conformance report.
