@@ -179,3 +179,38 @@ deferred numbers and a 127-container budget, following the pinned Rust transport
 this does not claim arbitrary external Python JSON parity. Pinned IANA2025b
 resources cover all 598 declared zones without the host calendar database.
 Results remain educational screening references, not commissioned controls.
+
+## Installed observational tutorial
+
+The original [LBNL command/position vignette](vignettes/lbnl-command-position.Rhtml)
+plots the two packaged 240-row simulation crops, checks which assessment inputs
+are absent, and then runs a separate four-row FC13 hand example. The source crop
+has no qualified UTC clock or complete operating-state/mode-change evidence. It
+is not evaluated by the detector, and its scenario label is not a computed fault.
+
+In a package built with its vignette, open the installed self-contained HTML:
+
+```r
+tutorial <- system.file("doc", "lbnl-command-position.html",
+                        package = "openbuildinganalytics", mustWork = TRUE)
+utils::browseURL(tutorial)
+```
+
+The local qualification at source `341c259aec350035b17914dcc36d3088dd6c87c3`
+used ordinary `R CMD build --no-manual`, installation, and `R CMD check --no-manual`
+on R4.6.2 and R4.5.3. Both installed tutorials contain three embedded SVGs with
+captions and text alternatives, including the separate hand-result plot. The
+[retained integration receipt](../../docs/evidence/r12-root-integration-20261217/README.md)
+binds that exact historical source and preserves the first missing-image failure.
+This does not qualify every later package source or assert registry publication.
+
+The `.Rhtml` uses the existing `knitr::knitr` engine and base graphics. The
+qualification observed cached knitr1.52 without downloading/upgrading dependencies;
+it did not require rmarkdown, Pandoc or a LaTeX engine. The maintained container
+explicitly installs/checks knitr and records its actual version with the other
+dependencies. The normal wrapper's build phase weaves vignettes; its later
+`--no-vignettes` check flag skips reweaving, so full vignette-check acceptance must
+use the separate ordinary check command above when that scope is being qualified.
+Rendering exercises the existing hand example; freeze and review its source,
+runtime and commands before any new qualification rather than rerunning it only
+to refresh documentation.

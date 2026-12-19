@@ -1,5 +1,5 @@
 ARG R_IMAGE=docker.io/rocker/r-ver@sha256:c9ae06cf15a31232b4e24c367d080d3ec192875f27bae83d31c7c011266eacec
 FROM ${R_IMAGE}
 RUN apt-get update && apt-get install -y --no-install-recommends libuv1-dev libxml2-dev && rm -rf /var/lib/apt/lists/*
-RUN Rscript -e 'install.packages(c("data.table", "jsonlite", "digest", "testthat", "roxygen2", "lintr", "styler"), repos="https://cloud.r-project.org", Ncpus=2); stopifnot(all(vapply(c("data.table", "jsonlite", "digest", "testthat", "roxygen2", "lintr", "styler"), requireNamespace, logical(1), quietly=TRUE)))'
+RUN Rscript -e 'install.packages(c("data.table", "jsonlite", "digest", "testthat", "roxygen2", "lintr", "styler", "knitr"), repos="https://cloud.r-project.org", Ncpus=2); stopifnot(all(vapply(c("data.table", "jsonlite", "digest", "testthat", "roxygen2", "lintr", "styler", "knitr"), requireNamespace, logical(1), quietly=TRUE)))'
 WORKDIR /oba

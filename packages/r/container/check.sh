@@ -50,7 +50,7 @@ podman start "$oba_container" >/dev/null
 podman cp "$oba_context/." "$oba_container:/oba/"
 podman exec "$oba_container" Rscript /oba/packages/r/tools/sync-cards.R /oba > "$oba_receipts/source-manifest.log" 2>&1
 podman exec "$oba_container" Rscript -e   'stopifnot(as.character(getRversion()) == commandArgs(TRUE)[1]); cat(R.version.string, "\n")'   "$oba_version" > "$oba_receipts/runtime.log" 2>&1
-podman exec "$oba_container" Rscript -e   'x <- installed.packages(); write.csv(x[c("data.table", "jsonlite", "digest", "testthat", "roxygen2", "lintr", "styler"), c("Package", "Version")], row.names=FALSE)'   > "$oba_receipts/dependencies.csv" 2>&1
+podman exec "$oba_container" Rscript -e   'x <- installed.packages(); write.csv(x[c("data.table", "jsonlite", "digest", "testthat", "roxygen2", "lintr", "styler", "knitr"), c("Package", "Version")], row.names=FALSE)'   > "$oba_receipts/dependencies.csv" 2>&1
 
 podman exec "$oba_container" Rscript -e \
   'testthat::test_local("/oba/packages/r"); x <- lintr::lint_package("/oba/packages/r"); print(x); stopifnot(!length(x))' \
