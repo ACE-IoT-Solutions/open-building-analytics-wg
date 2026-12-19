@@ -4,7 +4,7 @@ The initial fourteen-case original-source campaign stopped after its first healt
 
 This directory preserves the initial source plan, all old 300-second hand controls and hypotheses, the 52-payload precall packet, independent source reviews and their errors, Root's independent supervisor and GO, all 146 first-failure capture files, the author's diagnosis and the independent saved review. Nothing is restamped as a passing campaign. No native, SQL, existing Zone or additional original execution occurred during this evidence preparation, and no full-envelope golden or qualification is manufactured here.
 
-A separately captured corrected continuation is undergoing independent saved-data review. This directory preserves the initial failed epoch; it does not claim that later result.
+The separately captured [corrected900 continuation](corrected900/README.md) has now passed independent saved review for 14 new original calls. Its one saved healthy prefix plus 14 new observations form 15 logical observations exactly once. The initial campaign remains failed; there was no single fifteen-case passing process, native qualification or code/capability/report promotion.
 
 ## Actual source path and reviewer correction
 
