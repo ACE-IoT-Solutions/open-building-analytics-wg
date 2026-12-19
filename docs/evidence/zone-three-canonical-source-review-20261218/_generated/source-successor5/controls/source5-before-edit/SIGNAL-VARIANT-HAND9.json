@@ -1,0 +1,362 @@
+{
+  "scope": "Prefrozen independent control expectations; unexecuted",
+  "cases": [
+    {
+      "id": "signal-percent-numeric-half-and-signedzero",
+      "carrier": "signal",
+      "sourceUnit": "%",
+      "unit": "1",
+      "inputDtype": "float64",
+      "input": [
+        {
+          "kind": "number",
+          "binary64Bits": "4049000000000000"
+        },
+        {
+          "kind": "number",
+          "binary64Bits": "8000000000000000"
+        }
+      ],
+      "expectedEffective": [
+        {
+          "kind": "number",
+          "binary64Bits": "3fe0000000000000"
+        },
+        {
+          "kind": "number",
+          "binary64Bits": "8000000000000000"
+        }
+      ],
+      "expectedEffectiveDtype": "float64",
+      "expectedReasons": [
+        "",
+        ""
+      ],
+      "expectedRawSourceWitness": "exact input Series cells/dtype/index; no rewrite",
+      "expectedUnitWitness": true,
+      "expectedAfterSemanticPreparation": "same effective values/type; inherited exact reasons, actual indices",
+      "basis": "Independent literal typed dispatch; exact50/100=1/2, signedzero, RN64(5/100)=0x3fa999999999999a. Not candidate/Source observations."
+    },
+    {
+      "id": "signal-percent-booleans-identity",
+      "carrier": "signal",
+      "sourceUnit": "%",
+      "unit": "1",
+      "inputDtype": "object",
+      "input": [
+        {
+          "kind": "boolean",
+          "value": true
+        },
+        {
+          "kind": "boolean",
+          "value": false
+        }
+      ],
+      "expectedEffective": [
+        {
+          "kind": "boolean",
+          "value": true
+        },
+        {
+          "kind": "boolean",
+          "value": false
+        }
+      ],
+      "expectedEffectiveDtype": "object",
+      "expectedReasons": [
+        "",
+        ""
+      ],
+      "expectedRawSourceWitness": "exact input Series cells/dtype/index; no rewrite",
+      "expectedUnitWitness": true,
+      "expectedAfterSemanticPreparation": "same effective values/type; inherited exact reasons, actual indices",
+      "basis": "Independent literal typed dispatch; exact50/100=1/2, signedzero, RN64(5/100)=0x3fa999999999999a. Not candidate/Source observations."
+    },
+    {
+      "id": "signal-percent-mixed-state-number-null",
+      "carrier": "signal",
+      "sourceUnit": "%",
+      "unit": "1",
+      "inputDtype": "object",
+      "input": [
+        {
+          "kind": "boolean",
+          "value": true
+        },
+        {
+          "kind": "number",
+          "binary64Bits": "4049000000000000"
+        },
+        {
+          "kind": "boolean",
+          "value": false
+        },
+        {
+          "kind": "null",
+          "sourceClass": "NoneType"
+        }
+      ],
+      "expectedEffective": [
+        {
+          "kind": "boolean",
+          "value": true
+        },
+        {
+          "kind": "number",
+          "binary64Bits": "3fe0000000000000"
+        },
+        {
+          "kind": "boolean",
+          "value": false
+        },
+        {
+          "kind": "semantic-missing",
+          "class": "NaN",
+          "payloadExpected": false
+        }
+      ],
+      "expectedEffectiveDtype": "object",
+      "expectedReasons": [
+        "",
+        "",
+        "",
+        "NULL"
+      ],
+      "expectedRawSourceWitness": "exact input Series cells/dtype/index; no rewrite",
+      "expectedUnitWitness": true,
+      "expectedAfterSemanticPreparation": "same effective values/type; inherited exact reasons, actual indices",
+      "basis": "Independent literal typed dispatch; exact50/100=1/2, signedzero, RN64(5/100)=0x3fa999999999999a. Not candidate/Source observations."
+    },
+    {
+      "id": "signal-percent-numeric-looking-string-invalid",
+      "carrier": "signal",
+      "sourceUnit": "%",
+      "unit": "1",
+      "inputDtype": "object",
+      "input": [
+        {
+          "kind": "string",
+          "codepoints": "50"
+        }
+      ],
+      "expectedEffective": [
+        {
+          "kind": "semantic-missing",
+          "class": "NaN",
+          "payloadExpected": false
+        }
+      ],
+      "expectedEffectiveDtype": "float64",
+      "expectedReasons": [
+        "NON_NUMERIC"
+      ],
+      "expectedRawSourceWitness": "exact input Series cells/dtype/index; no rewrite",
+      "expectedUnitWitness": true,
+      "expectedAfterSemanticPreparation": "same effective values/type; inherited exact reasons, actual indices",
+      "basis": "Independent literal typed dispatch; exact50/100=1/2, signedzero, RN64(5/100)=0x3fa999999999999a. Not candidate/Source observations."
+    },
+    {
+      "id": "signal-percent-nonfinite-unknown",
+      "carrier": "signal",
+      "sourceUnit": "%",
+      "unit": "1",
+      "inputDtype": "float64",
+      "input": [
+        {
+          "kind": "nonfinite",
+          "value": "+Infinity",
+          "binary64Bits": "7ff0000000000000"
+        },
+        {
+          "kind": "nonfinite",
+          "value": "NaN",
+          "payloadExpected": false
+        }
+      ],
+      "expectedEffective": [
+        {
+          "kind": "semantic-missing",
+          "class": "NaN",
+          "payloadExpected": false
+        },
+        {
+          "kind": "semantic-missing",
+          "class": "NaN",
+          "payloadExpected": false
+        }
+      ],
+      "expectedEffectiveDtype": "float64",
+      "expectedReasons": [
+        "NON_FINITE",
+        "NON_FINITE"
+      ],
+      "expectedRawSourceWitness": "exact input Series cells/dtype/index; no rewrite",
+      "expectedUnitWitness": true,
+      "expectedAfterSemanticPreparation": "same effective values/type; inherited exact reasons, actual indices",
+      "basis": "Independent literal typed dispatch; exact50/100=1/2, signedzero, RN64(5/100)=0x3fa999999999999a. Not candidate/Source observations."
+    },
+    {
+      "id": "numeric-role-percent-bool-remains-invalid",
+      "carrier": "numeric",
+      "sourceUnit": "percent-RH",
+      "unit": "1",
+      "inputDtype": "object",
+      "input": [
+        {
+          "kind": "boolean",
+          "value": true
+        },
+        {
+          "kind": "boolean",
+          "value": false
+        },
+        {
+          "kind": "number",
+          "binary64Bits": "4049000000000000"
+        }
+      ],
+      "expectedEffective": [
+        {
+          "kind": "semantic-missing",
+          "class": "NaN",
+          "payloadExpected": false
+        },
+        {
+          "kind": "semantic-missing",
+          "class": "NaN",
+          "payloadExpected": false
+        },
+        {
+          "kind": "number",
+          "binary64Bits": "3fe0000000000000"
+        }
+      ],
+      "expectedEffectiveDtype": "float64",
+      "expectedReasons": [
+        "NON_NUMERIC",
+        "NON_NUMERIC",
+        ""
+      ],
+      "expectedRawSourceWitness": "exact input Series cells/dtype/index; no rewrite",
+      "expectedUnitWitness": true,
+      "expectedAfterSemanticPreparation": "same effective values/type; inherited exact reasons, actual indices",
+      "basis": "Independent literal typed dispatch; exact50/100=1/2, signedzero, RN64(5/100)=0x3fa999999999999a. Not candidate/Source observations."
+    },
+    {
+      "id": "signal-same-unit-existing-identity",
+      "carrier": "signal",
+      "sourceUnit": "1",
+      "unit": "1",
+      "inputDtype": "object",
+      "input": [
+        {
+          "kind": "boolean",
+          "value": true
+        },
+        {
+          "kind": "number",
+          "binary64Bits": "3fe0000000000000"
+        },
+        {
+          "kind": "number",
+          "binary64Bits": "8000000000000000"
+        }
+      ],
+      "expectedEffective": [
+        {
+          "kind": "boolean",
+          "value": true
+        },
+        {
+          "kind": "number",
+          "binary64Bits": "3fe0000000000000"
+        },
+        {
+          "kind": "number",
+          "binary64Bits": "8000000000000000"
+        }
+      ],
+      "expectedEffectiveDtype": "object",
+      "expectedReasons": [
+        "",
+        "",
+        ""
+      ],
+      "expectedRawSourceWitness": "exact input Series cells/dtype/index; no rewrite",
+      "expectedUnitWitness": false,
+      "expectedAfterSemanticPreparation": "same effective values/type; inherited exact reasons, actual indices",
+      "basis": "Independent literal typed dispatch; exact50/100=1/2, signedzero, RN64(5/100)=0x3fa999999999999a. Not candidate/Source observations."
+    },
+    {
+      "id": "signal-percent-numpy-bool-object-identity",
+      "carrier": "signal",
+      "sourceUnit": "%",
+      "unit": "1",
+      "inputDtype": "object",
+      "input": [
+        {
+          "kind": "boolean",
+          "value": true,
+          "scalarClass": "numpy.bool_"
+        },
+        {
+          "kind": "boolean",
+          "value": false,
+          "scalarClass": "numpy.bool_"
+        }
+      ],
+      "expectedEffective": [
+        {
+          "kind": "boolean",
+          "value": true,
+          "scalarClass": "numpy.bool_"
+        },
+        {
+          "kind": "boolean",
+          "value": false,
+          "scalarClass": "numpy.bool_"
+        }
+      ],
+      "expectedEffectiveDtype": "object",
+      "expectedReasons": [
+        "",
+        ""
+      ],
+      "expectedRawSourceWitness": "exact input Series cells/dtype/index; no rewrite",
+      "expectedUnitWitness": true,
+      "expectedAfterSemanticPreparation": "same effective values/type; inherited exact reasons, actual indices",
+      "basis": "Independent literal typed dispatch; exact50/100=1/2, signedzero, RN64(5/100)=0x3fa999999999999a. Not candidate/Source observations."
+    },
+    {
+      "id": "signal-percent-five-boundary",
+      "carrier": "signal",
+      "sourceUnit": "%",
+      "unit": "1",
+      "inputDtype": "float64",
+      "input": [
+        {
+          "kind": "number",
+          "binary64Bits": "4014000000000000"
+        }
+      ],
+      "expectedEffective": [
+        {
+          "kind": "number",
+          "binary64Bits": "3fa999999999999a"
+        }
+      ],
+      "expectedEffectiveDtype": "float64",
+      "expectedReasons": [
+        ""
+      ],
+      "expectedLaterStrictGtPoint05": [
+        false
+      ],
+      "expectedRawSourceWitness": "exact input Series cells/dtype/index; no rewrite",
+      "expectedUnitWitness": true,
+      "expectedAfterSemanticPreparation": "same effective values/type; inherited exact reasons, actual indices",
+      "basis": "Independent literal typed dispatch; exact50/100=1/2, signedzero, RN64(5/100)=0x3fa999999999999a. Not candidate/Source observations."
+    }
+  ]
+}

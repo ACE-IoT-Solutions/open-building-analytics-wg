@@ -1,0 +1,11 @@
+--- source-successor3/quality.py
++++ source-successor4/quality.py
+@@ -110,7 +110,7 @@
+             outside |= number < low
+         if high is not None:
+             outside |= number > high
+-        if quantity in ("volume-flow", "power", "current"):
++        if quantity in ("volume-flow", "power", "current") and low is not None and low >= 0:
+             negative = number < 0
+             reason = reason.mask(negative & valid, "IMPOSSIBLE_FOR_ROLE")
+             valid &= ~negative

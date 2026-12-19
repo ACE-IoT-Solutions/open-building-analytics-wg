@@ -1,0 +1,66 @@
+--- source-successor2/source/canonical_zone3/quality.py
++++ source-successor3/source/canonical_zone3/quality.py
+@@ -4,6 +4,7 @@
+ import pandas as pd
+ from zone_shared.quality import PROOF_ROLES, family, STATUS, COMMAND
+ from zone_shared.text import source_text
++from .role_policy import lookup
+ 
+ # Literal canonical unit bounds. No guessed conversion for ungrounded legacy
+ # power/flow names: their explicit binding supplies unit-aware bounds instead.
+@@ -43,7 +44,14 @@
+     reason = pd.Series("", index=raw.index, dtype=object).mask(null, "NULL")
+     valid = ~null
+     number = pd.to_numeric(raw, errors="coerce")
+-    categorical = kind in {"status", "command"} or role in STATUS or role in COMMAND
++    policy = lookup(role)
++    categorical = (
++        kind in {"status", "command"}
++        or role in STATUS
++        or role in COMMAND
++        or (policy is not None and policy["carrier"] == "signal")
++        or binding.get("carrier") == "signal"
++    )
+     if categorical:
+         accepted = raw.map(
+             lambda v: source_text(v).strip().lower()
+@@ -75,8 +83,9 @@
+             selected = semantic == code
+             reason = reason.mask(selected, code)
+             valid &= ~selected
++    quantity = policy["quantity"] if policy is not None else binding.get("quantity")
+     markers = binding.get("missingValues", ())
+-    if not markers and ("temperature" in role or role.endswith("-temp")):
++    if not markers and quantity == "temperature":
+         markers = (999.0, 888.0, -999.0, 9999.0, -9999.0)
+     sentinel = pd.Series(False, index=raw.index)
+     for marker in markers:
+@@ -90,7 +99,9 @@
+         if categorical and command
+         else None
+         if categorical
+-        else BOUNDS.get(role, BOUNDS.get(kind)),
++        else BOUNDS.get(role, BOUNDS.get(kind))
++        if policy is not None
++        else None,
+     )
+     if bounds is not None:
+         low, high = bounds
+@@ -99,13 +110,15 @@
+             outside |= number < low
+         if high is not None:
+             outside |= number > high
+-        if kind.endswith(("flow", "power", "current")):
++        if quantity in ("volume-flow", "power", "current"):
+             negative = number < 0
+             reason = reason.mask(negative & valid, "IMPOSSIBLE_FOR_ROLE")
+             valid &= ~negative
+         reason = reason.mask(outside & valid, "OUT_OF_RANGE")
+         valid &= ~outside
+-    normalized = raw.where(valid) if categorical and not command else number.where(valid, np.nan)
++    # Numeric projection is for owned comparisons/counts only. Preserve the
++    # original Boolean/number signal carrier through physical cleanup.
++    normalized = raw.where(valid) if categorical else number.where(valid, np.nan)
+     count = int(valid.sum())
+     n = max(len(valid), 1)
+     counts = {}

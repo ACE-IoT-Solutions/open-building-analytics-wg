@@ -1,0 +1,57 @@
+--- source-successor4/source/canonical_zone3/binding.py
++++ source-successor5/source/canonical_zone3/binding.py
+@@ -2,6 +2,7 @@
+ 
+ import math
+ from numbers import Real
++import numpy as np
+ import pandas as pd
+ from .errors import AdmissionError, pointer
+ from .numeric import cell
+@@ -105,10 +106,12 @@
+     return binding
+ 
+ 
+-def converted(value, operation):
+-    number, reason = cell(value)
++def converted(value, operation, signal=False):
++    number, reason = cell(value, signal=signal)
+     if reason:
+         return number, reason
++    if signal and isinstance(number, (bool, np.bool_)):
++        return number, ""
+     if operation == "divide100":
+         return number / 100.0, ""
+     if operation == "divide1000000":
+@@ -131,17 +134,24 @@
+         carrier = row.get("carrier", policy["carrier"] if policy is not None else "numeric")
+         carriers[role] = carrier
+         units[role] = row["unit"]
+-        column = (
+-            frame[row["column"]]
+-            if row["column"] in frame
+-            else pd.Series(float("nan"), index=frame.index)
+-        )
++        if row["column"] not in frame:
++            continue
++        column = frame[row["column"]]
+         source = row.get("sourceUnit", row["unit"])
+         operation = CONVERSIONS.get((source, row["unit"])) if source != row["unit"] else None
+         if operation is not None:
+             original = column.copy()
+-            values = [converted(value, operation) for value in column.tolist()]
+-            column = pd.Series([value for value, _ in values], index=column.index, dtype="float64")
++            values = [
++                converted(value, operation, signal=carrier == "signal") for value in column.tolist()
++            ]
++            preserved_boolean = carrier == "signal" and any(
++                isinstance(value, (bool, np.bool_)) for value, _ in values
++            )
++            column = pd.Series(
++                [value for value, _ in values],
++                index=column.index,
++                dtype=object if preserved_boolean else "float64",
++            )
+             conversion_reasons[role] = pd.Series(
+                 [code for _, code in values], index=column.index, dtype=object
+             )

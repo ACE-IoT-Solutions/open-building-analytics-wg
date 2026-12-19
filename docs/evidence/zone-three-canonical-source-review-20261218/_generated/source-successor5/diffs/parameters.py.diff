@@ -1,0 +1,113 @@
+--- unchanged-source/pandas_zone3_full/parameters.py
++++ canonical/parameters.py
+@@ -1,52 +1,69 @@
+-"""Source parameter order, including reachable otherwise-unused band work."""
++"""Literal canonical defaults, direct seconds and independent fingerprint recipe."""
+ 
+ import hashlib
+ import json
+-
+-from pandas_zone3.band import DEADBAND, EPSILON, resolve as resolve_band
+-from .catalog import RULES
+-from .evidence_safe import safe
++import math
++from numbers import Real
++from .catalog import COMMON, PROFILE, RULES
++from .errors import AdmissionError, pointer
++from pandas_zone3.band import resolve as resolve_band
+ 
+ 
+ def resolve(rule_id, by_rule):
+-    all_overrides = by_rule or {}
+-    result = dict(RULES[rule_id]["defaults"])
+-    result.update(
+-        require_operational_gate=1.0, startup_delay_min=0.0, minimum_active_coverage_pct=5.0
+-    )
+-    overrides = dict(all_overrides.get(rule_id, {}))
+-    legacy = overrides.get("require_operational_gate")
+-    if "require_run_proof" not in overrides and legacy is not None:
+-        overrides["require_run_proof"] = legacy
+-    result.update(overrides)
+-    for source in all_overrides.values():
+-        if isinstance(source, dict) and "occupancy_schedule" in source:
+-            result.setdefault("occupancy_schedule", source["occupancy_schedule"])
++    if by_rule is None:
++        by_rule = {}
++    if not isinstance(by_rule, dict):
++        raise AdmissionError("invalid_configuration", "/parameters")
++    overrides = by_rule.get(rule_id, {})
++    if not isinstance(overrides, dict):
++        raise AdmissionError("invalid_configuration", pointer("parameters", rule_id))
++    allowed = set(COMMON) | set(RULES[rule_id]["defaults"]) | {"occupancy_schedule", "zone_band"}
++    bad = []
++    for name, value in overrides.items():
++        if type(name) is not str:
++            bad.append("/parameters")
++            continue
++        where = pointer("parameters", name)
++        if name not in allowed:
++            bad.append(where)
++        elif name in ("require_occupied", "require_operational_gates"):
++            if type(value) is not bool:
++                bad.append(where)
++        elif name not in ("occupancy_schedule", "zone_band"):
++            try:
++                if (
++                    isinstance(value, bool)
++                    or not isinstance(value, Real)
++                    or not math.isfinite(float(value))
++                ):
++                    bad.append(where)
++            except (OverflowError, ValueError, TypeError):
++                bad.append(where)
++    if bad:
++        raise AdmissionError("invalid_configuration", min(bad))
++    result = COMMON | RULES[rule_id]["defaults"] | overrides
++    for name in set(COMMON) | set(RULES[rule_id]["defaults"]):
++        if name not in ("require_occupied", "require_operational_gates"):
++            result[name] = float(result[name])
++    # Preserve insertion-order cross-rule schedule/band discovery; do not guess
++    # schedule from a data column or silently omit reachable band validation.
++    for value in by_rule.values():
++        if isinstance(value, dict) and "occupancy_schedule" in value:
++            result.setdefault("occupancy_schedule", value["occupancy_schedule"])
+             break
+-    for source in all_overrides.values():
+-        if isinstance(source, dict) and source.get("zone_band") is not None:
+-            band = resolve_band(source["zone_band"])
+-            if band["source"] == "saved":
+-                low, high = float(band["lo_c"]), float(band["hi_c"])
+-                for lo, hi in (
+-                    ("zone_t_lo", "zone_t_hi"),
+-                    ("comfort_low", "comfort_high"),
+-                    ("zone_lo", "zone_hi"),
+-                ):
+-                    if lo not in result or hi not in result:
+-                        continue
+-                    if lo not in overrides and hi not in overrides:
+-                        result[lo], result[hi] = low, high
+-                    elif lo in overrides and hi not in overrides:
+-                        if high - float(result[lo]) >= DEADBAND - EPSILON:
+-                            result[hi] = high
+-                    elif lo not in overrides and hi in overrides:
+-                        if float(result[hi]) - low >= DEADBAND - EPSILON:
+-                            result[lo] = low
++    for value in by_rule.values():
++        if isinstance(value, dict) and value.get("zone_band") is not None:
++            resolve_band(value["zone_band"])
+             break
+     return result
+ 
+ 
+-def fingerprint(rule_id, parameters, gates):
+-    record = {"rule_id": rule_id, "params": safe(parameters), "gates": bool(gates)}
+-    return hashlib.sha1(json.dumps(record, sort_keys=True).encode("utf-8")).hexdigest()[:12]
++def fingerprint(rule_id, parameters):
++    preimage = json.dumps(
++        {"profile": PROFILE, "rule_id": rule_id, "params": parameters},
++        sort_keys=True,
++        separators=(",", ":"),
++        ensure_ascii=True,
++        allow_nan=False,
++    )
++    return hashlib.sha256(preimage.encode("ascii")).hexdigest()[:12]

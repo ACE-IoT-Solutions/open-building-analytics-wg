@@ -1,0 +1,30 @@
+--- source-freeze1/weather.py
++++ source-successor2/weather.py
+@@ -14,21 +14,21 @@
+ 
+ 
+ def formula_operand(humidity):
+-    # Scientific formula argument explicitly pinned before implementation.
+-    # Semantic preparation already made nonfinite canonical cells unknown.
+-    return pd.to_numeric(humidity, errors="coerce") * np.float64(100.0)
++    # Exact frozen wetbulb order: ratio clip first, then empirical factor100.
++    ratio = pd.to_numeric(humidity, errors="coerce").clip(0.05, 0.99)
++    return ratio * np.float64(100.0)
+ 
+ 
+ def dewpoint(temperature, humidity):
+     dry = pd.to_numeric(temperature, errors="coerce")
+-    rh = formula_operand(humidity).clip(0.1, 100.0)
+-    gamma = np.log(rh / 100.0) + (17.625 * dry) / (243.04 + dry)
++    ratio = pd.to_numeric(humidity, errors="coerce").clip(0.001, 1.0)
++    gamma = np.log(ratio) + (17.625 * dry) / (243.04 + dry)
+     return pd.Series((243.04 * gamma) / (17.625 - gamma), index=getattr(dry, "index", None))
+ 
+ 
+ def wetbulb(temperature, humidity):
+     dry = pd.to_numeric(temperature, errors="coerce")
+-    rh = formula_operand(humidity).clip(5.0, 99.0)
++    rh = formula_operand(humidity)
+     value = (
+         dry * np.arctan(0.151977 * np.sqrt(rh + 8.313659))
+         + np.arctan(dry + rh)

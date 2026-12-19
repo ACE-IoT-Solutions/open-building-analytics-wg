@@ -1,0 +1,245 @@
+--- unchanged-source/zone_shared/weather.py
++++ canonical/weather.py
+@@ -1,37 +1,34 @@
+-"""Resolved weather context, stable as-of ordering and original SI annotations.
++"""Canonical weather with direct declared formula operands; no upstream import."""
+ 
+-No network, equipment discovery or meteorological oracle is called. These are
+-explicit caller-provided context frames, separate from swept-role assessment.
+-"""
+-
+-from .text import source_text
+-from .typing_helpers import numeric, series as typed_series, column
+ import numpy as np
+ import pandas as pd
+-from .roles import DOCUMENT
++from zone_shared import weather as stages
++from .numeric import column
+ 
+-TEMPERATURE = "weather_service_air_temperature"
+-HUMIDITY = "weather_service_air_relative_humidity"
+-DEWPOINT = "weather_service_air_dew_point_temperature"
+-WETBULB = "weather_service_air_wet_bulb_temperature"
+-BAS = "outdoor_air_intake_temperature"
+-WEATHER_ROLES = {
+-    row["role"]
+-    for row in DOCUMENT["roles"]
+-    if (row.get("haystack") or {}).get("binding_scope") == "weather"
+-}
++TEMPERATURE = stages.TEMPERATURE
++HUMIDITY = stages.HUMIDITY
++DEWPOINT = stages.DEWPOINT
++WETBULB = stages.WETBULB
++BAS = stages.BAS
++WEATHER_ROLES = stages.WEATHER_ROLES
++
++
++def formula_operand(humidity):
++    # Exact frozen wetbulb order: ratio clip first, then empirical factor100.
++    ratio = pd.to_numeric(humidity, errors="coerce").clip(0.05, 0.99)
++    return ratio * np.float64(100.0)
+ 
+ 
+ def dewpoint(temperature, humidity):
+-    dry = numeric(temperature)
+-    rh = numeric(humidity).clip(0.1, 100.0)
+-    gamma = np.log(rh / 100.0) + 17.625 * dry / (243.04 + dry)
+-    return pd.Series(243.04 * gamma / (17.625 - gamma), index=getattr(dry, "index", None))
++    dry = pd.to_numeric(temperature, errors="coerce")
++    ratio = pd.to_numeric(humidity, errors="coerce").clip(0.001, 1.0)
++    gamma = np.log(ratio) + (17.625 * dry) / (243.04 + dry)
++    return pd.Series((243.04 * gamma) / (17.625 - gamma), index=getattr(dry, "index", None))
+ 
+ 
+ def wetbulb(temperature, humidity):
+-    dry = numeric(temperature)
+-    rh = numeric(humidity).clip(5.0, 99.0)
++    dry = pd.to_numeric(temperature, errors="coerce")
++    rh = formula_operand(humidity)
+     value = (
+         dry * np.arctan(0.151977 * np.sqrt(rh + 8.313659))
+         + np.arctan(dry + rh)
+@@ -42,16 +39,18 @@
+     return pd.Series(value, index=getattr(dry, "index", None))
+ 
+ 
+-def derive(frame: pd.DataFrame) -> pd.DataFrame:
++def derive(frame):
+     result = frame.copy()
+-    if {TEMPERATURE, HUMIDITY}.issubset(result.columns):
+-        for column, compute in [(DEWPOINT, dewpoint), (WETBULB, wetbulb)]:
+-            if column not in result or result[column].notna().sum() == 0:
+-                result[column] = compute(result[TEMPERATURE], result[HUMIDITY])
++    if {TEMPERATURE, HUMIDITY}.issubset(result):
++        for role, compute in ((DEWPOINT, dewpoint), (WETBULB, wetbulb)):
++            if role not in result or result[role].notna().sum() == 0:
++                result[role] = compute(result[TEMPERATURE], result[HUMIDITY])
+     return result
+ 
+ 
+-def enriched(frame: pd.DataFrame) -> pd.DataFrame:
++def enriched(frame):
++    # All names here were explicitly bound with units before entry. Preserve
++    # reachable alias/fallback order; never infer units from an alias spelling.
+     result = frame.copy()
+     aliases = {
+         TEMPERATURE: [
+@@ -77,96 +76,33 @@
+         if canonical == TEMPERATURE and canonical not in result:
+             for name in result.columns:
+                 lowered = name.lower()
+-                if "temp" in lowered and "dew" not in lowered and ("wet" not in lowered):
++                if (
++                    "temp" in lowered
++                    and "dew" not in lowered
++                    and "wet" not in lowered
++                    and result.attrs.get("role_units", {}).get(name) == "degC"
++                ):
+                     result = result.rename(columns={name: canonical})
+                     break
+     return derive(result)
+ 
+ 
+-def utc_ticks(index: pd.Index) -> np.ndarray:
+-    labels = pd.DatetimeIndex(index)
+-    if labels.tz is None:
+-        labels = labels.tz_localize("UTC")
+-    return labels.tz_convert("UTC").as_unit("ns").asi8
+-
+-
+-def aligned(frame: pd.DataFrame, index: pd.Index) -> pd.DataFrame:
+-    if (
+-        not isinstance(index, pd.DatetimeIndex)
+-        or not isinstance(frame.index, pd.DatetimeIndex)
+-        or (not len(index))
+-    ):
+-        return frame.reindex(index)
+-    out = pd.DataFrame(index=index)
+-    target = utc_ticks(index)
+-    bound = np.int64(round(1500.0 * 1000000000.0))
+-    for name in frame:
+-        series = frame[name].dropna()
+-        if series.empty:
+-            out[name] = (
+-                pd.Series(np.nan, index=index, dtype=float)
+-                if frame[name].dtype.kind in "fiu"
+-                else None
+-            )
+-            continue
+-        series = typed_series(series[~series.index.duplicated(keep="last")]).sort_index()
+-        ticks = utc_ticks(series.index)
+-        position = np.searchsorted(ticks, target, side="right") - 1
+-        valid = (position >= 0) & (target - ticks[np.clip(position, 0, None)] <= bound)
+-        values = series.to_numpy()[np.clip(position, 0, None)]
+-        out[name] = pd.Series(
+-            values, index=index, dtype=series.dtype if series.dtype.kind in "fiub" else object
+-        ).where(valid)
+-    return out
+-
+-
+-def value_and_age(series: pd.Series, index: pd.DatetimeIndex):
+-    series = numeric(series).dropna()
+-    missing = pd.Series(np.nan, index=index, dtype=float)
+-    if series.empty or not len(index):
+-        return (missing, missing.copy())
+-    series = typed_series(series[~series.index.duplicated(keep="last")]).sort_index()
+-    ticks, target = (utc_ticks(series.index), utc_ticks(index))
+-    position = np.searchsorted(ticks, target, side="right") - 1
+-    valid = position >= 0
+-    safe = np.clip(position, 0, None)
+-    values = pd.Series(series.to_numpy(dtype=float)[safe], index=index).where(valid)
+-    age = pd.Series((target - ticks[safe]) / 1000000000.0, index=index).where(valid)
+-    return (values, age)
+-
+-
+-def has_web(frame: pd.DataFrame) -> bool:
+-    return not frame.empty and TEMPERATURE in frame and bool(frame[TEMPERATURE].notna().any())
+-
+-
+-def has_bas(frame: pd.DataFrame) -> bool:
+-    if frame.empty:
+-        return False
+-    if "has_bas_oat" in frame.attrs:
+-        return bool(frame.attrs["has_bas_oat"])
+-    return "bas-outside-air-temp" in frame and bool(frame["bas-outside-air-temp"].notna().any())
+-
+-
+-def prepare(frame: pd.DataFrame, weather: pd.DataFrame | None, skip: bool) -> pd.DataFrame:
++def prepare(frame, weather, skip):
+     if skip:
+         return frame
+     out = frame.copy()
+-    if weather is not None and (not weather.empty):
++    if weather is not None and not weather.empty:
+         context = enriched(weather)
+         if (
+             TEMPERATURE in context
+             and isinstance(out.index, pd.DatetimeIndex)
+             and isinstance(context.index, pd.DatetimeIndex)
+         ):
+-            out["web_oat_own"] = (
+-                numeric(out[TEMPERATURE])
+-                if TEMPERATURE in out
+-                else pd.Series(np.nan, index=out.index)
++            out["web_oat_own"] = column(out, TEMPERATURE)
++            out["web_oat_site"], out["web_oat_site_age_s"] = stages.value_and_age(
++                context[TEMPERATURE], out.index
+             )
+-            out["web_oat_site"], out["web_oat_site_age_s"] = value_and_age(
+-                column(context, TEMPERATURE), out.index
+-            )
+-        context = aligned(context, out.index)
++        context = stages.aligned(context, out.index)
+         for name in context:
+             if name not in out or (name.startswith("wx_") and out[name].notna().sum() == 0):
+                 out[name] = context[name]
+@@ -176,36 +112,34 @@
+     if out.empty:
+         return out
+     bas = BAS in out and bool(out[BAS].notna().any())
+-    web = has_web(out)
++    web = stages.has_web(out)
+     source = None
+     if bas:
+-        out["bas-outside-air-temp"] = numeric(out[BAS])
++        out["bas-outside-air-temp"] = column(out, BAS)
+     if web or bas:
+         source = "web" if web else "bas"
+-        out["oa_t_effective"] = numeric(out[TEMPERATURE if web else BAS])
++        out["oa_t_effective"] = column(out, TEMPERATURE if web else BAS)
+         out["oa_t_effective_source"] = source
+-    out.attrs["oa_t_effective_source"] = source
+-    out.attrs["has_web_weather"] = web
+-    out.attrs["has_bas_oat"] = bas
++    out.attrs.update(oa_t_effective_source=source, has_web_weather=web, has_bas_oat=bas)
+     if not bas and "oa_t_effective" in out and out["oa_t_effective"].notna().any():
+         out = out.copy()
+-        out[BAS] = numeric(out["oa_t_effective"])
++        out[BAS] = column(out, "oa_t_effective")
+         out.attrs["oa_t_injected_from"] = source or "web"
+     return out
+ 
+ 
+-def metrics(frame: pd.DataFrame) -> dict:
++def metrics(frame):
+     source = frame.attrs.get("oa_t_effective_source")
+     if source is None and "oa_t_effective_source" in frame:
+         values = frame["oa_t_effective_source"].dropna()
+-        source = source_text(values.iloc[0]) if len(values) else None
+-    web = bool(frame.attrs.get("has_web_weather", has_web(frame)))
+-    bas = has_bas(frame)
++        source = str(values.iloc[0]) if len(values) else None
++    web = bool(frame.attrs.get("has_web_weather", stages.has_web(frame)))
++    bas = stages.has_bas(frame)
+     result = dict(weather_source=source, has_web_weather=web, has_bas_oat=bas, oa_t_source=source)
+     if web and bas:
+-        column = "bas-outside-air-temp" if "bas-outside-air-temp" in frame else BAS
+-        difference = (numeric(frame[column]) - numeric(frame[TEMPERATURE])).abs().dropna()
++        role = "bas-outside-air-temp" if "bas-outside-air-temp" in frame else BAS
++        difference = (column(frame, role) - column(frame, TEMPERATURE)).abs().dropna()
+         if len(difference):
+-            result["oat_meteo_mean_abs_diff_f"] = round(float(difference.mean()), 3)
+-            result["oat_meteo_max_abs_diff_f"] = round(float(difference.max()), 3)
++            result["oat_meteo_mean_abs_diff_K"] = round(float(difference.mean()), 3)
++            result["oat_meteo_max_abs_diff_K"] = round(float(difference.max()), 3)
+     return result

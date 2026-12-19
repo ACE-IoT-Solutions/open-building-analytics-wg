@@ -1,0 +1,1236 @@
+{
+  "scope": "CORRECTED_SOURCE_PREPROCESSING_CONTROLS_FROZEN_BEFORE_CORRECTED_SOURCE_EDIT_NO_CALLS",
+  "originalControls": {
+    "sha256": "3209f71c3d222b67643a589d52e7b1d85703c25a280e985220906314ae28f114",
+    "retainedUnchanged": true
+  },
+  "source": "authenticated original evidence.py83-110 -> base.py90-96 -> runner.py588-615",
+  "controls": [
+    {
+      "id": "safe-empty-mapping",
+      "target": "json-safe-mapping-json",
+      "pairs": [],
+      "expected": {
+        "safeEntries": [],
+        "json": "{}"
+      },
+      "basis": "evidence.py107-110 key str before value recursion; base.py94-95 then sorted JSON"
+    },
+    {
+      "id": "safe-string-order",
+      "target": "json-safe-mapping-json",
+      "pairs": [
+        [
+          "b",
+          2
+        ],
+        [
+          "a",
+          1
+        ]
+      ],
+      "expected": {
+        "safeEntries": [
+          [
+            "b",
+            2
+          ],
+          [
+            "a",
+            1
+          ]
+        ],
+        "json": "{\"a\": 1, \"b\": 2}"
+      },
+      "basis": "evidence.py107-110 key str before value recursion; base.py94-95 then sorted JSON"
+    },
+    {
+      "id": "safe-numeric-before-string-conversion",
+      "target": "json-safe-mapping-json",
+      "pairs": [
+        [
+          10,
+          "ten"
+        ],
+        [
+          2,
+          "two"
+        ]
+      ],
+      "expected": {
+        "safeEntries": [
+          [
+            "10",
+            "ten"
+          ],
+          [
+            "2",
+            "two"
+          ]
+        ],
+        "json": "{\"10\": \"ten\", \"2\": \"two\"}"
+      },
+      "basis": "evidence.py107-110 key str before value recursion; base.py94-95 then sorted JSON"
+    },
+    {
+      "id": "safe-first-bool-key-retained",
+      "target": "json-safe-mapping-json",
+      "pairs": [
+        [
+          true,
+          "x"
+        ],
+        [
+          1,
+          "y"
+        ]
+      ],
+      "expected": {
+        "safeEntries": [
+          [
+            "True",
+            "y"
+          ]
+        ],
+        "json": "{\"True\": \"y\"}"
+      },
+      "basis": "evidence.py107-110 key str before value recursion; base.py94-95 then sorted JSON"
+    },
+    {
+      "id": "safe-first-false-key-retained",
+      "target": "json-safe-mapping-json",
+      "pairs": [
+        [
+          false,
+          "x"
+        ],
+        [
+          -0.0,
+          "z"
+        ]
+      ],
+      "expected": {
+        "safeEntries": [
+          [
+            "False",
+            "z"
+          ]
+        ],
+        "json": "{\"False\": \"z\"}"
+      },
+      "basis": "evidence.py107-110 key str before value recursion; base.py94-95 then sorted JSON"
+    },
+    {
+      "id": "safe-first-negzero-key-retained",
+      "target": "json-safe-mapping-json",
+      "pairs": [
+        [
+          -0.0,
+          "x"
+        ],
+        [
+          false,
+          "z"
+        ]
+      ],
+      "expected": {
+        "safeEntries": [
+          [
+            "-0.0",
+            "z"
+          ]
+        ],
+        "json": "{\"-0.0\": \"z\"}"
+      },
+      "basis": "evidence.py107-110 key str before value recursion; base.py94-95 then sorted JSON"
+    },
+    {
+      "id": "safe-null-key",
+      "target": "json-safe-mapping-json",
+      "pairs": [
+        [
+          null,
+          "n"
+        ]
+      ],
+      "expected": {
+        "safeEntries": [
+          [
+            "None",
+            "n"
+          ]
+        ],
+        "json": "{\"None\": \"n\"}"
+      },
+      "basis": "evidence.py107-110 key str before value recursion; base.py94-95 then sorted JSON"
+    },
+    {
+      "id": "safe-mixed-numeric-keys",
+      "target": "json-safe-mapping-json",
+      "pairs": [
+        [
+          2.5,
+          "f"
+        ],
+        [
+          -1,
+          "i"
+        ],
+        [
+          true,
+          "b"
+        ]
+      ],
+      "expected": {
+        "safeEntries": [
+          [
+            "2.5",
+            "f"
+          ],
+          [
+            "-1",
+            "i"
+          ],
+          [
+            "True",
+            "b"
+          ]
+        ],
+        "json": "{\"-1\": \"i\", \"2.5\": \"f\", \"True\": \"b\"}"
+      },
+      "basis": "evidence.py107-110 key str before value recursion; base.py94-95 then sorted JSON"
+    },
+    {
+      "id": "safe-wide-integer-distinct-key",
+      "target": "json-safe-mapping-json",
+      "pairs": [
+        [
+          9007199254740993,
+          "i"
+        ],
+        [
+          9007199254740992.0,
+          "f"
+        ]
+      ],
+      "expected": {
+        "safeEntries": [
+          [
+            "9007199254740993",
+            "i"
+          ],
+          [
+            "9007199254740992.0",
+            "f"
+          ]
+        ],
+        "json": "{\"9007199254740992.0\": \"f\", \"9007199254740993\": \"i\"}"
+      },
+      "basis": "evidence.py107-110 key str before value recursion; base.py94-95 then sorted JSON"
+    },
+    {
+      "id": "safe-null-mixed-natural-error",
+      "target": "json-safe-mapping-json",
+      "pairs": [
+        [
+          null,
+          1
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "expected": {
+        "safeEntries": [
+          [
+            "None",
+            1
+          ],
+          [
+            "1",
+            2
+          ]
+        ],
+        "json": "{\"1\": 2, \"None\": 1}"
+      },
+      "basis": "evidence.py107-110 key str before value recursion; base.py94-95 then sorted JSON"
+    },
+    {
+      "id": "safe-str-after-bool-natural-error",
+      "target": "json-safe-mapping-json",
+      "pairs": [
+        [
+          false,
+          1
+        ],
+        [
+          "x",
+          2
+        ]
+      ],
+      "expected": {
+        "safeEntries": [
+          [
+            "False",
+            1
+          ],
+          [
+            "x",
+            2
+          ]
+        ],
+        "json": "{\"False\": 1, \"x\": 2}"
+      },
+      "basis": "evidence.py107-110 key str before value recursion; base.py94-95 then sorted JSON"
+    },
+    {
+      "id": "safe-bool-after-str-natural-error",
+      "target": "json-safe-mapping-json",
+      "pairs": [
+        [
+          "x",
+          1
+        ],
+        [
+          false,
+          2
+        ]
+      ],
+      "expected": {
+        "safeEntries": [
+          [
+            "x",
+            1
+          ],
+          [
+            "False",
+            2
+          ]
+        ],
+        "json": "{\"False\": 2, \"x\": 1}"
+      },
+      "basis": "evidence.py107-110 key str before value recursion; base.py94-95 then sorted JSON"
+    },
+    {
+      "id": "safe-unicode-source-codepoint-order",
+      "target": "json-safe-mapping-json",
+      "pairs": [
+        [
+          "\ud800\udc00",
+          2
+        ],
+        [
+          "\ue000",
+          1
+        ]
+      ],
+      "expected": {
+        "safeEntries": [
+          [
+            "\ud800\udc00",
+            2
+          ],
+          [
+            "\ue000",
+            1
+          ]
+        ],
+        "json": "{\"\\ue000\": 1, \"\\ud800\\udc00\": 2}"
+      },
+      "basis": "evidence.py107-110 key str before value recursion; base.py94-95 then sorted JSON"
+    },
+    {
+      "id": "safe-default-prefix-minrun-63",
+      "target": "resolved-safe-key-order",
+      "keys": [
+        "stale_after_hours",
+        "confirm_min",
+        "require_operational_gate",
+        "z000",
+        "z001",
+        "z002",
+        "z003",
+        "z004",
+        "z005",
+        "z006",
+        "z007",
+        "z008",
+        "z009",
+        "z010",
+        "z011",
+        "z012",
+        "z013",
+        "z014",
+        "z015",
+        "z016",
+        "z017",
+        "z018",
+        "z019",
+        "z020",
+        "z021",
+        "z022",
+        "z023",
+        "z024",
+        "z025",
+        "z026",
+        "z027",
+        "z028",
+        1,
+        "zz000",
+        "zz001",
+        "zz002",
+        "zz003",
+        "zz004",
+        "zz005",
+        "zz006",
+        "zz007",
+        "zz008",
+        "zz009",
+        "zz010",
+        "zz011",
+        "zz012",
+        "zz013",
+        "zz014",
+        "zz015",
+        "zz016",
+        "zz017",
+        "zz018",
+        "zz019",
+        "zz020",
+        "zz021",
+        "zz022",
+        "zz023",
+        "zz024",
+        "zz025",
+        "zz026",
+        "zz027",
+        "zz028",
+        "zz029"
+      ],
+      "expected": {
+        "orderedSafeKeys": [
+          "1",
+          "confirm_min",
+          "require_operational_gate",
+          "stale_after_hours",
+          "z000",
+          "z001",
+          "z002",
+          "z003",
+          "z004",
+          "z005",
+          "z006",
+          "z007",
+          "z008",
+          "z009",
+          "z010",
+          "z011",
+          "z012",
+          "z013",
+          "z014",
+          "z015",
+          "z016",
+          "z017",
+          "z018",
+          "z019",
+          "z020",
+          "z021",
+          "z022",
+          "z023",
+          "z024",
+          "z025",
+          "z026",
+          "z027",
+          "z028",
+          "zz000",
+          "zz001",
+          "zz002",
+          "zz003",
+          "zz004",
+          "zz005",
+          "zz006",
+          "zz007",
+          "zz008",
+          "zz009",
+          "zz010",
+          "zz011",
+          "zz012",
+          "zz013",
+          "zz014",
+          "zz015",
+          "zz016",
+          "zz017",
+          "zz018",
+          "zz019",
+          "zz020",
+          "zz021",
+          "zz022",
+          "zz023",
+          "zz024",
+          "zz025",
+          "zz026",
+          "zz027",
+          "zz028",
+          "zz029"
+        ]
+      },
+      "basis": "Source str(1) is string 1 BEFORE sort; literal lexical key ordering independent of powersort/minrun"
+    },
+    {
+      "id": "safe-default-prefix-minrun-64",
+      "target": "resolved-safe-key-order",
+      "keys": [
+        "stale_after_hours",
+        "confirm_min",
+        "require_operational_gate",
+        "z000",
+        "z001",
+        "z002",
+        "z003",
+        "z004",
+        "z005",
+        "z006",
+        "z007",
+        "z008",
+        "z009",
+        "z010",
+        "z011",
+        "z012",
+        "z013",
+        "z014",
+        "z015",
+        "z016",
+        "z017",
+        "z018",
+        "z019",
+        "z020",
+        "z021",
+        "z022",
+        "z023",
+        "z024",
+        "z025",
+        "z026",
+        "z027",
+        "z028",
+        1,
+        "zz000",
+        "zz001",
+        "zz002",
+        "zz003",
+        "zz004",
+        "zz005",
+        "zz006",
+        "zz007",
+        "zz008",
+        "zz009",
+        "zz010",
+        "zz011",
+        "zz012",
+        "zz013",
+        "zz014",
+        "zz015",
+        "zz016",
+        "zz017",
+        "zz018",
+        "zz019",
+        "zz020",
+        "zz021",
+        "zz022",
+        "zz023",
+        "zz024",
+        "zz025",
+        "zz026",
+        "zz027",
+        "zz028",
+        "zz029",
+        "zz030"
+      ],
+      "expected": {
+        "orderedSafeKeys": [
+          "1",
+          "confirm_min",
+          "require_operational_gate",
+          "stale_after_hours",
+          "z000",
+          "z001",
+          "z002",
+          "z003",
+          "z004",
+          "z005",
+          "z006",
+          "z007",
+          "z008",
+          "z009",
+          "z010",
+          "z011",
+          "z012",
+          "z013",
+          "z014",
+          "z015",
+          "z016",
+          "z017",
+          "z018",
+          "z019",
+          "z020",
+          "z021",
+          "z022",
+          "z023",
+          "z024",
+          "z025",
+          "z026",
+          "z027",
+          "z028",
+          "zz000",
+          "zz001",
+          "zz002",
+          "zz003",
+          "zz004",
+          "zz005",
+          "zz006",
+          "zz007",
+          "zz008",
+          "zz009",
+          "zz010",
+          "zz011",
+          "zz012",
+          "zz013",
+          "zz014",
+          "zz015",
+          "zz016",
+          "zz017",
+          "zz018",
+          "zz019",
+          "zz020",
+          "zz021",
+          "zz022",
+          "zz023",
+          "zz024",
+          "zz025",
+          "zz026",
+          "zz027",
+          "zz028",
+          "zz029",
+          "zz030"
+        ]
+      },
+      "basis": "Source str(1) is string 1 BEFORE sort; literal lexical key ordering independent of powersort/minrun"
+    },
+    {
+      "id": "safe-default-prefix-minrun-128",
+      "target": "resolved-safe-key-order",
+      "keys": [
+        "stale_after_hours",
+        "confirm_min",
+        "require_operational_gate",
+        "z000",
+        "z001",
+        "z002",
+        "z003",
+        "z004",
+        "z005",
+        "z006",
+        "z007",
+        "z008",
+        "z009",
+        "z010",
+        "z011",
+        "z012",
+        "z013",
+        "z014",
+        "z015",
+        "z016",
+        "z017",
+        "z018",
+        "z019",
+        "z020",
+        "z021",
+        "z022",
+        "z023",
+        "z024",
+        "z025",
+        "z026",
+        "z027",
+        "z028",
+        1,
+        "zz000",
+        "zz001",
+        "zz002",
+        "zz003",
+        "zz004",
+        "zz005",
+        "zz006",
+        "zz007",
+        "zz008",
+        "zz009",
+        "zz010",
+        "zz011",
+        "zz012",
+        "zz013",
+        "zz014",
+        "zz015",
+        "zz016",
+        "zz017",
+        "zz018",
+        "zz019",
+        "zz020",
+        "zz021",
+        "zz022",
+        "zz023",
+        "zz024",
+        "zz025",
+        "zz026",
+        "zz027",
+        "zz028",
+        "zz029",
+        "zz030",
+        "zz031",
+        "zz032",
+        "zz033",
+        "zz034",
+        "zz035",
+        "zz036",
+        "zz037",
+        "zz038",
+        "zz039",
+        "zz040",
+        "zz041",
+        "zz042",
+        "zz043",
+        "zz044",
+        "zz045",
+        "zz046",
+        "zz047",
+        "zz048",
+        "zz049",
+        "zz050",
+        "zz051",
+        "zz052",
+        "zz053",
+        "zz054",
+        "zz055",
+        "zz056",
+        "zz057",
+        "zz058",
+        "zz059",
+        "zz060",
+        "zz061",
+        "zz062",
+        "zz063",
+        "zz064",
+        "zz065",
+        "zz066",
+        "zz067",
+        "zz068",
+        "zz069",
+        "zz070",
+        "zz071",
+        "zz072",
+        "zz073",
+        "zz074",
+        "zz075",
+        "zz076",
+        "zz077",
+        "zz078",
+        "zz079",
+        "zz080",
+        "zz081",
+        "zz082",
+        "zz083",
+        "zz084",
+        "zz085",
+        "zz086",
+        "zz087",
+        "zz088",
+        "zz089",
+        "zz090",
+        "zz091",
+        "zz092",
+        "zz093",
+        "zz094"
+      ],
+      "expected": {
+        "orderedSafeKeys": [
+          "1",
+          "confirm_min",
+          "require_operational_gate",
+          "stale_after_hours",
+          "z000",
+          "z001",
+          "z002",
+          "z003",
+          "z004",
+          "z005",
+          "z006",
+          "z007",
+          "z008",
+          "z009",
+          "z010",
+          "z011",
+          "z012",
+          "z013",
+          "z014",
+          "z015",
+          "z016",
+          "z017",
+          "z018",
+          "z019",
+          "z020",
+          "z021",
+          "z022",
+          "z023",
+          "z024",
+          "z025",
+          "z026",
+          "z027",
+          "z028",
+          "zz000",
+          "zz001",
+          "zz002",
+          "zz003",
+          "zz004",
+          "zz005",
+          "zz006",
+          "zz007",
+          "zz008",
+          "zz009",
+          "zz010",
+          "zz011",
+          "zz012",
+          "zz013",
+          "zz014",
+          "zz015",
+          "zz016",
+          "zz017",
+          "zz018",
+          "zz019",
+          "zz020",
+          "zz021",
+          "zz022",
+          "zz023",
+          "zz024",
+          "zz025",
+          "zz026",
+          "zz027",
+          "zz028",
+          "zz029",
+          "zz030",
+          "zz031",
+          "zz032",
+          "zz033",
+          "zz034",
+          "zz035",
+          "zz036",
+          "zz037",
+          "zz038",
+          "zz039",
+          "zz040",
+          "zz041",
+          "zz042",
+          "zz043",
+          "zz044",
+          "zz045",
+          "zz046",
+          "zz047",
+          "zz048",
+          "zz049",
+          "zz050",
+          "zz051",
+          "zz052",
+          "zz053",
+          "zz054",
+          "zz055",
+          "zz056",
+          "zz057",
+          "zz058",
+          "zz059",
+          "zz060",
+          "zz061",
+          "zz062",
+          "zz063",
+          "zz064",
+          "zz065",
+          "zz066",
+          "zz067",
+          "zz068",
+          "zz069",
+          "zz070",
+          "zz071",
+          "zz072",
+          "zz073",
+          "zz074",
+          "zz075",
+          "zz076",
+          "zz077",
+          "zz078",
+          "zz079",
+          "zz080",
+          "zz081",
+          "zz082",
+          "zz083",
+          "zz084",
+          "zz085",
+          "zz086",
+          "zz087",
+          "zz088",
+          "zz089",
+          "zz090",
+          "zz091",
+          "zz092",
+          "zz093",
+          "zz094"
+        ]
+      },
+      "basis": "Source str(1) is string 1 BEFORE sort; literal lexical key ordering independent of powersort/minrun"
+    },
+    {
+      "id": "safe-two-family-runs-merge-first-gallop",
+      "target": "resolved-safe-key-order",
+      "keys": [
+        "stale_after_hours",
+        "confirm_min",
+        "require_operational_gate",
+        "z000",
+        "z001",
+        "z002",
+        "z003",
+        "z004",
+        "z005",
+        "z006",
+        "z007",
+        "z008",
+        "z009",
+        "z010",
+        "z011",
+        "z012",
+        "z013",
+        "z014",
+        "z015",
+        "z016",
+        "z017",
+        "z018",
+        "z019",
+        "z020",
+        "z021",
+        "z022",
+        "z023",
+        "z024",
+        "z025",
+        "z026",
+        "z027",
+        "z028",
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "expected": {
+        "orderedSafeKeys": [
+          "0",
+          "1",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18",
+          "19",
+          "2",
+          "20",
+          "21",
+          "22",
+          "23",
+          "24",
+          "25",
+          "26",
+          "27",
+          "28",
+          "29",
+          "3",
+          "30",
+          "31",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "confirm_min",
+          "require_operational_gate",
+          "stale_after_hours",
+          "z000",
+          "z001",
+          "z002",
+          "z003",
+          "z004",
+          "z005",
+          "z006",
+          "z007",
+          "z008",
+          "z009",
+          "z010",
+          "z011",
+          "z012",
+          "z013",
+          "z014",
+          "z015",
+          "z016",
+          "z017",
+          "z018",
+          "z019",
+          "z020",
+          "z021",
+          "z022",
+          "z023",
+          "z024",
+          "z025",
+          "z026",
+          "z027",
+          "z028"
+        ]
+      },
+      "basis": "32 integers become decimal strings BEFORE lexical sort; no cross-family TypeError"
+    },
+    {
+      "id": "delay-none-before-fingerprint-sort",
+      "target": "runner-phase",
+      "paramsPairs": [
+        [
+          "confirm_min",
+          null
+        ],
+        [
+          1,
+          7
+        ]
+      ],
+      "expected": {
+        "class": "TypeError",
+        "message": "float() argument must be a string or a real number, not 'NoneType'",
+        "firstErrorPhase": "original-call-confirmation-before-fingerprint"
+      },
+      "basis": "runner.py613 delay precedes fp614/json_safe; original existing escaping branch unchanged"
+    },
+    {
+      "id": "safe-string-collision-number-first",
+      "pairs": [
+        [
+          1,
+          "number"
+        ],
+        [
+          "1",
+          "text"
+        ],
+        [
+          "tail",
+          "last"
+        ]
+      ],
+      "expected": {
+        "safeEntries": [
+          [
+            "1",
+            "text"
+          ],
+          [
+            "tail",
+            "last"
+          ]
+        ],
+        "json": "{\"1\": \"text\", \"tail\": \"last\"}"
+      },
+      "target": "json-safe-mapping-json",
+      "basis": "evidence.py108 ordered dict-comprehension; replacement retains first string-key position; scalar role is ignored by85-90"
+    },
+    {
+      "id": "safe-string-collision-text-first",
+      "pairs": [
+        [
+          "1",
+          "text"
+        ],
+        [
+          "tail",
+          "last"
+        ],
+        [
+          1,
+          "number"
+        ]
+      ],
+      "expected": {
+        "safeEntries": [
+          [
+            "1",
+            "number"
+          ],
+          [
+            "tail",
+            "last"
+          ]
+        ],
+        "json": "{\"1\": \"number\", \"tail\": \"last\"}"
+      },
+      "target": "json-safe-mapping-json",
+      "basis": "evidence.py108 ordered dict-comprehension; replacement retains first string-key position; scalar role is ignored by85-90"
+    },
+    {
+      "id": "safe-string-collision-bool",
+      "pairs": [
+        [
+          "True",
+          "text"
+        ],
+        [
+          "tail",
+          "last"
+        ],
+        [
+          true,
+          "boolean"
+        ]
+      ],
+      "expected": {
+        "safeEntries": [
+          [
+            "True",
+            "boolean"
+          ],
+          [
+            "tail",
+            "last"
+          ]
+        ],
+        "json": "{\"True\": \"boolean\", \"tail\": \"last\"}"
+      },
+      "target": "json-safe-mapping-json",
+      "basis": "evidence.py108 ordered dict-comprehension; replacement retains first string-key position; scalar role is ignored by85-90"
+    },
+    {
+      "id": "safe-string-collision-none",
+      "pairs": [
+        [
+          null,
+          0
+        ],
+        [
+          "tail",
+          "last"
+        ],
+        [
+          "None",
+          1
+        ]
+      ],
+      "expected": {
+        "safeEntries": [
+          [
+            "None",
+            1
+          ],
+          [
+            "tail",
+            "last"
+          ]
+        ],
+        "json": "{\"None\": 1, \"tail\": \"last\"}"
+      },
+      "target": "json-safe-mapping-json",
+      "basis": "evidence.py108 ordered dict-comprehension; replacement retains first string-key position; scalar role is ignored by85-90"
+    },
+    {
+      "id": "safe-nested-nonfinite-scalar",
+      "pairsJson": "[[null, {\"raw\":[1e400,-1e400,-0.0,1.0,true,null],\"unit\":\"r\"}]]",
+      "expected": {
+        "safeEntries": [
+          [
+            "None",
+            {
+              "raw": [
+                null,
+                null,
+                -0.0,
+                1.0,
+                true,
+                null
+              ],
+              "unit": "r"
+            }
+          ]
+        ],
+        "json": "{\"None\": {\"raw\": [null, null, -0.0, 1.0, true, null], \"unit\": \"r\"}}"
+      },
+      "target": "json-safe-mapping-json",
+      "basis": "evidence.py108 ordered dict-comprehension; replacement retains first string-key position; scalar role is ignored by85-90"
+    },
+    {
+      "id": "safe-string-collision-negative-zero",
+      "pairs": [
+        [
+          -0.0,
+          "number"
+        ],
+        [
+          "tail",
+          "last"
+        ],
+        [
+          "-0.0",
+          "text"
+        ]
+      ],
+      "expected": {
+        "safeEntries": [
+          [
+            "-0.0",
+            "text"
+          ],
+          [
+            "tail",
+            "last"
+          ]
+        ],
+        "json": "{\"-0.0\": \"text\", \"tail\": \"last\"}"
+      },
+      "target": "json-safe-mapping-json",
+      "basis": "evidence.py108 ordered dict-comprehension; replacement retains first string-key position; scalar role is ignored by85-90"
+    }
+  ],
+  "limitations": [
+    "Nested plain-wire objects already have string keys; no arbitrary foreign Python mapping claim.",
+    "json_safe passes role=str(k) recursively; owned scalar/list/mapping branches ignore role; Series/DataFrame branches are separate owners.",
+    "Nonstandard NaN/Infinity JSON and scalar identity, plus runtime-dependent huge-integer str/json formatting policy remain separate unresolved owners. No global digit setting/domain cap."
+  ]
+}

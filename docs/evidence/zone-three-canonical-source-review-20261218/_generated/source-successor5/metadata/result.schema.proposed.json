@@ -1,0 +1,784 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Canonical zone3 complete19 projection plus independently stored typed sidecars",
+  "description": "Typed APIs return actual Series; this is JSON projection only. Scalar type/bits/index/dtype sidecars are separate mandatory evidence. Boolean plot values only for explicitly tagged signal/opaque carriers, never numeric plot conversion. Separate explicit raw signal union plots from derived numericmotor-on; JSONnumber syntax alone does not provefloat64, so typed sidecars remain mandatory.",
+  "type": "object",
+  "properties": {
+    "rule_id": {
+      "enum": [
+        "openfdd.zone-co2-hi",
+        "openfdd.zone-rh",
+        "openfdd.zone-temp-sp"
+      ]
+    },
+    "equipment_id": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "site_id": {
+      "type": "string"
+    },
+    "building_id": {
+      "type": "string"
+    },
+    "equipment_type": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "params_fingerprint": {
+      "type": "string"
+    },
+    "applicable": {
+      "type": "boolean"
+    },
+    "missing_roles": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "fault_hours": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "fault_pct": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "sample_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "fault_sample_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "metrics": {
+      "type": "object"
+    },
+    "debug": {
+      "type": "null"
+    },
+    "raw_fault": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "boolean"
+          }
+        }
+      ]
+    },
+    "confirmed_fault": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "boolean"
+          }
+        }
+      ]
+    },
+    "plot_series": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": [
+            "number",
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "properties": {
+        "zone_air_co2": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Numeric plot: actualfloat64 dtype and scalarbit sidecars mandatory; bool not accepted."
+        },
+        "zone_air_relative_humidity": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Numeric plot: actualfloat64 dtype and scalarbit sidecars mandatory; bool not accepted."
+        },
+        "return_air_relative_humidity": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Numeric plot: actualfloat64 dtype and scalarbit sidecars mandatory; bool not accepted."
+        },
+        "zone_air_temperature": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Numeric plot: actualfloat64 dtype and scalarbit sidecars mandatory; bool not accepted."
+        },
+        "zone_air_temperature_setpoint": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Numeric plot: actualfloat64 dtype and scalarbit sidecars mandatory; bool not accepted."
+        },
+        "zone_cooling_air_temperature_setpoint": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Numeric plot: actualfloat64 dtype and scalarbit sidecars mandatory; bool not accepted."
+        },
+        "zone_heating_air_temperature_setpoint": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Numeric plot: actualfloat64 dtype and scalarbit sidecars mandatory; bool not accepted."
+        },
+        "supply_fan_operating_status": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "description": "Raw number/Boolean signal plot; preservedBoolean is not projected as0/1. Dtype/cell-kind sidecars mandatory."
+        },
+        "supply_fan_command": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "description": "Raw number/Boolean signal plot; preservedBoolean is not projected as0/1. Dtype/cell-kind sidecars mandatory."
+        },
+        "pump_operating_status": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "description": "Raw number/Boolean signal plot; preservedBoolean is not projected as0/1. Dtype/cell-kind sidecars mandatory."
+        },
+        "chilled_water_pump_operating_status": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "description": "Raw number/Boolean signal plot; preservedBoolean is not projected as0/1. Dtype/cell-kind sidecars mandatory."
+        },
+        "hw-pump-status": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "description": "Raw number/Boolean signal plot; preservedBoolean is not projected as0/1. Dtype/cell-kind sidecars mandatory."
+        },
+        "chiller_operating_status": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "description": "Raw number/Boolean signal plot; preservedBoolean is not projected as0/1. Dtype/cell-kind sidecars mandatory."
+        },
+        "compressor_operating_status": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "description": "Raw number/Boolean signal plot; preservedBoolean is not projected as0/1. Dtype/cell-kind sidecars mandatory."
+        },
+        "chiller_electric_current": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Numeric plot: actualfloat64 dtype and scalarbit sidecars mandatory; bool not accepted."
+        },
+        "chiller_electric_power": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Numeric plot: actualfloat64 dtype and scalarbit sidecars mandatory; bool not accepted."
+        },
+        "chilled_water_volume_flow_rate": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Numeric plot: actualfloat64 dtype and scalarbit sidecars mandatory; bool not accepted."
+        },
+        "pump-cmd": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "description": "Raw number/Boolean signal plot; preservedBoolean is not projected as0/1. Dtype/cell-kind sidecars mandatory."
+        },
+        "chilled_water_pump_command": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "description": "Raw number/Boolean signal plot; preservedBoolean is not projected as0/1. Dtype/cell-kind sidecars mandatory."
+        },
+        "hw-pump-cmd": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "description": "Raw number/Boolean signal plot; preservedBoolean is not projected as0/1. Dtype/cell-kind sidecars mandatory."
+        },
+        "equipment-enable": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "description": "Raw number/Boolean signal plot; preservedBoolean is not projected as0/1. Dtype/cell-kind sidecars mandatory."
+        },
+        "outdoor_air_intake_damper_position_command": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Numeric plot: actualfloat64 dtype and scalarbit sidecars mandatory; bool not accepted."
+        },
+        "cooling_valve_position_command": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Numeric plot: actualfloat64 dtype and scalarbit sidecars mandatory; bool not accepted."
+        },
+        "heating_valve_position_command": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Numeric plot: actualfloat64 dtype and scalarbit sidecars mandatory; bool not accepted."
+        },
+        "terminal_unit_heating_valve_position_command": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Numeric plot: actualfloat64 dtype and scalarbit sidecars mandatory; bool not accepted."
+        },
+        "outdoor_air_intake_temperature": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Numeric plot: actualfloat64 dtype and scalarbit sidecars mandatory; bool not accepted."
+        },
+        "weather_service_air_temperature": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Numeric plot: actualfloat64 dtype and scalarbit sidecars mandatory; bool not accepted."
+        },
+        "weather_service_air_relative_humidity": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Numeric plot: actualfloat64 dtype and scalarbit sidecars mandatory; bool not accepted."
+        },
+        "weather_service_air_dew_point_temperature": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Numeric plot: actualfloat64 dtype and scalarbit sidecars mandatory; bool not accepted."
+        },
+        "weather_service_air_wet_bulb_temperature": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Numeric plot: actualfloat64 dtype and scalarbit sidecars mandatory; bool not accepted."
+        },
+        "discharge_air_temperature": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Numeric plot: actualfloat64 dtype and scalarbit sidecars mandatory; bool not accepted."
+        },
+        "mixed_air_temperature": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Numeric plot: actualfloat64 dtype and scalarbit sidecars mandatory; bool not accepted."
+        },
+        "return_air_temperature": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Numeric plot: actualfloat64 dtype and scalarbit sidecars mandatory; bool not accepted."
+        },
+        "supply_chilled_water_temperature": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Numeric plot: actualfloat64 dtype and scalarbit sidecars mandatory; bool not accepted."
+        },
+        "return_chilled_water_temperature": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Numeric plot: actualfloat64 dtype and scalarbit sidecars mandatory; bool not accepted."
+        },
+        "supply_hot_water_temperature": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Numeric plot: actualfloat64 dtype and scalarbit sidecars mandatory; bool not accepted."
+        },
+        "return_hot_water_temperature": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Numeric plot: actualfloat64 dtype and scalarbit sidecars mandatory; bool not accepted."
+        },
+        "discharge_air_volume_flow_rate": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Numeric plot: actualfloat64 dtype and scalarbit sidecars mandatory; bool not accepted."
+        },
+        "discharge_air_static_pressure": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Numeric plot: actualfloat64 dtype and scalarbit sidecars mandatory; bool not accepted."
+        },
+        "chilled_water_pressure_delta": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Numeric plot: actualfloat64 dtype and scalarbit sidecars mandatory; bool not accepted."
+        },
+        "damper_position": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Numeric plot: actualfloat64 dtype and scalarbit sidecars mandatory; bool not accepted."
+        },
+        "boiler_operating_status": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "description": "Raw number/Boolean signal plot; preservedBoolean is not projected as0/1. Dtype/cell-kind sidecars mandatory."
+        },
+        "operating_mode_status": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "description": "Raw number/Boolean signal plot; preservedBoolean is not projected as0/1. Dtype/cell-kind sidecars mandatory."
+        },
+        "cooling_tower_fan_command": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "description": "Raw number/Boolean signal plot; preservedBoolean is not projected as0/1. Dtype/cell-kind sidecars mandatory."
+        },
+        "return_fan_command": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "description": "Raw number/Boolean signal plot; preservedBoolean is not projected as0/1. Dtype/cell-kind sidecars mandatory."
+        },
+        "web_oa_temp": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Numeric plot: actualfloat64 dtype and scalarbit sidecars mandatory; bool not accepted."
+        },
+        "web_outside_air_temp": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Numeric plot: actualfloat64 dtype and scalarbit sidecars mandatory; bool not accepted."
+        },
+        "outside_air_temp_f": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Numeric plot: actualfloat64 dtype and scalarbit sidecars mandatory; bool not accepted."
+        },
+        "temperature_2m": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Numeric plot: actualfloat64 dtype and scalarbit sidecars mandatory; bool not accepted."
+        },
+        "temp_f": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Numeric plot: actualfloat64 dtype and scalarbit sidecars mandatory; bool not accepted."
+        },
+        "dry_bulb_f": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Numeric plot: actualfloat64 dtype and scalarbit sidecars mandatory; bool not accepted."
+        },
+        "oat": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Numeric plot: actualfloat64 dtype and scalarbit sidecars mandatory; bool not accepted."
+        },
+        "dewpoint_2m": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Numeric plot: actualfloat64 dtype and scalarbit sidecars mandatory; bool not accepted."
+        },
+        "dew_point_f": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Numeric plot: actualfloat64 dtype and scalarbit sidecars mandatory; bool not accepted."
+        },
+        "dewpoint_f": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Numeric plot: actualfloat64 dtype and scalarbit sidecars mandatory; bool not accepted."
+        },
+        "oa_dewpoint": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Numeric plot: actualfloat64 dtype and scalarbit sidecars mandatory; bool not accepted."
+        },
+        "dp_f": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Numeric plot: actualfloat64 dtype and scalarbit sidecars mandatory; bool not accepted."
+        },
+        "relative_humidity_2m": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Numeric plot: actualfloat64 dtype and scalarbit sidecars mandatory; bool not accepted."
+        },
+        "rh": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Numeric plot: actualfloat64 dtype and scalarbit sidecars mandatory; bool not accepted."
+        },
+        "humidity": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Numeric plot: actualfloat64 dtype and scalarbit sidecars mandatory; bool not accepted."
+        },
+        "outside_air_humidity": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Numeric plot: actualfloat64 dtype and scalarbit sidecars mandatory; bool not accepted."
+        },
+        "oa_rh": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Numeric plot: actualfloat64 dtype and scalarbit sidecars mandatory; bool not accepted."
+        },
+        "motor-on": {
+          "type": "array",
+          "items": {
+            "enum": [
+              0.0,
+              1.0,
+              null
+            ],
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "Explicitly derived numericindicator only: actualfloat64 dtype, values0.0/1.0; does not mutate original signal carriers."
+        }
+      }
+    }
+  },
+  "required": [
+    "rule_id",
+    "equipment_id",
+    "status",
+    "site_id",
+    "building_id",
+    "equipment_type",
+    "notes",
+    "params_fingerprint",
+    "applicable",
+    "missing_roles",
+    "fault_hours",
+    "fault_pct",
+    "sample_count",
+    "fault_sample_count",
+    "metrics",
+    "debug",
+    "raw_fault",
+    "confirmed_fault",
+    "plot_series"
+  ],
+  "additionalProperties": false
+}

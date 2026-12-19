@@ -59,3 +59,11 @@ catalog or conformance credit. The [native utility source correction](../utility
 also passes narrow independent static review: an unresolved monthly-period codec
 can no longer silently manufacture an unmatched-month result in the unlinked core.
 Native runtime/domain qualification and public admission remain open.
+
+The [canonical zone source review](../zone-three-canonical-source-review-20261218/README.md)
+preserves handwritten source and two narrow, independently reviewed corrections;
+all27 whole-result hands and the separate Source compatibility files are unchanged.
+The [sensor key-preprocessing review](../sensor-json-safe-source-review-20261218/README.md)
+corrects an unexecuted premise against the reached original `json_safe` owner and
+freezes24 controls before the changed native source. Both are static checkpoints,
+without new runtime or public conformance credit.

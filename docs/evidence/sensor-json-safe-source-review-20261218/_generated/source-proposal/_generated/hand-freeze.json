@@ -1,0 +1,14 @@
+{
+  "scope": "observable owned-scalar sort/encode behavior, not arbitrary Python comparator visitation",
+  "basis": [
+    "CPython _json.c1598\u20131600 sorts actual dict.items before key conversion1480",
+    "listobject.c1892 count_run/1754 binarysort/2638 powersort/2531 mergefirstgallop2561",
+    "listobject.c2828 unsafe_tuple_compare: unique constructed dictionary keys make values unreachable",
+    "scalar Key equality from constructor preserves bool/int/float alias identity; Source class names ordinaryint/float"
+  ],
+  "reasoning": "For current owned strict-JSON keys, any supported comparison within string or numeric family is total/pure. Natural-run/binarysort/powersort layout and first merge gallop determine the first cross-family TypeError. Once merge-first comparison succeeds, homogeneous merge cannot raise a scalar comparison TypeError and has the same stable result; internal pure comparison counts are not observable/claimed. None is unique; NaN identity/merge across original nonstandard JSON is explicitly a separate unfinished owner, not silently rejected or claimed impossible.",
+  "phase": "Raw dict construction -> delay -> json_safe -> sorted fingerprint; fingerprint exception outside compute catch. No addition to original3 SourceRefusal mappings.",
+  "controlSha256": "3209f71c3d222b67643a589d52e7b1d85703c25a280e985220906314ae28f114",
+  "sourceEditsSoFar": false,
+  "calls": 0
+}
