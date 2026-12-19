@@ -103,3 +103,20 @@ exact decimal source summaries. Standard `run` adds a plotting timeline and refu
 coordinates cannot preserve every original clock. The exact API retains those valid inputs.
 These batch screens use retrospective forward holds and SQL CASE/null behavior, not the
 canonical G36 temporal pipeline. A false source screen is not proof of healthy equipment.
+
+## Terminal setback candidate
+
+The named `openfdd-vav2-pandas-16b34032-v1` profile provides
+`open_building_analytics.terminal_setback.evaluate_terminal_setback(rule_id, frame,
+**configuration)`. It accepts the original DataFrame columns `zone_air_temperature`
+in °C and `occupancy_status`, along with explicit equipment identity and polling
+configuration. Its default confirmation window is 900 seconds; the source override
+`confirm_min` uses minutes. The actual result retains raw, confirmed and plot Series;
+`to_dict()` publishes the sixteen source fields.
+
+This implementation is awaiting artifact qualification. The global `run` route for
+`openfdd.vav-2` remains unavailable. The card and exact source observations are in
+[rules/openfdd/vav-2](../../rules/openfdd/vav-2/notes.md). For an installed artifact,
+`make conformance-terminal-setback` requires `OBA_TERMINAL_PYTHON` and a fresh
+`OBA_TERMINAL_RAW_OUT` directory. These are educational reference screening rules,
+not commissioned controls.

@@ -9,8 +9,11 @@ import type { Page, Section, Snapshot } from "../lib/unitary-szvav/protocol";
 import UnitarySZVAVTable from "./UnitarySZVAVTable.vue";
 const props = defineProps<{ rule: Rule }>();
 const available = computed(() => {
+  const implementation = props.rule.implementations.rust;
   const capability =
-    props.rule.implementations.rust.profiles?.["oba-unitary-szvav-json-v1"];
+    "profiles" in implementation
+      ? implementation.profiles?.["oba-unitary-szvav-json-v1"]
+      : undefined;
   return Boolean(
     capability && capability.status !== "not_implemented" && capability.path,
   );

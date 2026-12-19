@@ -5,7 +5,14 @@ import SourceScreeningTiming from "./SourceScreeningTiming.vue";
 defineProps<{ rule: Rule }>();
 </script>
 <template>
-  <p v-if="'zoneComfort' in rule.pipeline">
+  <p v-if="rule.terminalSetbackPresentation">
+    This retrospective Source batch includes each positive forward hold through
+    one hour before its confirmation test. Longer gaps reset the following
+    streak; the last row contributes zero time. Default confirmation is 900
+    seconds; a separate explicit five-minute override is 300 seconds. The
+    displayed timestamps describe a completed batch.
+  </p>
+  <p v-else-if="'zoneComfort' in rule.pipeline">
     This completed batch includes the current forward hold before testing
     confirmation, so row labels are retrospective. Positive holds through one
     hour count; longer gaps break confirmation and the final row holds zero.

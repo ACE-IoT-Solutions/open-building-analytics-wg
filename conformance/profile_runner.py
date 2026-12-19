@@ -32,6 +32,12 @@ def run(
     sql_user=None,
     raw_out=None,
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    if profile_id == "openfdd-vav2-pandas-16b34032-v1":
+        if evaluator is not None:
+            raise ValueError("Terminal setback requires its actual installed public DataFrame API")
+        from conformance.terminal_setback import run as run_terminal
+
+        return run_terminal(root, language, raw_out=raw_out)
     if profile_id == "oba-zone-comfort-si-pandas-v1":
         if evaluator is not None:
             raise ValueError("Zone requires the actual installed named DataFrame API")

@@ -50,6 +50,10 @@ def preservation(root, reference):
 
 
 def membership(root, profile_id):
+    if profile_id == "openfdd-vav2-pandas-16b34032-v1":
+        from conformance import terminal_setback
+
+        return terminal_setback.membership(root)
     if profile_id == "oba-zone-comfort-si-pandas-v1":
         from conformance.zone_comfort import membership as zone_membership
 
@@ -101,6 +105,10 @@ def membership(root, profile_id):
 
 
 def profile_digest(root, language, profile_id):
+    if profile_id == "openfdd-vav2-pandas-16b34032-v1":
+        from conformance import terminal_setback
+
+        return terminal_setback.profile_digest(root, language)
     if profile_id == "oba-zone-comfort-si-pandas-v1":
         from conformance.zone_comfort import profile_digest as zone_digest
 
@@ -163,6 +171,10 @@ def profile_digest(root, language, profile_id):
 
 
 def capability(card, language, profile_id, reference, root):
+    if profile_id == "openfdd-vav2-pandas-16b34032-v1":
+        from conformance import terminal_setback
+
+        return terminal_setback.capability(root, card, language, reference)
     if profile_id == "oba-zone-comfort-si-pandas-v1":
         from conformance.zone_comfort import capability as zone_capability
 
@@ -229,6 +241,10 @@ def validate_report(report, root):
         report, loads((root / "conformance/profile-results.schema.json").read_bytes())
     )
     profile = report["evaluationProfile"]
+    if profile == "openfdd-vav2-pandas-16b34032-v1":
+        from conformance.terminal_setback import validate_report as terminal_report
+
+        return terminal_report(report, root)
     allowed = {"sql"} if profile == "oba-utility-si-pg17.12-v1" else {"python", "rust"}
     if report["language"] not in allowed:
         raise ValueError("Unsupported profile report language")

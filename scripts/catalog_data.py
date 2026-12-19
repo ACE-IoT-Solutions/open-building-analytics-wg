@@ -98,6 +98,8 @@ def build_catalog(root: Path, matrix: dict[str, Any] | None = None):
             raise ValueError(f"{identifier}: required role is not in the role registry")
         cases = []
         for case_path in sorted(path.parent.glob("vectors/*/case.json")):
+            if "terminalSetback" in card["pipeline"]:
+                continue  # Dedicated exact typed JSON, never generic CSV.
             if "zoneComfort" in card["pipeline"]:
                 continue  # Dedicated typed links; no generic CSV/title access.
             if "utilitySIAggregate" in card["pipeline"]:
@@ -128,8 +130,13 @@ def build_catalog(root: Path, matrix: dict[str, Any] | None = None):
                     },
                 }
             )
+        if "terminalSetback" in card["pipeline"]:
+            from scripts.terminal_setback.presentation import catalog_cases as setback_cases
+
+            cases = setback_cases(root, path)
         if "zoneComfort" in card["pipeline"]:
             from scripts.zone_comfort.presentation import catalog_cases
+
             cases = catalog_cases(root, path)
         entry = {
             key: card[key]
@@ -164,10 +171,35 @@ def build_catalog(root: Path, matrix: dict[str, Any] | None = None):
                 if "utilitySIAggregate" in card["pipeline"]
                 else {}
             ),
-            **({"relatedInputs": {"kind":"multi-relation","headerMatchSufficient":False,
-                "relations":["zone_frame","commissioned_binding","occupancy_or_calendar","optional_weather_frame"],
-                "note":"Headers alone cannot qualify native logical bindings, units/carriers, conditional occupancy or optional weather. Missing RH roles do not establish comfort."}}
-                if "zoneComfort" in card["pipeline"] else {}),
+            **(
+                {
+                    "relatedInputs": {
+                        "kind": "multi-relation",
+                        "headerMatchSufficient": False,
+                        "relations": [
+                            "zone_frame",
+                            "commissioned_binding",
+                            "occupancy_or_calendar",
+                            "optional_weather_frame",
+                        ],
+                        "note": "Headers alone cannot qualify native logical bindings, units/carriers, conditional occupancy or optional weather. Missing RH roles do not establish comfort.",
+                    }
+                }
+                if "zoneComfort" in card["pipeline"]
+                else {}
+            ),
+            **(
+                {
+                    "relatedInputs": {
+                        "kind": "multi-relation",
+                        "headerMatchSufficient": False,
+                        "relations": ["own_zone_frame", "explicit_occupancy", "Source_context"],
+                        "note": "Headers alone do not establish own-zone binding, opaque occupancy, actual units/clock or Source kwargs.",
+                    }
+                }
+                if "terminalSetback" in card["pipeline"]
+                else {}
+            ),
             faultIdeas=[
                 idea["faultIdea"]
                 for idea in crosswalk

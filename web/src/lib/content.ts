@@ -1,7 +1,9 @@
+import type { TerminalSetbackPresentation } from "./terminalSetbackPresentation";
 import type { Rule as GeneratedRule } from "./generated/cards";
 export type { RuleIndex } from "./generated/cards";
 
 export type Rule = GeneratedRule & {
+  terminalSetbackPresentation?: TerminalSetbackPresentation;
   zoneComfortPresentation?: {
     profileId: string;
     availability: string;
@@ -130,6 +132,7 @@ export type CanonicalRule = Rule & {
     | { chilledWaterLowDelta: unknown }
     | { condenserWaterPrimary: unknown }
     | { utilitySIAggregate: unknown }
+    | { terminalSetback: unknown }
   >;
 };
 /** Metadata distinction only; never evaluate source AST or timing in the browser. */
@@ -145,6 +148,7 @@ export function isCanonicalRule(rule: Rule): rule is CanonicalRule {
     !("minimumOutdoorAir" in rule.pipeline) &&
     !("chilledWaterLowDelta" in rule.pipeline) &&
     !("condenserWaterPrimary" in rule.pipeline) &&
-    !("utilitySIAggregate" in rule.pipeline)
+    !("utilitySIAggregate" in rule.pipeline) &&
+    !("terminalSetback" in rule.pipeline)
   );
 }

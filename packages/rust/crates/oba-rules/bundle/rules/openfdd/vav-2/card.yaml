@@ -1,0 +1,249 @@
+{
+  "id": "openfdd.vav-2",
+  "family": "openfdd",
+  "title": "Night setback temperature screen",
+  "revision": 1,
+  "status": "draft",
+  "specVersion": "0.7.0",
+  "sources": [
+    {
+      "id": "openfdd-5.1.0",
+      "locator": "16b34032255f76fc4ff527c094c1b63f6f7085bd: cookbook_catalog.py1434–1445,1528–1532,2742–2748,3106–3129; runner.py190,445–509,520–949; base.py32–87,311–378. Exact pins in owned source contract.",
+      "basis": "open-source-code"
+    },
+    {
+      "id": "oba-original",
+      "locator": "Original teaching/SVGs and separately frozen direct-C raw hands; complete Source15 outputs use independent original observations, never candidate-generated goldens.",
+      "basis": "oba-original"
+    }
+  ],
+  "derivedFrom": [
+    "OpenFDD VAV-2 at16b34032"
+  ],
+  "variants": [],
+  "licenceNote": "Open-FDD code is MIT-attributed; prose/SVGs are original OBA teaching under repository terms. Educational reference screening, not commissioned controls.",
+  "equipment": [
+    "vav",
+    "zone",
+    "heat-pump",
+    "baseboard"
+  ],
+  "category": "performance",
+  "applicability": {
+    "operatingStates": [
+      "Explicit unoccupied observation; VAV-2 outer operational gate is always."
+    ],
+    "requiredGates": [
+      "Own-terminal zone measurement/occupancy binding and actual Source-required nonempty roles."
+    ],
+    "limitations": "Default/global entry remains unavailable. Source15 is original-observation authority only; no installed native or full-domain/provider claim."
+  },
+  "roles": {
+    "required": [
+      {
+        "name": "terminal_setback_zone_air_temperature",
+        "quantityKind": "temperature",
+        "unit": "°C"
+      },
+      {
+        "name": "terminal_setback_occupancy_status",
+        "quantityKind": "opaque-observation",
+        "unit": "1"
+      }
+    ],
+    "optional": []
+  },
+  "parameters": [
+    {
+      "name": "setbackTemperature",
+      "label": "Setback high",
+      "description": "Canonical SI metadata in°C, same physical unit as Source setback_hi20.0. Explicit fieldmap, no Kelvin conversion or inferred unit adapter. Global configuration route remains unavailable.",
+      "unit": "°C",
+      "default": 20.0,
+      "min": null,
+      "max": null,
+      "defaultSource": "openfdd-5.1.0",
+      "kind": "number",
+      "domain": "finite-binary64"
+    },
+    {
+      "name": "confirmationSeconds",
+      "label": "Confirmation window",
+      "description": "Canonical metadata900s. Source parameter is confirm_min15 after import finalization; explicit5min override is300s. No implicit UI forwarding or reassociation of Source operations.",
+      "unit": "s",
+      "default": 900.0,
+      "min": null,
+      "max": null,
+      "defaultSource": "openfdd-5.1.0",
+      "kind": "number",
+      "domain": "finite-binary64"
+    }
+  ],
+  "logic": {
+    "kind": "procedural",
+    "steps": [
+      "Bind actual own-terminal temperature and occupancy; retain dtype/index/attrs and reached error phases.",
+      "Run original ordered role/parameter/weather/quality stages; qualityFalse skips normalization, not assessment.",
+      "Raw: nonmissing numeric temperature > setback_hi AND U, where U = (original unoccupied label OR numeric occupancy <= 0.05).",
+      "Retrospective forward eligible holds: positive<=3600s, overgap zero/reset following row, last zero; resolved default900s.",
+      "Publish full16 plus actual raw/confirmed/plot/index evidence; retain actual native class separately from Source class."
+    ],
+    "cdlReason": "No native CDL mapping/admission for complete Source pipeline and retrospective typed evidence."
+  },
+  "math": {
+    "latex": "U(t)\\land(T_z(t)>T_{sb})",
+    "symbols": [
+      {
+        "symbol": "U",
+        "meaning": "Source unoccupied predicate from explicit opaque occupancy; no fan/calendar inference.",
+        "unit": "1",
+        "role": "terminal_setback_occupancy_status"
+      },
+      {
+        "symbol": "T_z",
+        "meaning": "Own-terminal zone air temperature in°C (SI under projectD3).",
+        "unit": "°C",
+        "role": "terminal_setback_zone_air_temperature"
+      },
+      {
+        "symbol": "T_{sb}",
+        "meaning": "Setback high, default20°C.",
+        "unit": "°C",
+        "parameter": "setbackTemperature"
+      }
+    ]
+  },
+  "pipeline": {
+    "terminalSetback": {
+      "profileId": "openfdd-vav2-pandas-16b34032-v1",
+      "sourceRuleId": "VAV-2",
+      "outputContractId": "oba-vav2-source16-typed-indexed-v1",
+      "sourceContract": "terminal-setback/v1/source-profile-contract.json",
+      "fieldMap": "terminal-setback/v1/field-map.json"
+    }
+  },
+  "outputs": {
+    "kind": "terminal-setback-source16-typed-indexed",
+    "fields": [
+      "rule_id",
+      "equipment_id",
+      "site_id",
+      "building_id",
+      "equipment_type",
+      "status",
+      "applicable",
+      "missing_roles",
+      "fault_hours",
+      "fault_pct",
+      "sample_count",
+      "fault_sample_count",
+      "metrics",
+      "evidence",
+      "notes",
+      "params_fingerprint"
+    ],
+    "sidecars": [
+      "source16Typed",
+      "callerClock",
+      "raw",
+      "confirmed",
+      "rawSeries",
+      "confirmedSeries",
+      "plotSeries",
+      "debug"
+    ]
+  },
+  "summary": "Unoccupied zone above20°C, retrospectively confirmed using900seconds of eligible forward holds. Source status is screening evidence, not a diagnosis.",
+  "whyItMatters": "Unexpected warmth during setback can motivate checking a schedule, sensor or heat source; the screen alone cannot identify cause or prove energy waste.",
+  "likelyCauses": [
+    "Schedule/occupancy binding error",
+    "Sensor bias or unrepresentative location",
+    "Heat delivery or load inconsistent with intended setback"
+  ],
+  "falsePositiveNotes": [
+    "Warm weather, internal gains and an unoccupied label do not prove a stuck device.",
+    "night is raw-unoccupied but quality-nonnumeric; quality branch must remain explicit.",
+    "Last row may be confirmed with zero elapsed contribution; missing roles, bound null cells and PASS remain distinct."
+  ],
+  "figures": [
+    {
+      "kind": "equipment",
+      "path": "figures/equipment.json"
+    },
+    {
+      "kind": "logic",
+      "path": "figures/logic.json"
+    },
+    {
+      "kind": "timing",
+      "path": "figures/timing.json"
+    }
+  ],
+  "workedExample": "vav2-numeric-default-quality-true-fault-900",
+  "implementations": {
+    "python": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "Global unavailable. Named Source profile implemented, unverified; first genuine installed qualification pending.",
+      "profiles": {
+        "openfdd-vav2-pandas-16b34032-v1": {
+          "schemaVersion": "oba-profile-capability-v3",
+          "profileId": "openfdd-vav2-pandas-16b34032-v1",
+          "outputContractId": "oba-vav2-source16-typed-indexed-v1",
+          "conformanceLevel": 2,
+          "status": "implemented",
+          "path": "packages/python/src/open_building_analytics/terminal_setback/__init__.py",
+          "authorityId": "oba-vav2-observed15-original-16b34032-v1",
+          "membershipManifest": {
+            "path": "spec/evaluation-profiles/_generated/terminal-setback-v1.json",
+            "sha256": "332773115fffb31182585feb3030f3d34dbbb1fa769a7dc1c6a42eb51ff4dd93"
+          },
+          "seriesSemantics": "source-screening-booleans"
+        }
+      }
+    },
+    "rust": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "No canonical/global entry or installed native qualification admitted."
+    },
+    "sql": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "No canonical/global entry or installed native qualification admitted."
+    },
+    "r": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "No canonical/global entry or installed native qualification admitted."
+    },
+    "axon": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "No canonical/global entry or installed native qualification admitted."
+    },
+    "cdl": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "No canonical/global entry or installed native qualification admitted."
+    }
+  },
+  "reviewers": [],
+  "nextChecks": [
+    "Independent teaching/card/role/pipeline schema admission; no shared owner mutated by this proposal.",
+    "Complete handwritten source/public path and physical ownership review, then maintained artifacts and native15 comparison.",
+    "Default global remains NI; only a later coherent named source candidate can declare implemented/unverified, never verified from Source observations."
+  ]
+}

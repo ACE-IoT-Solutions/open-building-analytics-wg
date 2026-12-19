@@ -6,6 +6,10 @@ from typing import Any
 
 
 def profile_cells(root, card, reports) -> dict[str, Any]:
+    if card.get("id") == "openfdd.vav-2":
+        from conformance.terminal_setback import profile_cells as terminal_cells
+
+        return terminal_cells(root, card, reports)
     if card.get("id") in {"openfdd.zone-co2-hi", "openfdd.zone-rh", "openfdd.zone-temp-sp"}:
         from conformance.zone_comfort import PROFILE, membership as zone_membership
         from conformance.zone_comfort import profile_cells as zone_cells

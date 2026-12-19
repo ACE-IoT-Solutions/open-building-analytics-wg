@@ -11,7 +11,7 @@ PROFILES = {
     "condenser_water": (
         "bundled-condenser-water",
         "cw-apr-1",
-        "8ba33c55508244a957d11139d392ef24e4aa76f398b587625645871862c5f956",
+        "a7e451db8808bee6e65b7e6049dac9b786255d77d09fd7babac0194a26c88645",
     ),
     "minimum_oa": (
         "bundled-minimum-oa",
@@ -21,7 +21,7 @@ PROFILES = {
     "chilled_water": (
         "bundled-chilled-water",
         "chw-1",
-        "04a8b9d7969782424d673d2d24dff0c1fda03907663648be5ba2e70779a7d625",
+        "7523a399c328e6cd31c3f332c9e8280fbb19593aab817d2b29c7aa5ea3523674",
     ),
 }
 
@@ -63,6 +63,15 @@ class CustomBuildHook(BuildHookInterface):
             includes[str(card)] = destination
         self.bundle_utility_si(package, repository, source_layout, includes)
         bundle_zone_comfort(package, includes, self.target_name)
+        # Metadata-only build helper, with no SDK or evaluator import.
+        import runpy
+
+        terminal_builder = package / "terminal_setback_bundle.py"
+        runpy.run_path(str(terminal_builder))["bundle_terminal_setback"](
+            package, includes, self.target_name
+        )
+        if self.target_name == "sdist":
+            includes[str(terminal_builder)] = "terminal_setback_bundle.py"
         for module, (bundled, slug, pinned) in PROFILES.items():
             self.bundle_profile(
                 package, repository, source_layout, rules, includes, module, bundled, slug, pinned

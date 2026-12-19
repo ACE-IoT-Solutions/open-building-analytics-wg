@@ -25,6 +25,7 @@ import MinimumOAWorkspace from "./MinimumOAWorkspace.vue";
 import ChilledWaterWorkspace from "./ChilledWaterWorkspace.vue";
 import CondenserWaterExamples from "./CondenserWaterExamples.vue";
 import ZoneComfortTeaching from "./ZoneComfortTeaching.vue";
+import TerminalSetbackTeaching from "./TerminalSetbackTeaching.vue";
 import sources from "../data/generated/sources.json";
 import matrix from "../../public/conformance.json";
 import OperatingStates from "./OperatingStates.vue";
@@ -371,6 +372,7 @@ watch(
           !('chilledWaterLowDelta' in rule.pipeline) &&
           !('condenserWaterPrimary' in rule.pipeline) &&
           !('utilitySIAggregate' in rule.pipeline) &&
+          !('terminalSetback' in rule.pipeline) &&
           rule.family !== 'g36.fcu' &&
           !('vpacc' in rule.pipeline) &&
           rule.vectors.length &&
@@ -389,6 +391,7 @@ watch(
           !('chilledWaterLowDelta' in rule.pipeline) &&
           !('condenserWaterPrimary' in rule.pipeline) &&
           !('utilitySIAggregate' in rule.pipeline) &&
+          !('terminalSetback' in rule.pipeline) &&
           rule.family !== 'g36.fcu' &&
           !(
             'vpacc' in rule.pipeline &&
@@ -400,8 +403,12 @@ watch(
         Interactive evaluation awaits a native Rust implementation. The worked
         vectors and available language implementations remain available below.
       </p>
+      <TerminalSetbackTeaching
+        v-if="rule.terminalSetbackPresentation"
+        :presentation="rule.terminalSetbackPresentation"
+      />
       <ZoneComfortTeaching
-        v-if="rule.zoneComfortPresentation"
+        v-else-if="rule.zoneComfortPresentation"
         :presentation="rule.zoneComfortPresentation"
       />
       <RuleParameters

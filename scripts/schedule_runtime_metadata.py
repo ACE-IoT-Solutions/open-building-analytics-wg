@@ -177,5 +177,7 @@ def preserves_generated_index(root: Path, relative: str, original_sha: str) -> b
             "e66408e91118a02b012b8d2ef7a1e88ba8a62fe51933ff69df27b0db366a5f8b",
             # Exact123-card output; per-row review in utility public admission evidence.
             "d9cece2c31ec1652edbea4904cb1033ba3dda35beeae92b9358db3b442dce780",
+            # Maintained127-card output: old123 rows exact; three Zone cards and VAV-2 added.
+            "cc3050caf12338a143b5a2e22b8fdd18196fe7bfdae07f71df9f32176bf4627d",
         }
     )

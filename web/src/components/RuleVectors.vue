@@ -15,7 +15,11 @@ function download(value: unknown, filename: string) {
 }
 </script>
 <template>
-  <p v-if="rule.zoneComfortPresentation">
+  <p v-if="rule.terminalSetbackPresentation">
+    Download the original requests, expected results and typed Series data in
+    the terminal setback examples section.
+  </p>
+  <p v-else-if="rule.zoneComfortPresentation">
     Exact typed request, complete19 expected and sidecar JSON downloads appear
     in the canonical zone comfort section. No CSV or browser-evaluated
     substitute is manufactured.

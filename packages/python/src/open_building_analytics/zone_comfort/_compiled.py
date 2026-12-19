@@ -1,3 +1,3 @@
 """Unactivated physical metadata source pin."""
 
-CONTRACT_SHA = "cc3304062bcbb75e640351237397858f5925e554183038042761da63d7c21b93"
+CONTRACT_SHA = "e06cffdee8b7536c741cdd39e94423bbc4ce7f261fdeeeb24b84d62a321931d2"

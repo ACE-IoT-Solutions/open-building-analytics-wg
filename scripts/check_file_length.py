@@ -57,8 +57,8 @@ def generated_szvav_public_literal(relative: Path) -> bool:
 # docs/evidence/zone-comfort-native-20261218/shared-inverse. Rust sync and the public
 # role mirror receive these same bytes. Authored generators remain length-checked.
 CW_METADATA = {
-    "spec/rule-card.schema.json": "2be77a9b593243eb8125e8904fc4d0a0d40a3a95129563a6d51cf45115f0938e",
-    "spec/roles/oba-roles.json": "4032a1646de94791dc5fe5576f53cbe3874d302d2e8ef79875f820686a688769",
+    "spec/rule-card.schema.json": "bb8a512626d5bd74cb021498158b8ae8b35d5d66b97080df1dd142efffc1378d",
+    "spec/roles/oba-roles.json": "cf3ea6b7063f6ec4203de413a2cf06654266f2c5263dbea9028ef939a0505aac",
 }
 
 
@@ -82,7 +82,7 @@ def generated_cw_metadata(path: Path, relative: Path) -> bool:
 ZONE_LITERAL_REGISTRY = (
     "docs/evidence/zone-comfort-native-20261218/_generated/file-length-literals.json"
 )
-ZONE_LITERAL_REGISTRY_SHA = "368762762ef051963fe4d8b4297b06d3b202023c6900c1bbfc6f06bc0ad9a71a"
+ZONE_LITERAL_REGISTRY_SHA = "567dea3d3d338c7ea5e400efe6e8cd4e7015b63ad5ae4a1bbfce050ff11d57fa"
 
 
 def zone_literal_hashes() -> dict[str, str]:
@@ -110,6 +110,23 @@ def generated_zone_literal(path: Path, relative: Path, literals: dict[str, str])
     )
 
 
+TERMINAL_LITERAL_REGISTRY = (
+    "docs/plans/terminal-setback-native-integration-20261219/_generated/file-length-literals.json"
+)
+TERMINAL_LITERAL_REGISTRY_SHA = "fea575d9003a2125d48a65057ba0c8f62a55e2df49d8d3272d68bc4b6bb8d015"
+
+
+def terminal_literal_hashes() -> dict[str, str]:
+    body = (ROOT / TERMINAL_LITERAL_REGISTRY).read_bytes()
+    if hashlib.sha256(body).hexdigest() != TERMINAL_LITERAL_REGISTRY_SHA:
+        raise ValueError("Terminal setback exact length registry changed")
+    rows = json.loads(body)["files"]
+    result = {row["path"]: row["sha256"] for row in rows}
+    if len(rows) != 49 or len(result) != 49:
+        raise ValueError("Terminal setback literal membership differs")
+    return result
+
+
 def main() -> int:
     failures = []
     try:
@@ -117,6 +134,11 @@ def main() -> int:
     except (OSError, ValueError, KeyError, TypeError) as error:
         failures.append(f"Zone3 pinned literal registry: {error}")
         zone_literals = {}
+    try:
+        terminal_literals = terminal_literal_hashes()
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        failures.append(f"Terminal setback pinned literal registry: {error}")
+        terminal_literals = {}
     for path in ROOT.rglob("*"):
         relative = path.relative_to(ROOT)
         if any(part in EXCLUDED for part in relative.parts):
@@ -169,6 +191,7 @@ def main() -> int:
             or generated_szvav_public_literal(relative)
             or generated_cw_metadata(path, relative)
             or generated_zone_literal(path, relative, zone_literals)
+            or generated_zone_literal(path, relative, terminal_literals)
             # Byte-exact copy of this one 527-line independent CHW request. The
             # closed CHW validator pins it to the original public projection; the
             # Rust synchronizer checks the exact standalone mirror bytes.

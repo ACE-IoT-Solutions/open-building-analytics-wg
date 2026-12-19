@@ -1,0 +1,869 @@
+{
+  "id": "openfdd.vav-2",
+  "family": "openfdd",
+  "title": "Night setback temperature screen",
+  "revision": 1,
+  "status": "draft",
+  "specVersion": "0.7.0",
+  "sources": [
+    {
+      "id": "openfdd-5.1.0",
+      "locator": "16b34032255f76fc4ff527c094c1b63f6f7085bd: cookbook_catalog.py1434–1445,1528–1532,2742–2748,3106–3129; runner.py190,445–509,520–949; base.py32–87,311–378. Exact pins in owned source contract.",
+      "basis": "open-source-code"
+    },
+    {
+      "id": "oba-original",
+      "locator": "Original teaching/SVGs and separately frozen direct-C raw hands; complete Source15 outputs use independent original observations, never candidate-generated goldens.",
+      "basis": "oba-original"
+    }
+  ],
+  "derivedFrom": [
+    "OpenFDD VAV-2 at16b34032"
+  ],
+  "variants": [],
+  "licenceNote": "Open-FDD code is MIT-attributed; prose/SVGs are original OBA teaching under repository terms. Educational reference screening, not commissioned controls.",
+  "equipment": [
+    "vav",
+    "zone",
+    "heat-pump",
+    "baseboard"
+  ],
+  "category": "performance",
+  "applicability": {
+    "operatingStates": [
+      "Explicit unoccupied observation; VAV-2 outer operational gate is always."
+    ],
+    "requiredGates": [
+      "Own-terminal zone measurement/occupancy binding and actual Source-required nonempty roles."
+    ],
+    "limitations": "Default/global entry remains unavailable. Source15 is original-observation authority only; no installed native or full-domain/provider claim."
+  },
+  "roles": {
+    "required": [
+      {
+        "name": "terminal_setback_zone_air_temperature",
+        "quantityKind": "temperature",
+        "unit": "°C"
+      },
+      {
+        "name": "terminal_setback_occupancy_status",
+        "quantityKind": "opaque-observation",
+        "unit": "1"
+      }
+    ],
+    "optional": []
+  },
+  "parameters": [
+    {
+      "name": "setbackTemperature",
+      "label": "Setback high",
+      "description": "Canonical SI metadata in°C, same physical unit as Source setback_hi20.0. Explicit fieldmap, no Kelvin conversion or inferred unit adapter. Global configuration route remains unavailable.",
+      "unit": "°C",
+      "default": 20,
+      "min": null,
+      "max": null,
+      "defaultSource": "openfdd-5.1.0",
+      "kind": "number",
+      "domain": "finite-binary64"
+    },
+    {
+      "name": "confirmationSeconds",
+      "label": "Confirmation window",
+      "description": "Canonical metadata900s. Source parameter is confirm_min15 after import finalization; explicit5min override is300s. No implicit UI forwarding or reassociation of Source operations.",
+      "unit": "s",
+      "default": 900,
+      "min": null,
+      "max": null,
+      "defaultSource": "openfdd-5.1.0",
+      "kind": "number",
+      "domain": "finite-binary64"
+    }
+  ],
+  "logic": {
+    "kind": "procedural",
+    "steps": [
+      "Bind actual own-terminal temperature and occupancy; retain dtype/index/attrs and reached error phases.",
+      "Run original ordered role/parameter/weather/quality stages; qualityFalse skips normalization, not assessment.",
+      "Raw: nonmissing numeric temperature > setback_hi AND U, where U = (original unoccupied label OR numeric occupancy <= 0.05).",
+      "Retrospective forward eligible holds: positive<=3600s, overgap zero/reset following row, last zero; resolved default900s.",
+      "Publish full16 plus actual raw/confirmed/plot/index evidence; retain actual native class separately from Source class."
+    ],
+    "cdlReason": "No native CDL mapping/admission for complete Source pipeline and retrospective typed evidence."
+  },
+  "math": {
+    "latex": "U(t)\\land(T_z(t)>T_{sb})",
+    "symbols": [
+      {
+        "symbol": "U",
+        "meaning": "Source unoccupied predicate from explicit opaque occupancy; no fan/calendar inference.",
+        "unit": "1",
+        "role": "terminal_setback_occupancy_status"
+      },
+      {
+        "symbol": "T_z",
+        "meaning": "Own-terminal zone air temperature in°C (SI under projectD3).",
+        "unit": "°C",
+        "role": "terminal_setback_zone_air_temperature"
+      },
+      {
+        "symbol": "T_{sb}",
+        "meaning": "Setback high, default20°C.",
+        "unit": "°C",
+        "parameter": "setbackTemperature"
+      }
+    ]
+  },
+  "pipeline": {
+    "terminalSetback": {
+      "profileId": "openfdd-vav2-pandas-16b34032-v1",
+      "sourceRuleId": "VAV-2",
+      "outputContractId": "oba-vav2-source16-typed-indexed-v1",
+      "sourceContract": "terminal-setback/v1/source-profile-contract.json",
+      "fieldMap": "terminal-setback/v1/field-map.json"
+    }
+  },
+  "outputs": {
+    "kind": "terminal-setback-source16-typed-indexed",
+    "fields": [
+      "rule_id",
+      "equipment_id",
+      "site_id",
+      "building_id",
+      "equipment_type",
+      "status",
+      "applicable",
+      "missing_roles",
+      "fault_hours",
+      "fault_pct",
+      "sample_count",
+      "fault_sample_count",
+      "metrics",
+      "evidence",
+      "notes",
+      "params_fingerprint"
+    ],
+    "sidecars": [
+      "source16Typed",
+      "callerClock",
+      "raw",
+      "confirmed",
+      "rawSeries",
+      "confirmedSeries",
+      "plotSeries",
+      "debug"
+    ]
+  },
+  "summary": "Unoccupied zone above20°C, retrospectively confirmed using900seconds of eligible forward holds. Source status is screening evidence, not a diagnosis.",
+  "whyItMatters": "Unexpected warmth during setback can motivate checking a schedule, sensor or heat source; the screen alone cannot identify cause or prove energy waste.",
+  "likelyCauses": [
+    "Schedule/occupancy binding error",
+    "Sensor bias or unrepresentative location",
+    "Heat delivery or load inconsistent with intended setback"
+  ],
+  "falsePositiveNotes": [
+    "Warm weather, internal gains and an unoccupied label do not prove a stuck device.",
+    "night is raw-unoccupied but quality-nonnumeric; quality branch must remain explicit.",
+    "Last row may be confirmed with zero elapsed contribution; missing roles, bound null cells and PASS remain distinct."
+  ],
+  "figures": [
+    {
+      "kind": "equipment",
+      "path": "figures/equipment.json"
+    },
+    {
+      "kind": "logic",
+      "path": "figures/logic.json"
+    },
+    {
+      "kind": "timing",
+      "path": "figures/timing.json"
+    }
+  ],
+  "workedExample": "vav2-numeric-default-quality-true-fault-900",
+  "implementations": {
+    "python": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "Global unavailable. Named Source profile implemented, unverified; first genuine installed qualification pending.",
+      "profiles": {
+        "openfdd-vav2-pandas-16b34032-v1": {
+          "schemaVersion": "oba-profile-capability-v3",
+          "profileId": "openfdd-vav2-pandas-16b34032-v1",
+          "outputContractId": "oba-vav2-source16-typed-indexed-v1",
+          "conformanceLevel": 2,
+          "status": "implemented",
+          "path": "packages/python/src/open_building_analytics/terminal_setback/__init__.py",
+          "authorityId": "oba-vav2-observed15-original-16b34032-v1",
+          "membershipManifest": {
+            "path": "spec/evaluation-profiles/_generated/terminal-setback-v1.json",
+            "sha256": "332773115fffb31182585feb3030f3d34dbbb1fa769a7dc1c6a42eb51ff4dd93"
+          },
+          "seriesSemantics": "source-screening-booleans"
+        }
+      }
+    },
+    "rust": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "No canonical/global entry or installed native qualification admitted."
+    },
+    "sql": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "No canonical/global entry or installed native qualification admitted."
+    },
+    "r": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "No canonical/global entry or installed native qualification admitted."
+    },
+    "axon": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "No canonical/global entry or installed native qualification admitted."
+    },
+    "cdl": {
+      "status": "not_implemented",
+      "path": null,
+      "expressible": true,
+      "reason": null,
+      "notes": "No canonical/global entry or installed native qualification admitted."
+    }
+  },
+  "reviewers": [],
+  "nextChecks": [
+    "Independent teaching/card/role/pipeline schema admission; no shared owner mutated by this proposal.",
+    "Complete handwritten source/public path and physical ownership review, then maintained artifacts and native15 comparison.",
+    "Default global remains NI; only a later coherent named source candidate can declare implemented/unverified, never verified from Source observations."
+  ],
+  "vectors": [],
+  "figureData": {
+    "equipment": {
+      "kind": "equipment",
+      "title": "Bind the zone and its occupancy",
+      "svg": "figures/equipment.svg",
+      "basis": "oba-original",
+      "authority": "vectors/fault/case.json",
+      "notes": "Two observations from the same terminal zone; fan-off is not an exclusion. Original illustration; no runtime evaluation in the portal."
+    },
+    "logic": {
+      "kind": "logic",
+      "title": "Source predicate and quality branch",
+      "svg": "figures/logic.svg",
+      "basis": "oba-original",
+      "authority": "vectors/fault/case.json",
+      "notes": "Quality interpretation precedes the unoccupied and strict-temperature test. Original illustration; no runtime evaluation in the portal."
+    },
+    "timing": {
+      "kind": "timing",
+      "title": "Retrospective900-second confirmation",
+      "svg": "figures/timing.svg",
+      "basis": "oba-original",
+      "authority": "vectors/fault/case.json",
+      "notes": "A forward hold attached to row2 reaches900; last row contributes zero duration. Original illustration; no runtime evaluation in the portal."
+    }
+  },
+  "code": {},
+  "notes": "# Night setback temperature screen\n\n## 1. Plain description\nThis screen asks whether a zone marked unoccupied stays above a setback-high temperature. The default is20°C. It can point an investigator toward a schedule, sensor, heat source or unexpected load. It does not identify a failed valve, certify comfort or prove wasted energy.\n\n## 2. Why it matters\nHeating setback is intended to allow a lower temperature when the zone does not need occupied comfort conditions. A persistent warm observation can be useful evidence when heating is expected to back off. Summer weather, solar gain and equipment loads can keep a zone warm without a control fault. Interpret the screen alongside the building's actual intent.\n\n## 3. Applicability and operating conditions\nBind temperature and occupancy to the same terminal zone. The pinned Source rule lists VAV, other-zone, heat-pump and baseboard contexts; the observed authority here exercises the VAV context. Its outer operational gate is `always`: fan-off is not a reason to discard a night observation. Unoccupied truth is an input to the predicate, not proof that every upstream machine is off. This is educational reference screening logic, not commissioned controls.\n\n## 4. Inputs, roles and units\nThe proposed owned card roles are `terminal_setback_zone_air_temperature` in°C and opaque `terminal_setback_occupancy_status` in unit1. Celsius is SI under project policy. Their explicit Source columns are `zone_air_temperature` and `occupancy_status`; no prefix stripping, station guessing or unit guessing is allowed. The existing VPACC temperature role remains unchanged.\n\nThe Source helper for an absolute temperature parameter returns `float(value_c)` and ignores frame-unit attributes. It does not convert Kelvin or Fahrenheit. Supply Source-profile observations and `setback_hi` in°C. The withdrawn Kelvin idea is preserved as unexecuted design history; no Kelvin data transformation, new adapter or math variant is part of this card.\n\n## 5. Governing math\nLet `U` be the original unoccupied predicate, `T` the numerically coerced nonmissing zone temperature and `H` the resolved setback high. Raw fault is `U AND T>H`. Equality is not a fault.\n\nUnoccupied text is trimmed/lowercased and compared with the pinned set: unoccupied, unocc, off, false, night, standby, setback or no. Numeric occupancy at most0.05 also satisfies `U`. The first present occupancy alias wins, even if a later alias has useful values; the actual public carrier/rename stages remain part of the implementation. No occupancy calendar is silently inferred.\n\n## 6. Original diagrams\nThe equipment figure shows the two own-zone observations and the absence of a fan-proof requirement. The logic figure separates quality handling from the raw predicate. The timing figure shows actual retrospective forward holds at the900-second default. These original SVGs illustrate the rule; the portal does not evaluate them.\n\n## 7. Parameters and configuration\nCard SI metadata names a20°C setback high and900-second confirmation. The named Source API retains original parameter names: `setback_hi=20.0` and normalized `confirm_min=15.0`. Catalog import finalization changes the initially constructed5-minute slider default to the rule's declared15minutes before lookup. There is no pandas300-versus-SQL900 default disagreement.\n\nAn explicit override `params_by_rule={\"VAV-2\":{\"confirm_min\":5.0}}` resolves300seconds. It is a new override example, not a repair of the preserved failed default hypothesis. UI slider ranges are not extra Source API clamps. The actual configuration retains source kwargs, including equipment/context, nominal poll seconds, optional weather, operational gates, weather merge and quality flags. Global/canonical SDK routing remains unavailable; the field map is metadata, not a new mandatory binding object.\n\n## 8. Worked fault vector and timing\nThe minimum fault example uses numeric unoccupied occupancy0.0 and21°C at offsets0,300,600,900seconds. Raw flags are all true. Eligible forward holds are300,300,300,0seconds. The true-streak cumulative evidence is300,600,900,900; confirmed flags are false,false,true,true. The flag attached to time600 includes its forward interval to time900. This is retrospective batch evidence, not an alert already known at time600.\n\nThe confirmed duration is300seconds:0.08333…hours, published as0.08hours. Covered duration is900seconds, so fault percentage is33.33. The last confirmed row adds one confirmed sample but no elapsed duration. Status follows confirmed sample count, so do not infer status from rounded hours alone.\n\n## 9. Missing values, gaps and quality\nAn absent or entirely-null required temperature/occupancy role produces the Source missing-role skip; the fact that occupancy also appears in optional metadata does not make it optional. A bound null cell is different. In the missing vector, null occupancy and null temperature each make raw false and break the true streak.\n\nOnly a positive forward interval at most3600seconds contributes time. A3601-second gap contributes zero and resets the following row's streak. The final observation always has zero future hold. Nominal poll seconds do not replace actual datetime intervals.\n\nQuality is assessed in both branches. With `apply_quality=True`, the Source status quality vocabulary does not accept the raw predicate's `night` or `occupied` spellings. With qualityFalse, those raw labels remain available to the predicate, but their NON_NUMERIC quality reasons and confidence remain in the result. The seven minimum vectors use Source-admitted numeric occupancy with qualityTrue. Raw-label qualityFalse and the five-minute override are supplemental; do not rewrite their quality metadata to look like the numeric branch.\n\n## 10. Investigation and false positives\nCheck occupancy meaning, schedule intent, sensor placement/reference and zone association first. Inspect trend chronology and both raw and confirmed masks. Then inspect heat delivery, internal loads and outdoor conditions before inferring a stuck device. Do not tune a threshold simply to remove an unexplained alert, and do not treat a PASS with missing evidence as a proof of healthy operation.\n\n## 11. Variants and output interpretation\nPandas and SQL both default to900seconds. Their output contracts differ: Source pandas publishes status, counts, metrics, quality, notes, fingerprint and evidence with rounded hours/percentage; SQL publishes aggregate values with unrounded hours and NULL percentage at zero covered time. Timestamp ordering, numeric parsing and broader provider domains need their own authorities. No equality tolerance or default harmonization hides these distinctions.\n\nThe native named path must return its actual `TerminalSetbackResult`, with a separate16-field `to_dict()`. Actual raw/confirmed/plot Series and index/provider/dtype/scalar bits remain observable. Source class labels in the oracle are historical facts, not names to forge on native classes. String/object occupancy plots must not be forced into an unrelated float display policy.\n\n## 12. Provenance and licence\nCode basis is Open-FDD commit16b34032255f76fc4ff527c094c1b63f6f7085bd: cookbook predicate/occupancy/catalog-finalization, runner and base confirmation/publication owners. Source code is MIT-attributed. This prose and the three SVGs are original project teaching material under repository terms; no licensed standard clauses, tables or figures are copied.\n\nComplete expectations come from independently reviewed original observations: one retained healthy900 prefix plus14 new corrected observations. The first campaign failed only its mistaken300-second hand assertion; it was not relabeled passing and its healthy call was never replayed. Requests, full16 outputs and typed sidecars remain byte-exact to the accepted15-case authority. Separate direct-C raw-only hand examples support teaching without inventing complete canonical outputs.\n\n## 13. Implementations and availability\nAll default/global language capabilities remain not_implemented, and the named Source profile is also declared not_implemented in this proposal. The public subpackage design is `open_building_analytics.terminal_setback.evaluate_terminal_setback`; it is not a private evaluator or a top-level SDK bypass. A later coherent handwritten source/physical manifest may propose implemented/unverified named availability. Only actual maintained artifacts and native public comparisons can establish qualification. Original oracle passes alone establish neither native execution nor report credit.\n\nShared registry/schema/role admission, physical ownership and current report freshness remain held. This card does not modify the Zone kernels, bless a changed global SDK or restamp Zone27. Other languages, arbitrary frame/provider/numeric domains, packaging and release actions remain separate work.\n\n## 14. Vectors and reproducibility\n`vectors/` contains exactly seven minimum numeric/default-quality Source examples: healthy, fault, boundary, missing, gap, gate_off and irregular. `supplemental-source-vectors/` contains the retained healthy/raw-label branch, the six other raw-label examples and explicit five-minute override. The vector map preserves which result belongs to each epoch;15 logical examples are not one passing15-case process.\n\nEach Source request and expected file is an exact accepted authority copy, including full16 and actual typed raw/confirmed/plot/index sidecars. No dummy CSV is manufactured. The seven `canonical-raw-hand/` files are independently authored direct-C predicate examples only; their complete temporal and output expectations are absent, not silently borrowed. They do not introduce a unit adapter or native qualification. Future public qualification must freeze the actual source/runtime/constructor/commands and compare whole results before making an availability claim.\n",
+  "notesSourcePath": "rules/openfdd/vav-2/notes.md",
+  "terminalSetbackPresentation": {
+    "sourceFiles": [
+      {
+        "name": "__init__.py",
+        "path": "packages/python/src/open_building_analytics/terminal_setback/__init__.py",
+        "url": "./vectors/openfdd.vav-2/profiles/openfdd-vav2-pandas-16b34032-v1/source/__init__.py",
+        "sha256": "473a2181e9e3386aa56968969926c4c3d2b98441aa07f604f08711a43d989ffb",
+        "bytes": 970,
+        "preview": null
+      },
+      {
+        "name": "band.py",
+        "path": "packages/python/src/open_building_analytics/terminal_setback/band.py",
+        "url": "./vectors/openfdd.vav-2/profiles/openfdd-vav2-pandas-16b34032-v1/source/band.py",
+        "sha256": "25af19e6234f7720f0fa7443ba5ad0e37cf294f230e6a8298b34afc3567a509e",
+        "bytes": 2698,
+        "preview": null
+      },
+      {
+        "name": "clock.py",
+        "path": "packages/python/src/open_building_analytics/terminal_setback/clock.py",
+        "url": "./vectors/openfdd.vav-2/profiles/openfdd-vav2-pandas-16b34032-v1/source/clock.py",
+        "sha256": "705cda7ff25fe525ce79a5c5d936692353f02c9b83cbdbec56df2d824c748e5f",
+        "bytes": 1449,
+        "preview": "\"\"\"Native Source-compatible forward-hold and confirmation arithmetic.\"\"\"\n\nfrom __future__ import annotations\nimport numpy as np\nimport pandas as pd\n\n\ndef eligible_holds(index):\n    if not isinstance(index, pd.DatetimeIndex) or not len(index):\n        return None\n    current = index.to_series()\n    seconds = current.shift(-1).sub(current).dt.total_seconds()\n    return seconds.where((seconds > 0.0) & (seconds <= 3600.0), 0.0).fillna(0.0)\n\n\ndef confirm(raw, poll_seconds, confirm_seconds=300.0):\n    raw = raw.fillna(False).astype(bool)\n    if confirm_seconds <= 0:\n        return raw\n    held = eligible_holds(raw.index)\n    if held is None:\n        needed = max(1, int(np.ceil(confirm_seconds / max(poll_seconds, 1))))\n        groups = (raw != raw.shift()).cumsum()\n        return raw & (raw.groupby(groups).cumcount() + 1 >= needed)\n    stamp = raw.index.to_series()\n    delta = stamp.shift(-1).sub(stamp).dt.total_seconds()\n    following_gap = (delta > 3600.0).fillna(False).shift(1, fill_value=False).astype(bool)\n    groups = (raw.ne(raw.shift()) | following_gap).cumsum()\n    total = held.where(raw, 0.0).groupby(groups).cumsum()\n    return raw & (total >= float(confirm_seconds))\n\n\ndef hours_true(mask, poll_seconds):\n    mask = mask.fillna(False).astype(bool)\n    held = eligible_holds(mask.index)\n    if held is None:\n        return float(mask.sum()) * poll_seconds / 3600.0\n    return float((mask.astype(float) * (held / 3600.0)).sum())\n"
+      },
+      {
+        "name": "context.py",
+        "path": "packages/python/src/open_building_analytics/terminal_setback/context.py",
+        "url": "./vectors/openfdd.vav-2/profiles/openfdd-vav2-pandas-16b34032-v1/source/context.py",
+        "sha256": "111efccdc12f2e331d8c8642f10935dd462fd84bc2ae010d25016971429a9792",
+        "bytes": 2317,
+        "preview": null
+      },
+      {
+        "name": "errors.py",
+        "path": "packages/python/src/open_building_analytics/terminal_setback/errors.py",
+        "url": "./vectors/openfdd.vav-2/profiles/openfdd-vav2-pandas-16b34032-v1/source/errors.py",
+        "sha256": "1927162eda05080b2749864ae08109094f4093cb9047faf0c6acb84e1f36810f",
+        "bytes": 593,
+        "preview": null
+      },
+      {
+        "name": "evidence.py",
+        "path": "packages/python/src/open_building_analytics/terminal_setback/evidence.py",
+        "url": "./vectors/openfdd.vav-2/profiles/openfdd-vav2-pandas-16b34032-v1/source/evidence.py",
+        "sha256": "d24f7fc5838a3d6270a93c7f5f2229081bef2c94476e7b9416e6fbe6d90d1927",
+        "bytes": 3675,
+        "preview": null
+      },
+      {
+        "name": "gate.py",
+        "path": "packages/python/src/open_building_analytics/terminal_setback/gate.py",
+        "url": "./vectors/openfdd.vav-2/profiles/openfdd-vav2-pandas-16b34032-v1/source/gate.py",
+        "sha256": "c17a612760d7249008ebf4f5209695378a70368d89ceac81a1b6614a21e9f584",
+        "bytes": 5010,
+        "preview": null
+      },
+      {
+        "name": "licenses/OPENFDD-LICENSE",
+        "path": "packages/python/src/open_building_analytics/terminal_setback/licenses/OPENFDD-LICENSE",
+        "url": "./vectors/openfdd.vav-2/profiles/openfdd-vav2-pandas-16b34032-v1/source/licenses/OPENFDD-LICENSE",
+        "sha256": "dc9ca489757abaf3d3986004458bbcb99de30a4e2b3ed9539f43e34efebb54ae",
+        "bytes": 1078,
+        "preview": null
+      },
+      {
+        "name": "metadata.py",
+        "path": "packages/python/src/open_building_analytics/terminal_setback/metadata.py",
+        "url": "./vectors/openfdd.vav-2/profiles/openfdd-vav2-pandas-16b34032-v1/source/metadata.py",
+        "sha256": "b2e911d32a0a4eb8819cb30166b9aebf95d167a71f91b4af31a3039206fd557d",
+        "bytes": 3763,
+        "preview": null
+      },
+      {
+        "name": "params.py",
+        "path": "packages/python/src/open_building_analytics/terminal_setback/params.py",
+        "url": "./vectors/openfdd.vav-2/profiles/openfdd-vav2-pandas-16b34032-v1/source/params.py",
+        "sha256": "ed8f7a49801d84b35990e124611926fd33bad25bc66006689441acced871b5f9",
+        "bytes": 3671,
+        "preview": null
+      },
+      {
+        "name": "plots.py",
+        "path": "packages/python/src/open_building_analytics/terminal_setback/plots.py",
+        "url": "./vectors/openfdd.vav-2/profiles/openfdd-vav2-pandas-16b34032-v1/source/plots.py",
+        "sha256": "acc4dfccf041d2f6d492c727c41a28f81ab6f5f609431ff19952686bc346821e",
+        "bytes": 3044,
+        "preview": null
+      },
+      {
+        "name": "quality.py",
+        "path": "packages/python/src/open_building_analytics/terminal_setback/quality.py",
+        "url": "./vectors/openfdd.vav-2/profiles/openfdd-vav2-pandas-16b34032-v1/source/quality.py",
+        "sha256": "b3aca21bbae8c48b60faf58859aff94db4e48b7e602d714684c442c8cb3dbde5",
+        "bytes": 8246,
+        "preview": null
+      },
+      {
+        "name": "quality_data.py",
+        "path": "packages/python/src/open_building_analytics/terminal_setback/quality_data.py",
+        "url": "./vectors/openfdd.vav-2/profiles/openfdd-vav2-pandas-16b34032-v1/source/quality_data.py",
+        "sha256": "90f5833b9f309e7ad3bb311e4aef3e52a0ea3d2b0cf977bc1d8f42d76e5b5f36",
+        "bytes": 3258,
+        "preview": null
+      },
+      {
+        "name": "result.py",
+        "path": "packages/python/src/open_building_analytics/terminal_setback/result.py",
+        "url": "./vectors/openfdd.vav-2/profiles/openfdd-vav2-pandas-16b34032-v1/source/result.py",
+        "sha256": "2aa08d4246313787c13a2bc039f6431d1f13dfc393ed9b3a066a9c18e2b340fc",
+        "bytes": 4741,
+        "preview": null
+      },
+      {
+        "name": "runner.py",
+        "path": "packages/python/src/open_building_analytics/terminal_setback/runner.py",
+        "url": "./vectors/openfdd.vav-2/profiles/openfdd-vav2-pandas-16b34032-v1/source/runner.py",
+        "sha256": "6df19b458d34f6290c109e8bb8f31c164eabd78fb2033a8cd5d3cdad06a667ce",
+        "bytes": 6661,
+        "preview": "\"\"\"Handwritten complete reached VAV-2 Source pipeline; caught region is explicit.\"\"\"\n\nfrom typing import Any\nimport pandas as pd\nfrom .context import identities\nfrom .params import resolve_parameters, confirmation_seconds, fingerprint, threshold\nfrom .quality import assess_frame, apply_normalized\nfrom .quality_data import FAN_PROOF, FAN_COMMAND, PUMP_PROOF, PUMP_COMMAND, COMPRESSOR\nfrom .plots import select\nfrom .result import skipped, not_applicable, error_result, finalize\nfrom .vocabulary import rename_columns\n\nREQUIRED = (\"zone_air_temperature\", \"occupancy_status\")\nKINDS = (\"vav\", \"zone_other\", \"heatpump\", \"baseboard\")\nUNOCUPIED = {\"unoccupied\", \"unocc\", \"off\", \"false\", \"night\", \"standby\", \"setback\", \"no\"}\n\n\ndef unoccupied(frame):\n    column = next(\n        (name for name in (\"occupancy_status\", \"occ_mode\", \"occ-mode\") if name in frame.columns),\n        None,\n    )\n    if column is None:\n        return pd.Series(False, index=frame.index)\n    raw = frame[column]\n    labels = raw.astype(str).str.strip().str.lower().isin(UNOCUPIED)\n    numeric = pd.to_numeric(raw, errors=\"coerce\")\n    return labels | (numeric.notna() & (numeric <= 0.05))\n\n\ndef operational_mask(frame: Any, params, enabled) -> Any:\n    # VAV-2's actual GateSpec is always. The conversion still occurs before its return.\n    meta = dict(\n        gate_kind=\"always\",\n        gate_applied=False,\n        gate_source=\"always\",\n        active_sample_count=int(len(frame)),\n        active_coverage_pct=100.0,\n    )\n    require = bool(int(float(params.get(\"require_operational_gate\", 0))))\n    if not enabled or meta[\"gate_kind\"] == \"always\" or not require:\n        active = pd.Series(True, index=frame.index)\n        meta[\"gate_source\"] = \"disabled\" if not enabled or not require else \"always\"\n        return active, meta\n\n\ndef run_proof_gate_on(params, gates_on):\n    # Original checks caller truth before fixed VAV-2 catalog exemption. No proof math.\n    if not gates_on:\n        return False\n    return False\n\n\ndef evaluate_frame(\n    frame,\n    *,\n    equipment_id,\n    equipment_kind,\n    poll_seconds,\n    params_by_rule=None,\n    weather=None,\n    site_id=\"\",\n    building_id=\"\",\n    equipment_type=\"\",\n    require_operational_gates=True,\n    skip_weather_merge=False,\n    apply_quality=True,\n):\n    params_by_rule = params_by_rule or {}\n    attrs = dict(frame.attrs)\n    frame = rename_columns(frame, warn=True)\n    frame.attrs.update(attrs)\n    identity = identities(frame, equipment_type, site_id, building_id)\n    if KINDS and equipment_kind not in KINDS:\n        return not_applicable(equipment_id, equipment_kind, **identity)\n    # The parameter weather intentionally has the original API name; use a local module alias.\n    from . import weather as weather_owner\n\n    effective = (\n        frame if skip_weather_merge else weather_owner.inject(weather_owner.merge(frame, weather))\n    )\n    missing = [\n        role\n        for role in REQUIRED\n        if role not in effective.columns or effective[role].notna().sum() == 0\n    ]\n    if missing:\n        pre_params = resolve_parameters(params_by_rule)\n        return skipped(\n            equipment_id,\n            missing,\n            params_fingerprint=fingerprint(pre_params, require_operational_gates),\n            **identity,\n        )\n    params = resolve_parameters(params_by_rule)\n    confirm_seconds = confirmation_seconds(params)\n    fp = fingerprint(params, require_operational_gates)\n    wx_ok = weather_owner.available(effective)\n    # Weather availability is reached even though this predicate does not use its value.\n    _ = wx_ok\n    quality_roles = list(dict.fromkeys([*REQUIRED, \"occupancy_status\"]))\n    quality_roles.extend(FAN_PROOF)\n    quality_roles.extend(FAN_COMMAND)\n    quality_roles.extend(PUMP_PROOF)\n    quality_roles.extend(PUMP_COMMAND)\n    quality_roles.extend(COMPRESSOR)\n    quality_roles = list(dict.fromkeys(quality_roles))\n    quality = assess_frame(effective, [role for role in quality_roles if role in effective.columns])\n    minimum = float(params.get(\"min_valid_coverage\", 0.5))\n    coverages = [quality.roles[role].valid_coverage for role in REQUIRED if role in quality.roles]\n    worst = min(coverages) if coverages else 1.0\n    if apply_quality and coverages and worst <= 0.0:\n        return skipped(\n            equipment_id,\n            [\n                role\n                for role in REQUIRED\n                if role in quality.roles and quality.roles[role].valid_coverage <= 0\n            ],\n            notes=\"SKIPPED — no valid samples after quality normalization\",\n            params_fingerprint=fp,\n            **identity,\n        )\n    if apply_quality:\n        effective = apply_normalized(effective, quality, attach_raw_and_flags=False)\n    try:\n        active, gate = operational_mask(effective, params, require_operational_gates)\n        # The fixed exempt result is False, but the reached caller truth visit remains.\n        run_proof_gate_on(params, require_operational_gates)\n        limit = threshold(params)\n        temperature = pd.to_numeric(effective[\"zone_air_temperature\"], errors=\"coerce\")\n        raw = temperature.notna() & unoccupied(effective) & (temperature > limit)\n        raw = raw.reindex(effective.index).fillna(False).astype(bool)\n        metrics = {**dict(gate), **weather_owner.metrics(effective)}\n        metrics[\"quality\"] = quality.summary()\n        metrics[\"quality_confidence\"] = quality.quality_confidence\n        if worst < minimum:\n            metrics[\"quality_below_minimum\"] = True\n            metrics[\"quality_confidence\"] = min(quality.quality_confidence, worst)\n        if effective.attrs.get(\"oa_t_injected_from\"):\n            metrics[\"oa_t_injected_from\"] = effective.attrs[\"oa_t_injected_from\"]\n        for source, destination in (\n            (\"mech_oat1_weather_source\", \"weather_source\"),\n            (\"mech_oat1_proof\", \"mech_proof\"),\n            (\"hw_oat1_weather_source\", \"weather_source\"),\n            (\"hw_oat1_proof\", \"hw_proof\"),\n            (\"econ6_weather_source\", \"weather_source\"),\n            (\"chw_noload_proof\", \"mech_proof\"),\n        ):\n            if effective.attrs.get(source):\n                metrics[destination] = effective.attrs[source]\n        return finalize(\n            equipment_id,\n            raw,\n            poll_seconds,\n            confirm_seconds,\n            metrics=metrics,\n            plot_series=select(effective),\n            active_mask=active if bool(gate.get(\"gate_applied\")) else None,\n            params_fingerprint=fp,\n            **identity,\n        )\n    except Exception as error:\n        return error_result(equipment_id, error, params_fingerprint=fp, **identity)\n"
+      },
+      {
+        "name": "vocabulary.py",
+        "path": "packages/python/src/open_building_analytics/terminal_setback/vocabulary.py",
+        "url": "./vectors/openfdd.vav-2/profiles/openfdd-vav2-pandas-16b34032-v1/source/vocabulary.py",
+        "sha256": "f3ff41d51e1f112f0c42dfba5fb0ef8074e4d951be6d572fa76827a33060282c",
+        "bytes": 2300,
+        "preview": null
+      },
+      {
+        "name": "weather.py",
+        "path": "packages/python/src/open_building_analytics/terminal_setback/weather.py",
+        "url": "./vectors/openfdd.vav-2/profiles/openfdd-vav2-pandas-16b34032-v1/source/weather.py",
+        "sha256": "eda1380920ccb07be8b4d5ffd7d1266178eba198443d19fb6c90e61a1c01a4a3",
+        "bytes": 4445,
+        "preview": null
+      },
+      {
+        "name": "weather_align.py",
+        "path": "packages/python/src/open_building_analytics/terminal_setback/weather_align.py",
+        "url": "./vectors/openfdd.vav-2/profiles/openfdd-vav2-pandas-16b34032-v1/source/weather_align.py",
+        "sha256": "9fcd602ed096e1ca2a576701f952f54f0b4370e3477d22bbe685e7c3f03ff296",
+        "bytes": 2155,
+        "preview": null
+      },
+      {
+        "name": "weather_math.py",
+        "path": "packages/python/src/open_building_analytics/terminal_setback/weather_math.py",
+        "url": "./vectors/openfdd.vav-2/profiles/openfdd-vav2-pandas-16b34032-v1/source/weather_math.py",
+        "sha256": "c3743019123a25ee0fa9a1adbbfa6f55daf38ca6b9e2cbefe102138411f2024f",
+        "bytes": 3497,
+        "preview": null
+      }
+    ],
+    "profileId": "openfdd-vav2-pandas-16b34032-v1",
+    "namedAvailability": "implemented",
+    "globalAvailability": "not_implemented",
+    "qualification": "No current native qualification credit is inferred from Source observations.",
+    "provenance": "One saved healthy original observation plus fourteen later original calls; initial campaign remains failed, not one fifteen-case pass.",
+    "readiness": "Headers alone do not establish a commissioned own-zone binding, opaque occupancy meaning, actual clock, units or Source kwargs. Browser evaluation is unavailable.",
+    "parameters": [
+      {
+        "name": "setbackTemperature",
+        "label": "Setback high",
+        "description": "Canonical SI metadata in°C, same physical unit as Source setback_hi20.0. Explicit fieldmap, no Kelvin conversion or inferred unit adapter. Global configuration route remains unavailable.",
+        "unit": "°C",
+        "default": 20,
+        "min": null,
+        "max": null,
+        "defaultSource": "openfdd-5.1.0",
+        "kind": "number",
+        "domain": "finite-binary64"
+      },
+      {
+        "name": "confirmationSeconds",
+        "label": "Confirmation window",
+        "description": "Canonical metadata900s. Source parameter is confirm_min15 after import finalization; explicit5min override is300s. No implicit UI forwarding or reassociation of Source operations.",
+        "unit": "s",
+        "default": 900,
+        "min": null,
+        "max": null,
+        "defaultSource": "openfdd-5.1.0",
+        "kind": "number",
+        "domain": "finite-binary64"
+      }
+    ],
+    "examples": [
+      {
+        "id": "vav2-retained-healthy-quality-false-900",
+        "title": "Supplemental Source healthy",
+        "kind": "healthy",
+        "minimum": false,
+        "epoch": "retained-prefix-first-campaign-failure",
+        "files": [
+          {
+            "name": "case.json",
+            "url": "./vectors/openfdd.vav-2/source/vav2-retained-healthy-quality-false-900/case.json",
+            "sha256": "d2df0feddf446e5d0f1dc349532fbd0a5a53b1202d7c388714f2ea5dee87da2a"
+          },
+          {
+            "name": "request.json",
+            "url": "./vectors/openfdd.vav-2/source/vav2-retained-healthy-quality-false-900/request.json",
+            "sha256": "a1139552c5b3843b172e6cd6d9eb22f57e85cfb1013142dcffd25c85e8101399"
+          },
+          {
+            "name": "expected.json",
+            "url": "./vectors/openfdd.vav-2/source/vav2-retained-healthy-quality-false-900/expected.json",
+            "sha256": "99731dcb5a0175313698f19c34bf2386e9808aa68342c709dfab79181643b725"
+          }
+        ]
+      },
+      {
+        "id": "vav2-raw-quality-false-fault-900",
+        "title": "Supplemental Source fault",
+        "kind": "fault",
+        "minimum": false,
+        "epoch": "corrected900-continuation14",
+        "files": [
+          {
+            "name": "case.json",
+            "url": "./vectors/openfdd.vav-2/source/vav2-raw-quality-false-fault-900/case.json",
+            "sha256": "8b47523eb2164e66a1ccb8e9f54a8e3ac5e2a10bdead9d066874886a0c42f46a"
+          },
+          {
+            "name": "request.json",
+            "url": "./vectors/openfdd.vav-2/source/vav2-raw-quality-false-fault-900/request.json",
+            "sha256": "0dc577b6b29fdc534745ab7d4325ec1702c6708952fed6722d4c25385019ebd3"
+          },
+          {
+            "name": "expected.json",
+            "url": "./vectors/openfdd.vav-2/source/vav2-raw-quality-false-fault-900/expected.json",
+            "sha256": "8253415f181a5ff80fe6f8503bf67cde28c1297277ceb54988749b4653bff03c"
+          }
+        ]
+      },
+      {
+        "id": "vav2-raw-quality-false-boundary-900",
+        "title": "Supplemental Source boundary",
+        "kind": "boundary",
+        "minimum": false,
+        "epoch": "corrected900-continuation14",
+        "files": [
+          {
+            "name": "case.json",
+            "url": "./vectors/openfdd.vav-2/source/vav2-raw-quality-false-boundary-900/case.json",
+            "sha256": "0825bb80ddda163f6c6e0627ddee99e30513dc2f933b84c37eb68be2dd255a33"
+          },
+          {
+            "name": "request.json",
+            "url": "./vectors/openfdd.vav-2/source/vav2-raw-quality-false-boundary-900/request.json",
+            "sha256": "0b6625bdaf9cf94850619c495278d0516dac60f8c750815a20948f7d4bae9442"
+          },
+          {
+            "name": "expected.json",
+            "url": "./vectors/openfdd.vav-2/source/vav2-raw-quality-false-boundary-900/expected.json",
+            "sha256": "1e142353ecdfae0efce541888fe675601f1a4336c0e80eeaf1e9716b2c9d55fd"
+          }
+        ]
+      },
+      {
+        "id": "vav2-raw-quality-false-missing-900",
+        "title": "Supplemental Source missing",
+        "kind": "missing",
+        "minimum": false,
+        "epoch": "corrected900-continuation14",
+        "files": [
+          {
+            "name": "case.json",
+            "url": "./vectors/openfdd.vav-2/source/vav2-raw-quality-false-missing-900/case.json",
+            "sha256": "5a88f7cfaea06af44e1cf7d3852cf52366432e87ad484a389d5eac7816330da5"
+          },
+          {
+            "name": "request.json",
+            "url": "./vectors/openfdd.vav-2/source/vav2-raw-quality-false-missing-900/request.json",
+            "sha256": "f9fd5601956664bfe2655f409f17c00235f3e7c01cd20518f6d6b4d4544aa74d"
+          },
+          {
+            "name": "expected.json",
+            "url": "./vectors/openfdd.vav-2/source/vav2-raw-quality-false-missing-900/expected.json",
+            "sha256": "35927906afa35f8888aaab687fa95133dc704d3d92717d56dd20a1f9e385a158"
+          }
+        ]
+      },
+      {
+        "id": "vav2-raw-quality-false-gap-900",
+        "title": "Supplemental Source gap",
+        "kind": "gap",
+        "minimum": false,
+        "epoch": "corrected900-continuation14",
+        "files": [
+          {
+            "name": "case.json",
+            "url": "./vectors/openfdd.vav-2/source/vav2-raw-quality-false-gap-900/case.json",
+            "sha256": "38de49847c97df04e758f202157a34229cf7c91d9001ab9ffd979507a4af153a"
+          },
+          {
+            "name": "request.json",
+            "url": "./vectors/openfdd.vav-2/source/vav2-raw-quality-false-gap-900/request.json",
+            "sha256": "4bbd7543fbf12e685b006204d032e40ccde144ef0bbb2497967ad90710e79922"
+          },
+          {
+            "name": "expected.json",
+            "url": "./vectors/openfdd.vav-2/source/vav2-raw-quality-false-gap-900/expected.json",
+            "sha256": "4afa5f82725ac77e25e2002f008d845a69426d75fb939a5096273a55ea7fe8bb"
+          }
+        ]
+      },
+      {
+        "id": "vav2-raw-quality-false-gate_off-900",
+        "title": "Supplemental Source gate off",
+        "kind": "gate_off",
+        "minimum": false,
+        "epoch": "corrected900-continuation14",
+        "files": [
+          {
+            "name": "case.json",
+            "url": "./vectors/openfdd.vav-2/source/vav2-raw-quality-false-gate_off-900/case.json",
+            "sha256": "911879f4032daa4ea5ec984d1975b84e35cc679583a234c75c576d09f4012032"
+          },
+          {
+            "name": "request.json",
+            "url": "./vectors/openfdd.vav-2/source/vav2-raw-quality-false-gate_off-900/request.json",
+            "sha256": "08e842a2b900e51ad3b1d617a8819f150426bb16b63551c470b108eb75279377"
+          },
+          {
+            "name": "expected.json",
+            "url": "./vectors/openfdd.vav-2/source/vav2-raw-quality-false-gate_off-900/expected.json",
+            "sha256": "ee7a259c36a4c1ee123a18d76096491ca08f561ac56edef5de874a2b306cf7f4"
+          }
+        ]
+      },
+      {
+        "id": "vav2-raw-quality-false-irregular-900",
+        "title": "Supplemental Source irregular",
+        "kind": "irregular",
+        "minimum": false,
+        "epoch": "corrected900-continuation14",
+        "files": [
+          {
+            "name": "case.json",
+            "url": "./vectors/openfdd.vav-2/source/vav2-raw-quality-false-irregular-900/case.json",
+            "sha256": "dd1334b4954a84ab56fe4d2ae9b87c7e744d0e2f3933faf7310ed84be27bb7c0"
+          },
+          {
+            "name": "request.json",
+            "url": "./vectors/openfdd.vav-2/source/vav2-raw-quality-false-irregular-900/request.json",
+            "sha256": "26a7fe441b582229114f49407ef441cfba06ff562cdacdb20ebd8b76b16fe07c"
+          },
+          {
+            "name": "expected.json",
+            "url": "./vectors/openfdd.vav-2/source/vav2-raw-quality-false-irregular-900/expected.json",
+            "sha256": "f0481a21df1dc9878268f1413a43725e54e8336c8950cc71df59615a97701552"
+          }
+        ]
+      },
+      {
+        "id": "vav2-numeric-default-quality-true-healthy-900",
+        "title": "Source default-quality healthy",
+        "kind": "healthy",
+        "minimum": true,
+        "epoch": "corrected900-continuation14",
+        "files": [
+          {
+            "name": "case.json",
+            "url": "./vectors/openfdd.vav-2/source/vav2-numeric-default-quality-true-healthy-900/case.json",
+            "sha256": "ea69e32b2c2a036640f855c713d447ef0561cce9ba70580ae3396035118a5d2a"
+          },
+          {
+            "name": "request.json",
+            "url": "./vectors/openfdd.vav-2/source/vav2-numeric-default-quality-true-healthy-900/request.json",
+            "sha256": "9d6609fe3839366504a1af636d35d68258d671344208ed1ab0699913b396e531"
+          },
+          {
+            "name": "expected.json",
+            "url": "./vectors/openfdd.vav-2/source/vav2-numeric-default-quality-true-healthy-900/expected.json",
+            "sha256": "0c69eef3939020354b397075ee532cd016b078f0d024fa0fb3e1ca90eaec9d07"
+          }
+        ]
+      },
+      {
+        "id": "vav2-numeric-default-quality-true-fault-900",
+        "title": "Source default-quality fault",
+        "kind": "fault",
+        "minimum": true,
+        "epoch": "corrected900-continuation14",
+        "files": [
+          {
+            "name": "case.json",
+            "url": "./vectors/openfdd.vav-2/source/vav2-numeric-default-quality-true-fault-900/case.json",
+            "sha256": "d9b2e9763eb1071efab601c953c8198f65daa720a78ce7b8eeaf75e99bd273b0"
+          },
+          {
+            "name": "request.json",
+            "url": "./vectors/openfdd.vav-2/source/vav2-numeric-default-quality-true-fault-900/request.json",
+            "sha256": "8180c113f547b87378f9dfc30be4e1ccbf645898c03da268a89906c6e506764d"
+          },
+          {
+            "name": "expected.json",
+            "url": "./vectors/openfdd.vav-2/source/vav2-numeric-default-quality-true-fault-900/expected.json",
+            "sha256": "baf9f23f973924ac4ae196dd3c4e1137e0f3258ccd921c4b8c0cb61dfb1b596d"
+          }
+        ]
+      },
+      {
+        "id": "vav2-numeric-default-quality-true-boundary-900",
+        "title": "Source default-quality boundary",
+        "kind": "boundary",
+        "minimum": true,
+        "epoch": "corrected900-continuation14",
+        "files": [
+          {
+            "name": "case.json",
+            "url": "./vectors/openfdd.vav-2/source/vav2-numeric-default-quality-true-boundary-900/case.json",
+            "sha256": "315ee0918a0258af4f7e4762888a386f0392dbd7880c121315ea3bb8696091f0"
+          },
+          {
+            "name": "request.json",
+            "url": "./vectors/openfdd.vav-2/source/vav2-numeric-default-quality-true-boundary-900/request.json",
+            "sha256": "1c0a8a4fc4fbb0c8555fbf85b1e98da2fec9c038d18378ca3493b47a9d8fd3f0"
+          },
+          {
+            "name": "expected.json",
+            "url": "./vectors/openfdd.vav-2/source/vav2-numeric-default-quality-true-boundary-900/expected.json",
+            "sha256": "1e142353ecdfae0efce541888fe675601f1a4336c0e80eeaf1e9716b2c9d55fd"
+          }
+        ]
+      },
+      {
+        "id": "vav2-numeric-default-quality-true-missing-900",
+        "title": "Source default-quality missing",
+        "kind": "missing",
+        "minimum": true,
+        "epoch": "corrected900-continuation14",
+        "files": [
+          {
+            "name": "case.json",
+            "url": "./vectors/openfdd.vav-2/source/vav2-numeric-default-quality-true-missing-900/case.json",
+            "sha256": "974759f5d9d4115b85b7a4f774acaf0eb9802c9c241f46ea1e3c001fb1f629f5"
+          },
+          {
+            "name": "request.json",
+            "url": "./vectors/openfdd.vav-2/source/vav2-numeric-default-quality-true-missing-900/request.json",
+            "sha256": "ec2f7836c266f254ab05834893b02a140e4c0c294d762c5f33222f98d1b69677"
+          },
+          {
+            "name": "expected.json",
+            "url": "./vectors/openfdd.vav-2/source/vav2-numeric-default-quality-true-missing-900/expected.json",
+            "sha256": "9f16da9c7ccbc8e3d3f6df3c8b006bae4bff9d688d864e1befeecbac4544ae15"
+          }
+        ]
+      },
+      {
+        "id": "vav2-numeric-default-quality-true-gap-900",
+        "title": "Source default-quality gap",
+        "kind": "gap",
+        "minimum": true,
+        "epoch": "corrected900-continuation14",
+        "files": [
+          {
+            "name": "case.json",
+            "url": "./vectors/openfdd.vav-2/source/vav2-numeric-default-quality-true-gap-900/case.json",
+            "sha256": "84459d449ea3e397c3b6cffd2cb9f1ca9b025b72785005b743ce5ddb5fc2c5df"
+          },
+          {
+            "name": "request.json",
+            "url": "./vectors/openfdd.vav-2/source/vav2-numeric-default-quality-true-gap-900/request.json",
+            "sha256": "5267de290213cae1f35bd7709b3d7ef914c9a8392080df15f345d28edb086169"
+          },
+          {
+            "name": "expected.json",
+            "url": "./vectors/openfdd.vav-2/source/vav2-numeric-default-quality-true-gap-900/expected.json",
+            "sha256": "a728a7e4dc10cf20841bd84a1968f70b0f46488b2dd16b70908e32bd0288c19d"
+          }
+        ]
+      },
+      {
+        "id": "vav2-numeric-default-quality-true-gate_off-900",
+        "title": "Source default-quality gate off",
+        "kind": "gate_off",
+        "minimum": true,
+        "epoch": "corrected900-continuation14",
+        "files": [
+          {
+            "name": "case.json",
+            "url": "./vectors/openfdd.vav-2/source/vav2-numeric-default-quality-true-gate_off-900/case.json",
+            "sha256": "155b37cd20e34cc91fdfda515d3af6a0e1383cefcfe69f57f36b3b7eb51a3291"
+          },
+          {
+            "name": "request.json",
+            "url": "./vectors/openfdd.vav-2/source/vav2-numeric-default-quality-true-gate_off-900/request.json",
+            "sha256": "71754a3cc73180c6563be689be30de6465db53380b7dc049e4e14d3cff656246"
+          },
+          {
+            "name": "expected.json",
+            "url": "./vectors/openfdd.vav-2/source/vav2-numeric-default-quality-true-gate_off-900/expected.json",
+            "sha256": "48f924227ac60e3c07f44806a26037aa18303a86a73e3ad2515fe5ea71f58251"
+          }
+        ]
+      },
+      {
+        "id": "vav2-numeric-default-quality-true-irregular-900",
+        "title": "Source default-quality irregular",
+        "kind": "irregular",
+        "minimum": true,
+        "epoch": "corrected900-continuation14",
+        "files": [
+          {
+            "name": "case.json",
+            "url": "./vectors/openfdd.vav-2/source/vav2-numeric-default-quality-true-irregular-900/case.json",
+            "sha256": "3c3c42a5905b5688a6a0c46d8b16af68bf7ff225cf62d59af9b1134ba0c07dbe"
+          },
+          {
+            "name": "request.json",
+            "url": "./vectors/openfdd.vav-2/source/vav2-numeric-default-quality-true-irregular-900/request.json",
+            "sha256": "74970afdf08825fd3b36feee5d7ea1282979bc9e054d53d85351ce1172a78f89"
+          },
+          {
+            "name": "expected.json",
+            "url": "./vectors/openfdd.vav-2/source/vav2-numeric-default-quality-true-irregular-900/expected.json",
+            "sha256": "2dc3ca93a5214178b8a4f29bec52ead32dd1c217baf7427e133e1dec5ac3ccb4"
+          }
+        ]
+      },
+      {
+        "id": "vav2-explicit-confirm5-fault-300",
+        "title": "Supplemental Source override",
+        "kind": "boundary",
+        "minimum": false,
+        "epoch": "corrected900-continuation14",
+        "files": [
+          {
+            "name": "case.json",
+            "url": "./vectors/openfdd.vav-2/source/vav2-explicit-confirm5-fault-300/case.json",
+            "sha256": "e69fe74234cd8600dc24cd0c8557264ac65babfd8c0750e56c86d84e8660b340"
+          },
+          {
+            "name": "request.json",
+            "url": "./vectors/openfdd.vav-2/source/vav2-explicit-confirm5-fault-300/request.json",
+            "sha256": "58164933ace55e4851948d3fcfecf073eb3017a298e5777fe45e07935de2978b"
+          },
+          {
+            "name": "expected.json",
+            "url": "./vectors/openfdd.vav-2/source/vav2-explicit-confirm5-fault-300/expected.json",
+            "sha256": "338566935531054a00ccd180f2d4e6d630dc5db472afef931396a4fbe93133ef"
+          }
+        ]
+      }
+    ],
+    "figures": [
+      {
+        "kind": "equipment",
+        "title": "Bind two observations to the same terminal zone",
+        "alt": "A temperature observation and an explicit occupancy observation belong to one zone. The night setback Source rule does not require a fan-on proof.",
+        "url": "./vectors/openfdd.vav-2/figures/equipment.svg",
+        "width": 960,
+        "height": 320
+      },
+      {
+        "kind": "logic",
+        "title": "Quality handling and raw night setback predicate are distinct stages",
+        "alt": "After actual role and quality stages, nonmissing numeric temperature must exceed the threshold and occupancy must be unoccupied. Night is a raw-unoccupied label but is nonnumeric in the Source quality vocabulary.",
+        "url": "./vectors/openfdd.vav-2/figures/logic.svg",
+        "width": 980,
+        "height": 340
+      },
+      {
+        "kind": "timing",
+        "title": "Retrospective forward holds reach the 900-second confirmation threshold",
+        "alt": "At times0,300,600,900 all raw flags are true. Forward holds300,300,300,0 give cumulative300,600,900,900 and confirmed flags false,false,true,true. Only the confirmed hold from600 to900 contributes300 fault seconds.",
+        "url": "./vectors/openfdd.vav-2/figures/timing.svg",
+        "width": 980,
+        "height": 365
+      }
+    ],
+    "authority": {
+      "url": "./vectors/openfdd.vav-2/source/authority-index.json",
+      "sha256": "31431b32025d71ae8a8bfc8d104fa81b2192ae46f862ac618cb28b6d760a94fb"
+    }
+  },
+  "mathHtml": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>U</mi><mo stretchy=\"false\">(</mo><mi>t</mi><mo stretchy=\"false\">)</mo><mo>∧</mo><mo stretchy=\"false\">(</mo><msub><mi>T</mi><mi>z</mi></msub><mo stretchy=\"false\">(</mo><mi>t</mi><mo stretchy=\"false\">)</mo><mo>&gt;</mo><msub><mi>T</mi><mrow><mi>s</mi><mi>b</mi></mrow></msub><mo stretchy=\"false\">)</mo></mrow><annotation encoding=\"application/x-tex\">U(t)\\land(T_z(t)&gt;T_{sb})</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:1em;vertical-align:-0.25em;\"></span><span class=\"mord mathnormal\" style=\"margin-right:0.109em;\">U</span><span class=\"mopen\">(</span><span class=\"mord mathnormal\">t</span><span class=\"mclose\">)</span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span><span class=\"mbin\">∧</span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span></span><span class=\"base\"><span class=\"strut\" style=\"height:1em;vertical-align:-0.25em;\"></span><span class=\"mopen\">(</span><span class=\"mord\"><span class=\"mord mathnormal\" style=\"margin-right:0.1389em;\">T</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.1514em;\"><span style=\"top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mathnormal mtight\" style=\"margin-right:0.044em;\">z</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span><span class=\"mopen\">(</span><span class=\"mord mathnormal\">t</span><span class=\"mclose\">)</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span><span class=\"mrel\">&gt;</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span></span><span class=\"base\"><span class=\"strut\" style=\"height:1em;vertical-align:-0.25em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\" style=\"margin-right:0.1389em;\">T</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.3361em;\"><span style=\"top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mathnormal mtight\">s</span><span class=\"mord mathnormal mtight\">b</span></span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span><span class=\"mclose\">)</span></span></span></span>",
+  "symbolHtml": {
+    "U": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>U</mi></mrow><annotation encoding=\"application/x-tex\">U</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.6833em;\"></span><span class=\"mord mathnormal\" style=\"margin-right:0.109em;\">U</span></span></span></span>",
+    "T_z": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>T</mi><mi>z</mi></msub></mrow><annotation encoding=\"application/x-tex\">T_z</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.8333em;vertical-align:-0.15em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\" style=\"margin-right:0.1389em;\">T</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.1514em;\"><span style=\"top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mathnormal mtight\" style=\"margin-right:0.044em;\">z</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span></span></span></span>",
+    "T_{sb}": "<span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>T</mi><mrow><mi>s</mi><mi>b</mi></mrow></msub></mrow><annotation encoding=\"application/x-tex\">T_{sb}</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.8333em;vertical-align:-0.15em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\" style=\"margin-right:0.1389em;\">T</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.3361em;\"><span style=\"top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mathnormal mtight\">s</span><span class=\"mord mathnormal mtight\">b</span></span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span></span></span></span>"
+  },
+  "notesHtml": "<h1>Night setback temperature screen</h1>\n<h2>1. Plain description</h2>\n<p>This screen asks whether a zone marked unoccupied stays above a setback-high temperature. The default is20°C. It can point an investigator toward a schedule, sensor, heat source or unexpected load. It does not identify a failed valve, certify comfort or prove wasted energy.</p>\n<h2>2. Why it matters</h2>\n<p>Heating setback is intended to allow a lower temperature when the zone does not need occupied comfort conditions. A persistent warm observation can be useful evidence when heating is expected to back off. Summer weather, solar gain and equipment loads can keep a zone warm without a control fault. Interpret the screen alongside the building's actual intent.</p>\n<h2>3. Applicability and operating conditions</h2>\n<p>Bind temperature and occupancy to the same terminal zone. The pinned Source rule lists VAV, other-zone, heat-pump and baseboard contexts; the observed authority here exercises the VAV context. Its outer operational gate is <code>always</code>: fan-off is not a reason to discard a night observation. Unoccupied truth is an input to the predicate, not proof that every upstream machine is off. This is educational reference screening logic, not commissioned controls.</p>\n<h2>4. Inputs, roles and units</h2>\n<p>The proposed owned card roles are <code>terminal_setback_zone_air_temperature</code> in°C and opaque <code>terminal_setback_occupancy_status</code> in unit1. Celsius is SI under project policy. Their explicit Source columns are <code>zone_air_temperature</code> and <code>occupancy_status</code>; no prefix stripping, station guessing or unit guessing is allowed. The existing VPACC temperature role remains unchanged.</p>\n<p>The Source helper for an absolute temperature parameter returns <code>float(value_c)</code> and ignores frame-unit attributes. It does not convert Kelvin or Fahrenheit. Supply Source-profile observations and <code>setback_hi</code> in°C. The withdrawn Kelvin idea is preserved as unexecuted design history; no Kelvin data transformation, new adapter or math variant is part of this card.</p>\n<h2>5. Governing math</h2>\n<p>Let <code>U</code> be the original unoccupied predicate, <code>T</code> the numerically coerced nonmissing zone temperature and <code>H</code> the resolved setback high. Raw fault is <code>U AND T&gt;H</code>. Equality is not a fault.</p>\n<p>Unoccupied text is trimmed/lowercased and compared with the pinned set: unoccupied, unocc, off, false, night, standby, setback or no. Numeric occupancy at most0.05 also satisfies <code>U</code>. The first present occupancy alias wins, even if a later alias has useful values; the actual public carrier/rename stages remain part of the implementation. No occupancy calendar is silently inferred.</p>\n<h2>6. Original diagrams</h2>\n<p>The equipment figure shows the two own-zone observations and the absence of a fan-proof requirement. The logic figure separates quality handling from the raw predicate. The timing figure shows actual retrospective forward holds at the900-second default. These original SVGs illustrate the rule; the portal does not evaluate them.</p>\n<h2>7. Parameters and configuration</h2>\n<p>Card SI metadata names a20°C setback high and900-second confirmation. The named Source API retains original parameter names: <code>setback_hi=20.0</code> and normalized <code>confirm_min=15.0</code>. Catalog import finalization changes the initially constructed5-minute slider default to the rule's declared15minutes before lookup. There is no pandas300-versus-SQL900 default disagreement.</p>\n<p>An explicit override <code>params_by_rule={&quot;VAV-2&quot;:{&quot;confirm_min&quot;:5.0}}</code> resolves300seconds. It is a new override example, not a repair of the preserved failed default hypothesis. UI slider ranges are not extra Source API clamps. The actual configuration retains source kwargs, including equipment/context, nominal poll seconds, optional weather, operational gates, weather merge and quality flags. Global/canonical SDK routing remains unavailable; the field map is metadata, not a new mandatory binding object.</p>\n<h2>8. Worked fault vector and timing</h2>\n<p>The minimum fault example uses numeric unoccupied occupancy0.0 and21°C at offsets0,300,600,900seconds. Raw flags are all true. Eligible forward holds are300,300,300,0seconds. The true-streak cumulative evidence is300,600,900,900; confirmed flags are false,false,true,true. The flag attached to time600 includes its forward interval to time900. This is retrospective batch evidence, not an alert already known at time600.</p>\n<p>The confirmed duration is300seconds:0.08333…hours, published as0.08hours. Covered duration is900seconds, so fault percentage is33.33. The last confirmed row adds one confirmed sample but no elapsed duration. Status follows confirmed sample count, so do not infer status from rounded hours alone.</p>\n<h2>9. Missing values, gaps and quality</h2>\n<p>An absent or entirely-null required temperature/occupancy role produces the Source missing-role skip; the fact that occupancy also appears in optional metadata does not make it optional. A bound null cell is different. In the missing vector, null occupancy and null temperature each make raw false and break the true streak.</p>\n<p>Only a positive forward interval at most3600seconds contributes time. A3601-second gap contributes zero and resets the following row's streak. The final observation always has zero future hold. Nominal poll seconds do not replace actual datetime intervals.</p>\n<p>Quality is assessed in both branches. With <code>apply_quality=True</code>, the Source status quality vocabulary does not accept the raw predicate's <code>night</code> or <code>occupied</code> spellings. With qualityFalse, those raw labels remain available to the predicate, but their NON_NUMERIC quality reasons and confidence remain in the result. The seven minimum vectors use Source-admitted numeric occupancy with qualityTrue. Raw-label qualityFalse and the five-minute override are supplemental; do not rewrite their quality metadata to look like the numeric branch.</p>\n<h2>10. Investigation and false positives</h2>\n<p>Check occupancy meaning, schedule intent, sensor placement/reference and zone association first. Inspect trend chronology and both raw and confirmed masks. Then inspect heat delivery, internal loads and outdoor conditions before inferring a stuck device. Do not tune a threshold simply to remove an unexplained alert, and do not treat a PASS with missing evidence as a proof of healthy operation.</p>\n<h2>11. Variants and output interpretation</h2>\n<p>Pandas and SQL both default to900seconds. Their output contracts differ: Source pandas publishes status, counts, metrics, quality, notes, fingerprint and evidence with rounded hours/percentage; SQL publishes aggregate values with unrounded hours and NULL percentage at zero covered time. Timestamp ordering, numeric parsing and broader provider domains need their own authorities. No equality tolerance or default harmonization hides these distinctions.</p>\n<p>The native named path must return its actual <code>TerminalSetbackResult</code>, with a separate16-field <code>to_dict()</code>. Actual raw/confirmed/plot Series and index/provider/dtype/scalar bits remain observable. Source class labels in the oracle are historical facts, not names to forge on native classes. String/object occupancy plots must not be forced into an unrelated float display policy.</p>\n<h2>12. Provenance and licence</h2>\n<p>Code basis is Open-FDD commit16b34032255f76fc4ff527c094c1b63f6f7085bd: cookbook predicate/occupancy/catalog-finalization, runner and base confirmation/publication owners. Source code is MIT-attributed. This prose and the three SVGs are original project teaching material under repository terms; no licensed standard clauses, tables or figures are copied.</p>\n<p>Complete expectations come from independently reviewed original observations: one retained healthy900 prefix plus14 new corrected observations. The first campaign failed only its mistaken300-second hand assertion; it was not relabeled passing and its healthy call was never replayed. Requests, full16 outputs and typed sidecars remain byte-exact to the accepted15-case authority. Separate direct-C raw-only hand examples support teaching without inventing complete canonical outputs.</p>\n<h2>13. Implementations and availability</h2>\n<p>All default/global language capabilities remain not_implemented, and the named Source profile is also declared not_implemented in this proposal. The public subpackage design is <code>open_building_analytics.terminal_setback.evaluate_terminal_setback</code>; it is not a private evaluator or a top-level SDK bypass. A later coherent handwritten source/physical manifest may propose implemented/unverified named availability. Only actual maintained artifacts and native public comparisons can establish qualification. Original oracle passes alone establish neither native execution nor report credit.</p>\n<p>Shared registry/schema/role admission, physical ownership and current report freshness remain held. This card does not modify the Zone kernels, bless a changed global SDK or restamp Zone27. Other languages, arbitrary frame/provider/numeric domains, packaging and release actions remain separate work.</p>\n<h2>14. Vectors and reproducibility</h2>\n<p><code>vectors/</code> contains exactly seven minimum numeric/default-quality Source examples: healthy, fault, boundary, missing, gap, gate_off and irregular. <code>supplemental-source-vectors/</code> contains the retained healthy/raw-label branch, the six other raw-label examples and explicit five-minute override. The vector map preserves which result belongs to each epoch;15 logical examples are not one passing15-case process.</p>\n<p>Each Source request and expected file is an exact accepted authority copy, including full16 and actual typed raw/confirmed/plot/index sidecars. No dummy CSV is manufactured. The seven <code>canonical-raw-hand/</code> files are independently authored direct-C predicate examples only; their complete temporal and output expectations are absent, not silently borrowed. They do not introduce a unit adapter or native qualification. Future public qualification must freeze the actual source/runtime/constructor/commands and compare whole results before making an availability claim.</p>\n",
+  "codeHtml": {},
+  "codeAssets": {},
+  "presentationDigest": "add50b5046402f31df212f4f97e4441d0724d01edcdf930f0aca05936191ab7c"
+}

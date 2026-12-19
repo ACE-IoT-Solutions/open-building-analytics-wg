@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def main() -> int:
     paths: list[str] = []
+    paths.extend(["packages/python/hatch_build.py", "packages/python/terminal_setback_bundle.py"])
     for folder in (
         "packages/python/src/open_building_analytics",
         "packages/sql/harness",
@@ -36,6 +37,12 @@ def main() -> int:
             # evidence, not maintained Python. Active zone modules remain checked.
             if relative.is_relative_to(
                 "packages/python/src/open_building_analytics/zone_comfort/bundle"
+            ):
+                continue
+            # Exact owned terminal-setback bundle mirrors source/evidence verbatim.
+            # Active19 native modules,4 conformance modules and build helper stay checked.
+            if relative.is_relative_to(
+                "packages/python/src/open_building_analytics/terminal_setback/bundle"
             ):
                 continue
             if "legacy" not in relative.parts:

@@ -15,7 +15,18 @@ defineProps<{ rule: Rule; highlighted: string }>();
 </script>
 <template>
   <section
-    v-if="'zoneComfort' in rule.pipeline"
+    v-if="rule.terminalSetbackPresentation"
+    aria-label="Own-zone terminal setback context"
+  >
+    <p>{{ rule.terminalSetbackPresentation.readiness }}</p>
+    <p>
+      Use temperature and occupancy observations from the same zone, with their
+      declared units, timestamps and occupancy meaning. The Python API retains
+      its original column and parameter names.
+    </p>
+  </section>
+  <section
+    v-else-if="'zoneComfort' in rule.pipeline"
     aria-label="Commissioned zone comfort context"
   >
     <p>{{ rule.zoneComfortPresentation?.readiness }}</p>

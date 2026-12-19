@@ -1,0 +1,41 @@
+{
+  "state": "PROPOSED_EXPLICIT_MAPPING_NO_RUNTIME_RESOLVER_OR_PREFIX_STRIPPING",
+  "roles": [
+    {
+      "canonicalRole": "terminal_setback_zone_air_temperature",
+      "canonicalUnit": "°C",
+      "SourceColumn": "zone_air_temperature",
+      "SourceUnit": "°C",
+      "valueTransformation": "identity; source parameter helper returns float(value_c) without consulting attrs"
+    },
+    {
+      "canonicalRole": "terminal_setback_occupancy_status",
+      "canonicalUnit": "1",
+      "SourceColumn": "occupancy_status",
+      "SourceUnit": "1",
+      "valueTransformation": "identity opaque observation; retain actual scalar kind"
+    }
+  ],
+  "requestToPublicAPI": {
+    "ruleId": "evaluate_terminal_setback(rule_id): accepts VAV-2 or openfdd.vav-2; result retains VAV-2",
+    "prospectiveProfileId": "Routing metadata only; never forwarded as scientific kwarg",
+    "clock": "Explicit retained constructor np.asarray(int64 ticks).view(datetime64[s]); pd.DatetimeIndex(...,tz=UTC); public API takes actual frame, no caller-precomputed science",
+    "columnsAndDtypes": "Actual ordered pd.Series(dtype=float64/object,index=constructed index) into DataFrame; attributes copied unchanged",
+    "scope.equipmentId": "equipment_id",
+    "scope.equipmentKind": "equipment_kind",
+    "scope.equipmentType": "equipment_type",
+    "pollSeconds": "poll_seconds",
+    "sourceParameters": "params_by_rule={VAV-2: sourceParameters}",
+    "context.requireOperationalGates": "require_operational_gates",
+    "context.applyQuality": "apply_quality",
+    "context.skipWeatherMerge": "skip_weather_merge",
+    "weather": "None in this observed cohort; broader actual argument retained by public API",
+    "site/building": "Original defaults: kwargs omitted in observations, never manufacture caller overrides"
+  },
+  "outputs": {
+    "Source16": "Separate actual native TerminalSetbackResult.to_dict(), same16field names; expected Source body exact",
+    "raw/confirmed/plots/index": "Actual native Series/index dtype/name/unit/provider/storage and scalar bits; no Source class spoof or Zone float-cast display policy",
+    "callerClock": "Descriptor provenance only, distinct from actual series index storage"
+  },
+  "bindingPolicy": "Metadata fieldmap does not add a mandatory binding object or rename caller DataFrame columns in the public Source API."
+}
