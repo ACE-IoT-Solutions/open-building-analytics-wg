@@ -1,0 +1,1 @@
+The lower limit is0; -0 is numerically equal, never outside. Original pandas float64 plot data preserves input sign; SQL typed ingress must retain8000000000000000 (calibration separately). No assertion is made about arbitrary MAX/mean zero-tie signs; SQL NUMERIC aggregate zero has no negative sign.

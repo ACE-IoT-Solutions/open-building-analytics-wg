@@ -1,0 +1,9 @@
+# Original sensor reference first qualification
+
+Pinned Open-FDD 16b34032 reference only: 44 complete pandas envelopes (43 original calls and one empty batch), 42 original PostgreSQL five-column aggregates, and two explicitly unexecuted prospective SQL wire guards. All comparisons passed. Native OBA ports, CSV ingress, installed/default admission and reports remain unqualified.
+
+The complete original RuleResult body has **16 keys**. Earlier source proposals and the sealed original archive mistakenly said 17; the enumerated keys and actual/expected comparisons were complete. COUNT-CORRECTION.json records this documentation correction separately without changing any original payload, expected, log or archive.
+
+[Portable receipt](portable-receipt.json) pins the external 42,674,381-byte archive, f3d7a03ad63919d9684ef89f5ef39a7868bd62f403c5b58fbb83d75084fde751, under `/tmp/oba-openfdd-sensor-reference-portable-first-20261217`. Its 4,641 payload members include 4,639 regular files and two authentic safe internal role symlinks, each targeting `../../roles/openfdd-roles.json`. All member bytes/modes/targets were reread. The archive retains initial135/corrected136 original source, authenticated dependencies, actual used runtime binaries, 43 trusted original-object pickles, full native NUMERIC/OIDs, first setup failures and stopped-owned-PG custody. Never load untrusted pickle data.
+
+The author saved-only qualification receipt is custody checking, not independent peer proof. Original hand-hour tolerance 1e-12h is unchanged; other fields retain exact kinds/binary64. First missing dynamic-import and PostgreSQL locale-observer failures occurred before scientific calls and are retained. Original28 partial projections remain exact. Educational screening only, not commissioned controls or field fault labels.

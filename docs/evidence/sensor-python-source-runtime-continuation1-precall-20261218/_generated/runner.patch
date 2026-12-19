@@ -1,0 +1,46 @@
+--- reviewed678/run_reviewed.py
++++ remaining626/run_reviewed.py
+@@ -90,7 +90,7 @@
+     parser.add_argument("--go", required=True)
+     parser.add_argument("--launch-sha256", required=True)
+     args = parser.parse_args()
+-    assert args.go == "ROOT_REVIEWED_SOURCE_RUNTIME_678"
++    assert args.go == "ROOT_REVIEWED_SOURCE_RUNTIME_REMAINING626"
+     assert pin(PLAN)["sha256"] == args.launch_sha256
+     plan = load(PLAN)
+     assert pin(Path(__file__))["sha256"] == plan["launcherSha256"]
+@@ -118,7 +118,7 @@
+                 child = subprocess.Popen(
+                     phase["argv"],
+                     env=plan["environment"],
+-                    cwd=HERE,
++                    cwd=Path(plan["actorCwd"]),
+                     stdout=stdout,
+                     stderr=stderr,
+                 )
+@@ -142,16 +142,19 @@
+         (output / "progress.json").write_text(
+             json.dumps({"completedRequests": completed, "lastPhase": phase["id"]}) + "\n"
+         )
+-    assert completed == 678
++    assert completed == 626
+     (output / "complete.json").write_text(
+         json.dumps(
+             {
+                 "completedRequests": completed,
+-                "publicFacadeCalls": 646,
+-                "durationHelperCalls": 8,
+-                "durationObservations": 160,
+-                "clockConstructorRequests": 24,
+-                "clockDiscoveryObservations": 9,
++                "publicFacadeCalls": 626,
++                "durationHelperCalls": 0,
++                "clockConstructorRequests": 0,
++                "priorPhysicalRequests": 52,
++                "cumulativePhysicalRequests": 678,
++                "priorClockStructuredObservations": 23,
++                "priorClockRawLibraryExceptions": 1,
++                "priorClockPhaseComplete": False,
+                 "originalSourceOracleCalls": 0,
+                 "canonicalAdmission": False,
+                 "currentRoot97Verification": False,

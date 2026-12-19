@@ -1,0 +1,1 @@
+Resolved proof missing is not OFF: original pandas explicitly skips with no_run_proof; SQL emits NULL fault/0 covered. Source fingerprint exists because params resolved before this skip; no fallback to unrelated status is invented.

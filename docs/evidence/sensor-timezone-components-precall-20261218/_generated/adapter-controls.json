@@ -1,0 +1,315 @@
+{
+  "status": "PRECALL_UNEXECUTED_ADAPTER_COMPONENTS_ONLY",
+  "sourceDataNy": {
+    "sha256": "e9ed07d7bee0c76a9d442d091ef1f01668fee7c4f26014c0a868b19fe6c18a95",
+    "firstStandardOffsetSeconds": -17762,
+    "firstTypeAbbreviationOffset": 0,
+    "firstTransitionUtcSeconds": -2147483648,
+    "posixTail": "EST5EDT,M3.2.0,M11.1.0",
+    "headerCounts": [
+      6,
+      6,
+      0,
+      236,
+      6,
+      20
+    ],
+    "unusedCounts": {
+      "ut": 6,
+      "st": 6,
+      "leaps": 0,
+      "types": 6,
+      "chars": 20
+    }
+  },
+  "cases": [
+    {
+      "id": "named-LMT1800",
+      "sourceTimezone": "America/New_York",
+      "unit": "ns",
+      "ticks": [
+        "-5364662400000000000"
+      ],
+      "adapter": "named",
+      "key": "America/New_York",
+      "expected": {
+        "utcTicks": [
+          "-5364644638000000000"
+        ],
+        "basis": "Owned NY TZif first non-DST type LMT before first transition; full-second offset, no minute rounding",
+        "callerKeyPreserved": true
+      }
+    },
+    {
+      "id": "named-alias-LMT1800",
+      "sourceTimezone": "US/Eastern",
+      "unit": "ns",
+      "ticks": [
+        "-5364662400000000000"
+      ],
+      "adapter": "named",
+      "key": "US/Eastern",
+      "expected": {
+        "utcTicks": [
+          "-5364644638000000000"
+        ],
+        "basis": "Owned NY TZif first non-DST type LMT before first transition; full-second offset, no minute rounding",
+        "callerKeyPreserved": true
+      }
+    },
+    {
+      "id": "named-1800-s",
+      "sourceTimezone": "America/New_York",
+      "unit": "s",
+      "ticks": [
+        "-5364662400"
+      ],
+      "adapter": "named",
+      "key": "America/New_York",
+      "sourceDisplayFilename": "/usr/share/zoneinfo/America/New_York",
+      "expected": {
+        "utcTicks": [
+          "-5364644638"
+        ],
+        "basis": "LMT first type"
+      }
+    },
+    {
+      "id": "dateutil_file-1800-s",
+      "sourceTimezone": "dateutil/America/New_York",
+      "unit": "s",
+      "ticks": [
+        "-5364662400"
+      ],
+      "adapter": "dateutil_file",
+      "key": "America/New_York",
+      "sourceDisplayFilename": "/usr/share/zoneinfo/America/New_York",
+      "expected": {
+        "utcTicks": [
+          "-5364644638"
+        ],
+        "basis": "LMT first type"
+      }
+    },
+    {
+      "id": "named-2040-s",
+      "sourceTimezone": "America/New_York",
+      "unit": "s",
+      "ticks": [
+        "2224713600"
+      ],
+      "adapter": "named",
+      "key": "America/New_York",
+      "sourceDisplayFilename": "/usr/share/zoneinfo/America/New_York",
+      "expected": {
+        "utcTicks": [
+          "2224728000"
+        ],
+        "basis": "Owned POSIX tail EST5EDT; July inside second-Sunday-March/first-Sunday-November daylight interval"
+      }
+    },
+    {
+      "id": "dateutil_file-2040-s",
+      "sourceTimezone": "dateutil/America/New_York",
+      "unit": "s",
+      "ticks": [
+        "2224713600"
+      ],
+      "adapter": "dateutil_file",
+      "key": "America/New_York",
+      "sourceDisplayFilename": "/usr/share/zoneinfo/America/New_York",
+      "expected": {
+        "utcTicks": [
+          "2224728000"
+        ],
+        "basis": "Owned POSIX tail EST5EDT; July inside second-Sunday-March/first-Sunday-November daylight interval"
+      }
+    },
+    {
+      "id": "UTC-unit-s",
+      "sourceTimezone": "UTC",
+      "unit": "s",
+      "ticks": [
+        "1767225600"
+      ],
+      "adapter": "utc",
+      "expected": {
+        "utcTicks": [
+          "1767225600"
+        ],
+        "unit": "s"
+      }
+    },
+    {
+      "id": "UTC-unit-ms",
+      "sourceTimezone": "UTC",
+      "unit": "ms",
+      "ticks": [
+        "1767225600000"
+      ],
+      "adapter": "utc",
+      "expected": {
+        "utcTicks": [
+          "1767225600000"
+        ],
+        "unit": "ms"
+      }
+    },
+    {
+      "id": "UTC-unit-us",
+      "sourceTimezone": "UTC",
+      "unit": "us",
+      "ticks": [
+        "1767225600000000"
+      ],
+      "adapter": "utc",
+      "expected": {
+        "utcTicks": [
+          "1767225600000000"
+        ],
+        "unit": "us"
+      }
+    },
+    {
+      "id": "UTC-unit-ns",
+      "sourceTimezone": "UTC",
+      "unit": "ns",
+      "ticks": [
+        "1767225600000000000"
+      ],
+      "adapter": "utc",
+      "expected": {
+        "utcTicks": [
+          "1767225600000000000"
+        ],
+        "unit": "ns"
+      }
+    },
+    {
+      "id": "UTC-ns-NaT-and-bounds",
+      "sourceTimezone": "UTC",
+      "unit": "ns",
+      "ticks": [
+        "-9223372036854775808",
+        "-9223372036854775807",
+        "9223372036854775807"
+      ],
+      "adapter": "utc",
+      "expected": {
+        "utcTicks": [
+          "-9223372036854775808",
+          "-9223372036854775807",
+          "9223372036854775807"
+        ],
+        "isNaT": [
+          true,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "id": "UTC-s-years1-9999",
+      "sourceTimezone": "UTC",
+      "unit": "s",
+      "ticks": [
+        "-62135596800",
+        "253402300799"
+      ],
+      "adapter": "utc",
+      "expected": {
+        "utcTicks": [
+          "-62135596800",
+          "253402300799"
+        ],
+        "unit": "s"
+      }
+    }
+  ],
+  "sourceGrammarDiscovery": [
+    {
+      "id": "grammar-0",
+      "sourceTimezone": "utc",
+      "unit": "ns",
+      "ticks": [
+        "1767225600000000000"
+      ],
+      "expectedAcceptance": "UNVERIFIED_DISCOVERY_NOT_PASS"
+    },
+    {
+      "id": "grammar-1",
+      "sourceTimezone": "Z",
+      "unit": "ns",
+      "ticks": [
+        "1767225600000000000"
+      ],
+      "expectedAcceptance": "UNVERIFIED_DISCOVERY_NOT_PASS"
+    },
+    {
+      "id": "grammar-2",
+      "sourceTimezone": "+05:30",
+      "unit": "ns",
+      "ticks": [
+        "1767225600000000000"
+      ],
+      "expectedAcceptance": "UNVERIFIED_DISCOVERY_NOT_PASS"
+    },
+    {
+      "id": "grammar-3",
+      "sourceTimezone": "+0530",
+      "unit": "ns",
+      "ticks": [
+        "1767225600000000000"
+      ],
+      "expectedAcceptance": "UNVERIFIED_DISCOVERY_NOT_PASS"
+    },
+    {
+      "id": "grammar-4",
+      "sourceTimezone": "UTC+5",
+      "unit": "ns",
+      "ticks": [
+        "1767225600000000000"
+      ],
+      "expectedAcceptance": "UNVERIFIED_DISCOVERY_NOT_PASS"
+    },
+    {
+      "id": "grammar-5",
+      "sourceTimezone": "GMT+05:30",
+      "unit": "ns",
+      "ticks": [
+        "1767225600000000000"
+      ],
+      "expectedAcceptance": "UNVERIFIED_DISCOVERY_NOT_PASS"
+    },
+    {
+      "id": "grammar-6",
+      "sourceTimezone": "UTC-00:00",
+      "unit": "ns",
+      "ticks": [
+        "1767225600000000000"
+      ],
+      "expectedAcceptance": "UNVERIFIED_DISCOVERY_NOT_PASS"
+    },
+    {
+      "id": "grammar-7",
+      "sourceTimezone": "dateutil/UTC0",
+      "unit": "ns",
+      "ticks": [
+        "1767225600000000000"
+      ],
+      "expectedAcceptance": "UNVERIFIED_DISCOVERY_NOT_PASS"
+    },
+    {
+      "id": "grammar-8",
+      "sourceTimezone": "dateutil/EST5EDT,M3.2.0,M11.1.0",
+      "unit": "ns",
+      "ticks": [
+        "1767225600000000000"
+      ],
+      "expectedAcceptance": "UNVERIFIED_DISCOVERY_NOT_PASS"
+    }
+  ],
+  "existingTenSourceObservationsReusableWithoutReplay": true,
+  "fullStringParserClaim": false,
+  "detectorCalls": 0
+}

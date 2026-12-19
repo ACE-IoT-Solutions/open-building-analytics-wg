@@ -1,0 +1,212 @@
+{
+  "status": "PREDECLARED_UNEXECUTED_COMPONENT_ONLY",
+  "scope": "Naive local storage\u2192actual UTC and provider metadata only; no FDD expected",
+  "cases": [
+    {
+      "id": "UTC-normal",
+      "index": {
+        "kind": "datetime",
+        "unit": "ns",
+        "timezone": "UTC",
+        "ticks": [
+          "1767225600000000000"
+        ]
+      },
+      "expectedSemantic": {
+        "acceptanceAuthority": "known-IANA-data",
+        "offsetSeconds": 0,
+        "utcTicksIfAccepted": [
+          "1767225600000000000"
+        ],
+        "callerTimezoneSpelling": "UTC"
+      },
+      "providerClassNameOrDtypeAsserted": false,
+      "scientificResultAsserted": false
+    },
+    {
+      "id": "NY-winter-existing124",
+      "index": {
+        "kind": "datetime",
+        "unit": "ns",
+        "timezone": "America/New_York",
+        "ticks": [
+          "1767225600000000000"
+        ]
+      },
+      "expectedSemantic": {
+        "acceptanceAuthority": "known-IANA-data",
+        "offsetSeconds": -18000,
+        "utcTicksIfAccepted": [
+          "1767243600000000000"
+        ],
+        "callerTimezoneSpelling": "America/New_York"
+      },
+      "providerClassNameOrDtypeAsserted": false,
+      "scientificResultAsserted": false
+    },
+    {
+      "id": "NY-summer",
+      "index": {
+        "kind": "datetime",
+        "unit": "ns",
+        "timezone": "America/New_York",
+        "ticks": [
+          "1782864000000000000"
+        ]
+      },
+      "expectedSemantic": {
+        "acceptanceAuthority": "known-IANA-data",
+        "offsetSeconds": -14400,
+        "utcTicksIfAccepted": [
+          "1782878400000000000"
+        ],
+        "callerTimezoneSpelling": "America/New_York"
+      },
+      "providerClassNameOrDtypeAsserted": false,
+      "scientificResultAsserted": false
+    },
+    {
+      "id": "US-Eastern-alias",
+      "index": {
+        "kind": "datetime",
+        "unit": "ns",
+        "timezone": "US/Eastern",
+        "ticks": [
+          "1767225600000000000"
+        ]
+      },
+      "expectedSemantic": {
+        "acceptanceAuthority": "known-IANA-data",
+        "offsetSeconds": -18000,
+        "utcTicksIfAccepted": [
+          "1767243600000000000"
+        ],
+        "callerTimezoneSpelling": "US/Eastern"
+      },
+      "providerClassNameOrDtypeAsserted": false,
+      "scientificResultAsserted": false
+    },
+    {
+      "id": "Etc-UTC-alias",
+      "index": {
+        "kind": "datetime",
+        "unit": "ns",
+        "timezone": "Etc/UTC",
+        "ticks": [
+          "1767225600000000000"
+        ]
+      },
+      "expectedSemantic": {
+        "acceptanceAuthority": "known-IANA-data",
+        "offsetSeconds": 0,
+        "utcTicksIfAccepted": [
+          "1767225600000000000"
+        ],
+        "callerTimezoneSpelling": "Etc/UTC"
+      },
+      "providerClassNameOrDtypeAsserted": false,
+      "scientificResultAsserted": false
+    },
+    {
+      "id": "Etc-GMT-plus5-sign",
+      "index": {
+        "kind": "datetime",
+        "unit": "ns",
+        "timezone": "Etc/GMT+5",
+        "ticks": [
+          "1767225600000000000"
+        ]
+      },
+      "expectedSemantic": {
+        "acceptanceAuthority": "known-IANA-data",
+        "offsetSeconds": -18000,
+        "utcTicksIfAccepted": [
+          "1767243600000000000"
+        ],
+        "callerTimezoneSpelling": "Etc/GMT+5"
+      },
+      "providerClassNameOrDtypeAsserted": false,
+      "scientificResultAsserted": false
+    },
+    {
+      "id": "dateutil-NY-discovery",
+      "index": {
+        "kind": "datetime",
+        "unit": "ns",
+        "timezone": "dateutil/America/New_York",
+        "ticks": [
+          "1767225600000000000"
+        ]
+      },
+      "expectedSemantic": {
+        "acceptanceAuthority": "source-domain-discovery; acceptance unverified",
+        "offsetSeconds": -18000,
+        "utcTicksIfAccepted": [
+          "1767243600000000000"
+        ],
+        "callerTimezoneSpelling": "dateutil/America/New_York"
+      },
+      "providerClassNameOrDtypeAsserted": false,
+      "scientificResultAsserted": false
+    },
+    {
+      "id": "fixedoffset-plus0530-discovery",
+      "index": {
+        "kind": "datetime",
+        "unit": "ns",
+        "timezone": "UTC+05:30",
+        "ticks": [
+          "1767225600000000000"
+        ]
+      },
+      "expectedSemantic": {
+        "acceptanceAuthority": "source-domain-discovery; acceptance unverified",
+        "offsetSeconds": 19800,
+        "utcTicksIfAccepted": [
+          "1767205800000000000"
+        ],
+        "callerTimezoneSpelling": "UTC+05:30"
+      },
+      "providerClassNameOrDtypeAsserted": false,
+      "scientificResultAsserted": false
+    },
+    {
+      "id": "NY-fall-ambiguous",
+      "index": {
+        "kind": "datetime",
+        "unit": "ns",
+        "timezone": "America/New_York",
+        "ticks": [
+          "1793496600000000000"
+        ]
+      },
+      "expectedSemantic": {
+        "classification": "ambiguous-refusal",
+        "utcAlternatives": [
+          "1793511000000000000",
+          "1793514600000000000"
+        ],
+        "basis": "2026 first Sunday November repeated01:00 hour; default ambiguous=raise, no chosen fold"
+      },
+      "exceptionClassOrMessageAsserted": false,
+      "scientificResultAsserted": false
+    },
+    {
+      "id": "NY-spring-nonexistent",
+      "index": {
+        "kind": "datetime",
+        "unit": "ns",
+        "timezone": "America/New_York",
+        "ticks": [
+          "1772937000000000000"
+        ]
+      },
+      "expectedSemantic": {
+        "classification": "nonexistent-refusal",
+        "basis": "2026 second Sunday March skipped02:00 hour; default nonexistent=raise, no shift"
+      },
+      "exceptionClassOrMessageAsserted": false,
+      "scientificResultAsserted": false
+    }
+  ]
+}

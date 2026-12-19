@@ -1,0 +1,1 @@
+Owned public batch has zero frames and SQL has zero relation rows: empty complete result lists. Default native availability still precedes touching the batch, so this is not credit for an unavailable implementation.

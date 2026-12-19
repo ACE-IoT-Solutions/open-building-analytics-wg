@@ -115,6 +115,13 @@ TERMINAL_LITERAL_REGISTRY = (
 )
 TERMINAL_LITERAL_REGISTRY_SHA = "fea575d9003a2125d48a65057ba0c8f62a55e2df49d8d3272d68bc4b6bb8d015"
 
+# Preserve the incoming branch's upstream role data and machine-written archive
+# inventory byte-for-byte. These exact files are data, not authored source.
+SENSOR_LITERAL_FILES = {
+    "packages/python/src/open_building_analytics/sensor_sweeps/_source/openfdd-roles.json": "45938c32adaaa019bdfe59f7c658985327c80f36be570426a00314a9437977f4",
+    "docs/evidence/openfdd-sensor-reference-first-20261217/portable-MANIFEST.json": "5e8416f7efc87e88e11b23d2be7593d654fba2ae7afbc5dbb0b4c1f4f480c54f",
+}
+
 
 def terminal_literal_hashes() -> dict[str, str]:
     body = (ROOT / TERMINAL_LITERAL_REGISTRY).read_bytes()
@@ -192,6 +199,11 @@ def main() -> int:
             or generated_cw_metadata(path, relative)
             or generated_zone_literal(path, relative, zone_literals)
             or generated_zone_literal(path, relative, terminal_literals)
+            or (
+                relative.as_posix() in SENSOR_LITERAL_FILES
+                and hashlib.sha256(path.read_bytes()).hexdigest()
+                == SENSOR_LITERAL_FILES[relative.as_posix()]
+            )
             # Byte-exact copy of this one 527-line independent CHW request. The
             # closed CHW validator pins it to the original public projection; the
             # Rust synchronizer checks the exact standalone mirror bytes.

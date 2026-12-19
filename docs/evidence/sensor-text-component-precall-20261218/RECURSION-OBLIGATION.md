@@ -1,0 +1,15 @@
+# Representation recursion remains unresolved
+
+This is source-only provenance, not a recursion observation or depth qualification. Native text.py7dec remains unchanged. No new depth cap, refusal, process recursion/integer setter or transient-copy design was applied.
+
+The retained CPython3.13.14 source tag is commitfd17997c3866d61e0e7bd8201b1d8f35b40a40bd. Copied gzip witnesses/index are under `_generated/recursion-source`; original pins are in the Rust peer's repr-precall source index. Raw listobject.c SHAeb2b3c6c0f8f48f05f300f795ad00a7687b8334d1432a2f69426fb964fca6db9 and dictobject.c SHAd1adea8795ee3154297dc65b17bab060b5cac2c07f68b7a8f147f979f2788259 were rechecked by decompression only.
+
+`list_repr_impl` around585–638 and `dict_repr_lock_held` around3263–3345 use Py_ReprEnter/Py_ReprLeave to handle recursive container identity and call PyObject_Repr(item/key/value) inside C traversal loops. The new helper instead nests Python source_repr calls and generator/join frames. Matching shallow punctuation, order, quoting and cycle-marker spelling does not prove matching traversal/recursion resource accounting. Objects/object.c and the full PyObject_Repr recursion-helper source are not present in this retained packet; the exact caller guard/threshold cannot be established from these two container files alone. No missing source body is inferred from a version string.
+
+The Python facade's lexical scanner explicitly bounds raw containers127 before json.loads. That is a prospective wire resource policy, not a proof about the whole original native-frame/scientific domain or the Python stack depth at entry. A valid shallow wire invocation can already have a nontrivial caller stack. The new helper's additional frames can therefore not be dismissed merely by comparing127 to an assumed default recursion limit. No assertion of full-depth equivalence is made.
+
+Reachable str/repr sites include nested equipment/unit/site/building/series metadata and static limit-error values. The separate owned json_text fingerprint/export renderer is also recursively implemented; its previously accepted19 shallow primitive controls do not qualify deep traversal versus the original default JSON encoder. Preexisting evidence.safe recursion does not prove that all other representation paths share the same reachable stack bounds.
+
+A transient representation-only container copy with owned integer repr might retain more builtin traversal behavior, but allocation, alias/cycle identity, dict order/key equality, scalar subclass semantics, leaf call frames and the exact source recursion checks all require review. It is only an alternative under investigation; no such design was adopted. Arbitrary host objects are not added to the plain-JSON carrier promise.
+
+This packet's nine direct text-owner controls have only their original shallow literal structures; two auxiliary compositions test spelling only, and two wire/carrier records stay held. Even if those later pass, depth parity and wider scientific/clock/runtime ownership remain open. No replacement expected values or artificial failing/healthy outcomes have been generated.

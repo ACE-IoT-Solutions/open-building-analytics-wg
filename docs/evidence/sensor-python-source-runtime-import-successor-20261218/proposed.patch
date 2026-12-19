@@ -1,0 +1,76 @@
+--- original91dd/preflight_runtime.py
++++ successor/preflight_runtime.py
+@@ -10,7 +10,8 @@
+ import warnings
+ 
+ 
+-HERE = Path(__file__).parent
++SUCCESSOR = Path(__file__).parent
++HERE = SUCCESSOR.parent / "sensor-python-source-runtime-prototype-20261218"
+ TARGET = Path("/tmp/oba-sensor-native-source-runtime-prototype-first-20261218")
+ 
+ 
+@@ -39,7 +40,7 @@
+     assert "zoneinfo" not in sys.modules
+     dependencies = TARGET / "dependencies"
+     data = TARGET / "owned-tzif"
+-    out = TARGET / "import-preflight-first"
++    out = TARGET / "import-preflight-environment-corrected1"
+     out.mkdir(exist_ok=False)
+     expected = json.loads((HERE / "_generated/runtime-MANIFEST.json").read_bytes())
+     before = ledger(dependencies)
+@@ -59,8 +60,12 @@
+     assert data_before == expected_data
+     plan = json.loads((HERE / "_generated/construction-before.json").read_bytes())
+     assert (
++        hashlib.sha256((HERE / "preflight_runtime.py").read_bytes()).hexdigest()
++        == plan["metadataPreflightSourceSha256"]
++    )
++    assert (
+         hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+-        == plan["metadataPreflightSourceSha256"]
++        == json.loads((SUCCESSOR / "import-before.json").read_bytes())["sourceSha256"]
+     )
+     for name, expected_input in plan["inputs"].items():
+         body = Path(name).read_bytes()
+@@ -81,8 +86,29 @@
+     )
+     (out / "sdk-before.json").write_text(json.dumps(sdk_before, indent=2) + "\n")
+     expected_environment = plan["environmentForLaterFreshProcesses"]
++    startup_environment = {
++        "expectedKeysActualValues": {name: os.environ.get(name) for name in expected_environment},
++        "unexpectedKeyNamesOnly": sorted(set(os.environ) - set(expected_environment)),
++        "unexpectedValuesMetadataOnly": {
++            name: {
++                "bytes": len(os.fsencode(os.environ[name])),
++                "sha256": hashlib.sha256(os.fsencode(os.environ[name])).hexdigest(),
++            }
++            for name in sorted(set(os.environ) - set(expected_environment))
++        },
++        "flags": repr(sys.flags),
++        "executable": sys.executable,
++    }
++    (out / "environment-before-assertions.json").write_text(
++        json.dumps(startup_environment, indent=2) + "\n"
++    )
+     assert all(os.environ.get(name) == value for name, value in expected_environment.items())
+-    assert set(os.environ) - set(expected_environment) <= {"LC_CTYPE"}
++    assert set(os.environ) - set(expected_environment) <= {"LC_CTYPE", "__CF_USER_TEXT_ENCODING"}
++    if "__CF_USER_TEXT_ENCODING" in os.environ:
++        assert startup_environment["unexpectedValuesMetadataOnly"]["__CF_USER_TEXT_ENCODING"] == {
++            "bytes": 13,
++            "sha256": "bfea86ae0b123713ac5b1af20b2dd4ead4f0bb81822ed654e80347e6fa420f3b",
++        }
+     assert os.environ.get("LC_CTYPE", "C") in {"C", "UTF-8", "C.UTF-8"}
+     assert "PYTHONPATH" not in os.environ and "PYTHONHOME" not in os.environ
+     sys.path[:0] = [str(TARGET / "site-default"), str(dependencies)]
+@@ -140,7 +166,8 @@
+             "python": sys.version,
+             "executable": sys.executable,
+             "sysPath": list(sys.path),
+-            "cleanEnvironment": dict(os.environ),
++            "cleanEnvironment": {name: os.environ.get(name) for name in expected_environment},
++            "startupEnvironmentMetadata": startup_environment,
+             "warnings": [],
+         }
+     metadata["warnings"] = [

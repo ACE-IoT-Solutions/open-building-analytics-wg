@@ -1,0 +1,1 @@
+Present infinity is explicitly a hard range fault in pandas; original json_safe maps nonfinite plot/statistics to null without changing fault masks/duration. PostgreSQL typed infinity compares outside the finite range too. Full durations remain finite; no blanket nonfinite-to-missing preprocessing.

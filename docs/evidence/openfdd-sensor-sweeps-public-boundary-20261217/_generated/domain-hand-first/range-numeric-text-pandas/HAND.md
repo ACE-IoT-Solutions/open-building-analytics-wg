@@ -1,0 +1,1 @@
+Original pandas object numeric text is coerced only by original science; raw plot strings remain strings. SQL request independently uses the already-typed DOUBLE80 source relation. This is a pair of explicit source representations, not a claim that SQL accepts arbitrary string cells as DOUBLE wire values.

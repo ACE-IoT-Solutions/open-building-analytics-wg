@@ -1,0 +1,289 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": [
+        "profileId",
+        "policyId",
+        "results"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "profileId": {
+          "enum": [
+            "openfdd-sv-range-pandas-16b34032-v1",
+            "openfdd-sv-flatline-pandas-16b34032-v1",
+            "openfdd-sv-spike-pandas-16b34032-v1",
+            "openfdd-sv-stale-pandas-16b34032-v1"
+          ]
+        },
+        "policyId": {
+          "const": "openfdd-sensor-sweeps-16b34032-pandas-product-v1"
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "result",
+              "index",
+              "raw",
+              "confirmed",
+              "plotSeries",
+              "debug",
+              "seriesIndices"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "result": {
+                "type": "object",
+                "required": [
+                  "rule_id",
+                  "equipment_id",
+                  "site_id",
+                  "building_id",
+                  "equipment_type",
+                  "status",
+                  "applicable",
+                  "missing_roles",
+                  "fault_hours",
+                  "fault_pct",
+                  "sample_count",
+                  "fault_sample_count",
+                  "metrics",
+                  "evidence",
+                  "notes",
+                  "params_fingerprint"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "rule_id": {
+                    "type": "string"
+                  },
+                  "equipment_id": {
+                    "type": "string"
+                  },
+                  "site_id": {
+                    "type": "string"
+                  },
+                  "building_id": {
+                    "type": "string"
+                  },
+                  "equipment_type": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "notes": {
+                    "type": "string"
+                  },
+                  "params_fingerprint": {
+                    "type": "string"
+                  },
+                  "fault_hours": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "fault_pct": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "sample_count": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "fault_sample_count": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "applicable": {
+                    "type": "boolean"
+                  },
+                  "missing_roles": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "metrics": {
+                    "type": "object"
+                  },
+                  "evidence": {
+                    "type": "object"
+                  }
+                }
+              },
+              "index": {
+                "type": "object"
+              },
+              "raw": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              },
+              "confirmed": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              },
+              "plotSeries": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "array"
+                }
+              },
+              "debug": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "seriesIndices": {
+                "type": "object",
+                "required": [
+                  "raw",
+                  "confirmed",
+                  "plots",
+                  "debug"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "raw": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "confirmed": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "plots": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "debug": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "profileId",
+        "policyId",
+        "sourceRefusal"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "profileId": {
+          "enum": [
+            "openfdd-sv-range-pandas-16b34032-v1",
+            "openfdd-sv-flatline-pandas-16b34032-v1",
+            "openfdd-sv-spike-pandas-16b34032-v1",
+            "openfdd-sv-stale-pandas-16b34032-v1"
+          ]
+        },
+        "policyId": {
+          "const": "openfdd-sensor-sweeps-16b34032-pandas-product-v1"
+        },
+        "sourceRefusal": {
+          "type": "object",
+          "required": [
+            "sourceType",
+            "phase",
+            "message"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "sourceType": {
+              "type": "string"
+            },
+            "phase": {
+              "enum": [
+                "original-call",
+                "original-result-projection"
+              ]
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "profileId",
+        "policyId",
+        "error"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "profileId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "policyId": {
+          "const": "openfdd-sensor-sweeps-16b34032-pandas-product-v1"
+        },
+        "error": {
+          "type": "object",
+          "required": [
+            "code",
+            "path",
+            "message"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "path": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

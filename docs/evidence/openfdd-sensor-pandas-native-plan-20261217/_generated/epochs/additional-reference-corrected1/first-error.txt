@@ -1,0 +1,69 @@
+Traceback (most recent call last):
+  File "/Users/acedrew/aceiot-projects/open-building-analytics-wg/docs/evidence/openfdd-sensor-pandas-native-plan-20261217/reference_domains.py", line 104, in main
+    body = actual.to_dict()
+  File "/private/tmp/oba-openfdd-sensor-reference-first-20261217/source-closure-corrected1/open_fdd/rules/base.py", line 132, in to_dict
+    "fault_intervals": sparse_intervals(self.confirmed_fault),
+                       ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/oba-openfdd-sensor-reference-first-20261217/source-closure-corrected1/open_fdd/rules/evidence.py", line 34, in sparse_intervals
+    for _, g in m[m].groupby(groups):
+                ~~~~~~~~~~~~^^^^^^^^
+  File "/private/tmp/oba-openfdd-sensor-reference-first-20261217/dependencies/pandas/util/_decorators.py", line 335, in wrapper
+    return func(*args, **kwargs)
+  File "/private/tmp/oba-openfdd-sensor-reference-first-20261217/dependencies/pandas/core/series.py", line 2343, in groupby
+    return SeriesGroupBy(
+        obj=self,
+    ...<6 lines>...
+        dropna=dropna,
+    )
+  File "/private/tmp/oba-openfdd-sensor-reference-first-20261217/dependencies/pandas/core/groupby/groupby.py", line 849, in __init__
+    grouper, exclusions, obj = get_grouper(
+                               ~~~~~~~~~~~^
+        obj,
+        ^^^^
+    ...<4 lines>...
+        dropna=self.dropna,
+        ^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/private/tmp/oba-openfdd-sensor-reference-first-20261217/dependencies/pandas/core/groupby/grouper.py", line 936, in get_grouper
+    Grouping(
+    ~~~~~~~~^
+        group_axis,
+        ^^^^^^^^^^^
+    ...<6 lines>...
+        dropna=dropna,
+        ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/private/tmp/oba-openfdd-sensor-reference-first-20261217/dependencies/pandas/core/groupby/grouper.py", line 472, in __init__
+    grouping_vector = _convert_grouper(index, grouper)
+  File "/private/tmp/oba-openfdd-sensor-reference-first-20261217/dependencies/pandas/core/groupby/grouper.py", line 1027, in _convert_grouper
+    return grouper.reindex(axis)._values
+           ~~~~~~~~~~~~~~~^^^^^^
+  File "/private/tmp/oba-openfdd-sensor-reference-first-20261217/dependencies/pandas/core/series.py", line 6038, in reindex
+    return super().reindex(
+           ~~~~~~~~~~~~~~~^
+        index=index,
+        ^^^^^^^^^^^^
+    ...<5 lines>...
+        copy=copy,
+        ^^^^^^^^^^
+    )
+    ^
+  File "/private/tmp/oba-openfdd-sensor-reference-first-20261217/dependencies/pandas/core/generic.py", line 5544, in reindex
+    return self._reindex_axes(
+           ~~~~~~~~~~~~~~~~~~^
+        axes, level, limit, tolerance, method, fill_value
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ).__finalize__(self, method="reindex")
+    ^
+  File "/private/tmp/oba-openfdd-sensor-reference-first-20261217/dependencies/pandas/core/generic.py", line 5566, in _reindex_axes
+    new_index, indexer = ax.reindex(
+                         ~~~~~~~~~~^
+        labels, level=level, limit=limit, tolerance=tolerance, method=method
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/private/tmp/oba-openfdd-sensor-reference-first-20261217/dependencies/pandas/core/indexes/base.py", line 4450, in reindex
+    raise ValueError("cannot reindex on an axis with duplicate labels")
+ValueError: cannot reindex on an axis with duplicate labels

@@ -1,0 +1,1 @@
+Original generic missing-role guard sees a nonnull allowlisted OAT. Units fail sweep assessability: pandas retains PASS/0 with empty sweep evidence; SQL retains series identity but NULL fault/0 covered. No fabricated NOT_ASSESSED status.

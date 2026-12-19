@@ -1,0 +1,35 @@
+"""Actual owned PG binary input/output six-literal witness; no FDD/source query."""
+from pathlib import Path
+import hashlib
+import json
+import struct
+import sys
+
+ROOT=Path(__file__).parent
+assert sys.flags.safe_path and sys.flags.no_site and sys.flags.dont_write_bytecode
+assert sys.flags.hash_randomization==0
+sys.path.insert(0,str(ROOT/'dependencies'))
+import psycopg
+from psycopg.types.numeric import FloatBinaryDumper
+controls=(ROOT/'pg-calibration-controls.json').read_bytes()
+rows=json.loads(controls)['records']
+output=ROOT/'pg-calibration-first.jsonl'
+with output.open('x') as ledger,psycopg.connect(sys.argv[1]) as conn:
+ conn.adapters.register_dumper(float,FloatBinaryDumper)
+ with conn.cursor(binary=True) as cur:
+  cur.execute('SHOW data_directory');assert Path(cur.fetchone()[0]).resolve()==(ROOT/'postgres-data').resolve()
+  cur.execute('SHOW server_version');version=cur.fetchone()[0];assert version.startswith('17.12')
+  config={}
+  for key in ['TimeZone','lc_ctype','lc_collate','listen_addresses','port','max_connections','shared_buffers']:
+   cur.execute('SHOW '+key);config[key]=cur.fetchone()[0]
+  assert config['TimeZone']=='UTC' and config['lc_ctype']==config['lc_collate']=='C' and config['listen_addresses']==''
+  (ROOT/'owned-server-identity.json').write_text(json.dumps(dict(serverVersion=version,settings=config,controlsSha256=hashlib.sha256(controls).hexdigest()),indent=2)+'\n')
+  for r in rows:
+   x=struct.unpack('>d',bytes.fromhex(r['bits']))[0]
+   cur.execute("SELECT %b::float8, encode(float8send(%b::float8),'hex'), pg_typeof(%b::float8)::text",(x,x,x))
+   actual,hex_value,type_name=cur.fetchone()
+   record=dict(id=r['id'],expectedBits=r['bits'],nativeBits=hex_value,decodedBits=struct.pack('>d',actual).hex(),nativeType=type_name)
+   ledger.write(json.dumps(record)+'\n');ledger.flush()
+   assert record['nativeBits']==record['decodedBits']==r['bits'] and type_name=='double precision'
+ conn.rollback()
+(ROOT/'pg-calibration-complete.json').write_text(json.dumps(dict(records=6,passAll=True,version=version))+'\n')

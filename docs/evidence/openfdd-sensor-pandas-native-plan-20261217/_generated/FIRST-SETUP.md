@@ -1,0 +1,1 @@
+First data-only request generator assumed every original fault frame had three rows. SV-STALE has two. No original source import/call ran. Corrected new cohort explicitly uses three rows for stale. Partial first directory and original generator remain in /tmp/oba-sensor-pandas-additional-domains-20261217. Original44 hand requests unchanged.

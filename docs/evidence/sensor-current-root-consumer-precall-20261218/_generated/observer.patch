@@ -1,0 +1,83 @@
+--- a8c54dc4/observer_core.py
++++ consumer/observer_core.py
+@@ -63,15 +63,28 @@
+ 
+ def identity(frame):
+     values = frame.f_locals
+-    card = values.get("card", {})
+-    rule = values.get("rule_id", values.get("rule", card.get("id", frame.f_globals.get("RULE"))))
+-    for name in ["literal", "case", "row"]:
+-        value = values.get(name)
+-        if isinstance(value, dict):
+-            case = value.get("id", value.get("case_id", value.get("caseId")))
+-            if case is not None:
+-                return {"ruleId": rule, "caseId": case}
+-    raise RuntimeError("Cannot identify real runner comparison context")
++    module = frame.f_globals.get("__name__")
++    if module == "__main__" and frame.f_code.co_name == "main":
++        card = values["card"]
++        rule = card["id"]
++        pipeline = card.get("pipeline", {})
++        if rule in {f"g36.fcu.fc{i:02d}" for i in range(1, 6)} or "scheduleRuntime" in pipeline:
++            case = values["literal"]["id"]
++        elif "resetTrim" in pipeline:
++            case = values["literal"]["case_id"]
++        else:
++            case = values["case"]["id"]
++    elif module == "conformance.profile_runner":
++        rule, case = values["rule_id"], values["case"]["id"]
++    elif module in {"conformance.minimum_oa", "conformance.chilled_water"}:
++        rule, case = frame.f_globals["RULE"], values["row"]["caseId"]
++    elif module == "conformance.condenser_water":
++        rule, case = values["rule"], values["case"]["caseId"]
++    else:
++        raise RuntimeError("Unknown actual runner identity route")
++    if not isinstance(rule, str) or not isinstance(case, str):
++        raise RuntimeError("Invalid actual runner identity fields")
++    return {"ruleId": rule, "caseId": case}
+ 
+ 
+ class Observer:
+@@ -88,14 +101,25 @@
+         parent = runner(frame.f_back)
+         if parent is None:
+             return None
+-        key = identity(parent)
+-        assert self.count < len(self.required) and key == self.required[self.count], key
+         selected = self.output / f"{self.count:04d}"
+         selected.mkdir(exist_ok=True)
+         filename = selected / f"{self.sequence:04d}-{stage}"
+         self.sequence += 1
+-        # Never call as_dict/to_dict or any evaluator from this observer.
++        # Persist the actual opaque object before instrumentation identity checks.
+         filename.with_suffix(".pickle").write_bytes(pickle.dumps(value, protocol=5))
++        (selected / (filename.name + "-unassigned.json")).write_text(
++            json.dumps(
++                {
++                    "stage": stage,
++                    "ordinal": self.count,
++                    "opaqueFile": str(filename.with_suffix(".pickle")),
++                    "scope": "RAW_CAPTURE_BEFORE_IDENTITY_OR_MEMBERSHIP",
++                }
++            )
++            + "\n"
++        )
++        key = identity(parent)
++        assert self.count < len(self.required) and key == self.required[self.count], key
+         record = {
+             **key,
+             "stage": stage,
+@@ -188,12 +212,12 @@
+             kind, error, tb = value
+             parent = runner(frame.f_back)
+             if parent is not None:
+-                key = identity(parent)
+                 selected = self.output / f"{self.count:04d}"
+                 selected.mkdir(exist_ok=True)
+                 opaque = selected / f"exception-{self.sequence:04d}.pickle"
+                 self.sequence += 1
+                 opaque.write_bytes(pickle.dumps(error, protocol=5))
++                key = identity(parent)
+                 self.exceptions.write(
+                     json.dumps(
+                         {
