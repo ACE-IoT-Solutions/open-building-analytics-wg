@@ -75,6 +75,7 @@ def profile_digest(root, language):
         "conformance/profile_matrix.py",
         "conformance/profile-results.schema.json",
         "conformance/zone_comfort.py",
+        "packages/python/src/open_building_analytics/__init__.py",
         "packages/python/pyproject.toml",
         "uv.lock",
         "conformance/zone_comfort_runtime.py",

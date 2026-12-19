@@ -251,6 +251,11 @@ def validate_report(report, root):
 
         if report["language"] != "python":
             raise ValueError("Zone installed profile requires Python")
+        if any(row["pass"] and row["differences"] for row in report["results"]):
+            raise ValueError("Passing profile result contains differences")
+        # Classify historical evidence before requiring its old artifact to own current source.
+        if report["corpusDigest"] != profile_digest(root, report["language"], profile):
+            return False
         validate_saved_report(root, report)
     if profile == CONDENSER_WATER:
         from conformance.condenser_water_protocol import RULES
