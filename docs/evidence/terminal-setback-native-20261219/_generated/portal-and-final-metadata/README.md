@@ -1,0 +1,13 @@
+# Portal and final metadata checks
+
+The corrected source suite and final 127-card validation already live in [the existing result](../final-source-checks/RESULT.json). EXISTING-CHECK-REFERENCES.json verifies and references all 38 closed records without copying them again.
+
+COPY-INDEX.json adds retained raw stdout/stderr/process records for the normal portal build and review-table generation, plus the exact public-download length-registry repair. The portal build exited 0. Its existing virtual-environment and large-chunk warnings remain in stderr; no quietness claim is made. Review generation updates metadata for 127 cards without promoting qualification.
+
+The length registry preserves its original 33 ordered rows and adds exactly sixteen complete path/hash/size/line/reason records for fifteen generated expected-result downloads and their authority index. The final registry has 49 rows. Beforeimages and current postimages are retained. These generated literal allowances do not exempt authored source or change expected data.
+
+ROOT-REPORTED-CHECKS.json labels frontend ESLint/Prettier, Rust format/clippy, six Rust metadata tests, final length, links and review-table checks as Root-reported when their raw output was not retained. No receipts or command lines are invented for those tool-only records.
+
+The closed read-only browser epoch passed desktop and mobile checks after independent saved review: 68 exact downloads per viewport, fifteen example labels (seven minimum/eight supplements), three SVGs, escaped source previews and mobile keyboard access. The saved review reports zero Worker attempts, browser errors and non-static network activity; the displayed matrix still gives zero native credit. Its fourteen-file source packet, actual six hundred output files, Root GO/readback and independent saved reader are retained through the copy index. Earlier unexecuted HOLD packets are hash-referenced, with the source HOLD receipt preserved. This is UI acceptance only. Native Python qualification, candidate Python wheel/sdist manufacture or installation, and positive profile credit remain absent. The source candidate remains implemented, unverified.
+
+The final package fixture check passed. The first standalone Rust sync check failed because the bundle manifest ordering differed; the repair preserves all 2,385 complete rows and changes only their order to the maintained Path-component ordering. Its before/after records and initial failure are included. The later sync success has only a Root-reported tool output and is labeled accordingly. This is packaging metadata, not numerical conformance.
