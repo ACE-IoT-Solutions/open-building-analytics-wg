@@ -11,6 +11,9 @@ defineProps<{ presentation: NonNullable<Rule["utilitySIPresentation"]> }>();
       The request contains separate history and utility relations. Both history
       roles are optional. Header matches do not verify bills, equipment scope,
       units or temporal support. The fixed 720 proxy is not measured fault time.
+      <a href="#conformance"
+        >Inspect named SQL aggregate conformance evidence.</a
+      >
     </p>
     <details v-for="item in presentation.examples" :key="item.id">
       <summary>{{ item.title }} ({{ item.kind }})</summary>

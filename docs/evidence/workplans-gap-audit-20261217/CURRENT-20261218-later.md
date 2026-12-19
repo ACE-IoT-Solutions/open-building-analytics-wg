@@ -35,3 +35,10 @@ observations. Both helper entries completed, but their outer launcher failed on 
 custody-output filename collision. Separate later metadata custody passed without
 helper replay; the original failure remains failed. Canonical source implementation
 is now underway, with no new card or capability credit yet.
+
+The [utility conformance panel](../utility-si-conformance-panel-20261218/README.md)
+now exposes the named SQL proof and downloads separately from global cells. All 241
+portal unit tests, eight desktop/mobile/theme/missing browser cases, serious/critical
+accessibility checks and the production build pass. The additional portable logical
+review verifies all 488 objects and 10,654 referenced runtime pins without scientific
+replay. Native Python utility arithmetic and broader domain obligations remain open.

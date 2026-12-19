@@ -51,6 +51,7 @@ def profile_cells(root, card, reports) -> dict[str, Any]:
     return {
         PROFILE: {
             "authorityId": manifest["authorityId"],
+            "outputContractId": manifest["outputContractId"],
             "conformanceLevel": 1,
             "coverageName": "whole-typed-aggregate",
             "languages": cells,

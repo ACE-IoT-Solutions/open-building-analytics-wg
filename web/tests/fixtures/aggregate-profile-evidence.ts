@@ -1,6 +1,7 @@
 import { createApp, h } from "vue";
 import AggregateProfileEvidence from "../../src/components/AggregateProfileEvidence.vue";
 import ConformancePage from "../../src/components/ConformancePage.vue";
+import UtilityAggregateEvidence from "../../src/components/UtilityAggregateEvidence.vue";
 import {
   oaAuthorityId,
   oaOutputId,
@@ -59,6 +60,7 @@ createApp({
             h("h1", "Profile rendering mechanics fixture"),
             h("p", "This synthetic fixture tests presentation only."),
             h(AggregateProfileEvidence, { rules }),
+            h(UtilityAggregateEvidence, { rules: [] }),
           ],
     ),
 }).mount("#app");
