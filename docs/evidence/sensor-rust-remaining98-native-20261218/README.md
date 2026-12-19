@@ -54,3 +54,17 @@ Full general Timestamp/dateutil/time-only/dynamic clock grammar, mixed-key
 fingerprint visitation, provider/local/extreme ABI, raw zone-band and nullable
 obligations remain explicit. No caps, whitelist or unsupported-refusal policy is
 introduced to conceal those gaps. Source remains private and held for review.
+
+Final parent saved review independently reconstructed all 98 tagged returns into
+their complete serialized envelopes and checked every original input/expectation.
+It verified the 37 legacy and 61 strict comparison policies, all three atomic
+escaping outcomes, and all twelve before/after custody flags. Separate later current
+custody rehashed the complete physical inputs, binary and compiler references.
+
+Parent portable review streamed all 328 physical members, checked every hash, mode,
+size and safe unique name, and authenticated all 9,020 logical source/reference
+tuples against current original bytes and symlink targets. The required prior archive
+and manifest hashes were independently reconfirmed. The initial parent checker used
+`storage.member` for local objects; correcting it to the declared `storage.object`
+changed no payload or scientific result. These
+[final reviews](_generated/parent-final) performed no extraction or scientific replay.

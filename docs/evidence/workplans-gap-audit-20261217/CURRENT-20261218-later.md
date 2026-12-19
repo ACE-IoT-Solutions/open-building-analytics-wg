@@ -42,3 +42,12 @@ portal unit tests, eight desktop/mobile/theme/missing browser cases, serious/cri
 accessibility checks and the production build pass. The additional portable logical
 review verifies all 488 objects and 10,654 referenced runtime pins without scientific
 replay. Native Python utility arithmetic and broader domain obligations remain open.
+
+The [remaining 98 Rust sensor cases](../sensor-rust-remaining98-native-20261218/README.md)
+now pass their sole native invocation: 55 RANGE, 17 FLATLINE and 26 STALE, including
+three original escaping outcomes. Independent saved review checked all 392 raw phases
+and complete original envelopes; portable review checked all 9,020 logical references.
+The first test-compilation failure is preserved with its narrow test-only repair.
+Combined with earlier SPIKE evidence this covers all 124 original sensor cases across
+explicit epochs. It is not one artifact's fresh 124, public/package admission or
+closure of broader provider, timestamp and nullable domains.
