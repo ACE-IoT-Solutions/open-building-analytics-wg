@@ -124,6 +124,9 @@ A language cell verifies vector behavior, not source review or guideline complia
 | openfdd.util-interval | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not implemented |
 | openfdd.util-monthly | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not implemented |
 | openfdd.vlv-1 | draft | failing | failing | failing | failing | not implemented | not expressible |
+| openfdd.zone-co2-hi | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not implemented |
+| openfdd.zone-rh | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not implemented |
+| openfdd.zone-temp-sp | draft | not implemented | not implemented | not implemented | not implemented | not implemented | not implemented |
 | vpacc.airflow | draft | failing | failing | failing | failing | not implemented | not expressible |
 | vpacc.reheat-differential | draft | failing | failing | failing | failing | not implemented | not expressible |
 | vpacc.zone-temperature | draft | failing | failing | failing | failing | not implemented | not expressible |
