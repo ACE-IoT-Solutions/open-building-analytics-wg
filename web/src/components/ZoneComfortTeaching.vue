@@ -7,6 +7,11 @@ defineProps<{ presentation: NonNullable<Rule["zoneComfortPresentation"]> }>();
     <h2>Canonical zone comfort proposal</h2>
     <p>{{ presentation.readiness }}</p>
     <p>
+      The implementation notes retain an earlier source-candidate checkpoint.
+      See the <a href="#conformance">conformance page</a> for current named
+      Python vector evidence.
+    </p>
+    <p>
       Availability: {{ presentation.availability }}. These downloads preserve
       complete19 and typed sidecars; they do not run a browser evaluator.
     </p>
