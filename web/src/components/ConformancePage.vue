@@ -2,6 +2,7 @@
 import matrix from "../../public/conformance.json";
 import AggregateProfileEvidence from "./AggregateProfileEvidence.vue";
 import UtilityAggregateEvidence from "./UtilityAggregateEvidence.vue";
+import ZoneProfileEvidence from "./ZoneProfileEvidence.vue";
 </script>
 <template>
   <section>
@@ -92,5 +93,6 @@ import UtilityAggregateEvidence from "./UtilityAggregateEvidence.vue";
     </p>
     <AggregateProfileEvidence :rules="matrix.rules" />
     <UtilityAggregateEvidence :rules="matrix.rules" />
+    <ZoneProfileEvidence :rules="matrix.rules" />
   </section>
 </template>
