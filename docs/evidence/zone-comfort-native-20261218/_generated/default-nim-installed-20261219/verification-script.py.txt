@@ -1,0 +1,82 @@
+"""Verify only saved metadata/gzip bytes and docs-only new-file ownership."""
+import gzip
+import hashlib
+import json
+from pathlib import Path
+import stat
+
+ROOT = Path(__file__).parent
+OVERLAY = ROOT / 'overlay'
+STORE = OVERLAY / 'docs/evidence/zone-comfort-native-20261218/_generated/default-nim-installed-20261219'
+RETAINED = Path('/tmp/oba-native-profiles-sql-portal-integration-20261216')
+
+
+def sha(path):
+    digest = hashlib.sha256()
+    with path.open('rb') as stream:
+        while block := stream.read(1024 * 1024):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def main():
+    index = json.loads((STORE / 'COPY-INDEX.json').read_bytes())
+    freeze = json.loads(gzip.decompress((STORE / 'INPUT-FREEZE.json.gz').read_bytes()))
+    assert freeze == json.loads((ROOT / 'INPUT-FREEZE.json').read_bytes())
+    assert len(index['files']) == len(freeze['files']) == 1510
+    assert index['omitted'] == freeze['omitted'] and len(index['omitted']) == 1
+    private_sha = index['omitted'][0]['sha256']
+    originals = {row['source']: row for row in freeze['files']}
+    objects = {}
+    for row in index['files']:
+        original = originals[row['source']]
+        for key in ['sha256', 'bytes', 'mode', 'groups']:
+            assert row[key] == original[key]
+        path = Path(row['source'])
+        assert sha(path) == row['sha256'] and path.stat().st_size == row['bytes']
+        assert stat.S_IMODE(path.stat().st_mode) == row['mode']
+        assert private_sha != row['sha256']
+        assert path.suffix not in {'.whl', '.tar', '.so', '.dylib', '.pyc', '.pyo', '.wasm'}
+        stored = STORE / row['stored']
+        assert stored.name == row['sha256'] + '.gz'
+        assert sha(stored) == row['storedSHA256'] and stored.stat().st_size == row['storedBytes']
+        assert stat.S_IMODE(stored.stat().st_mode) == row['storedMode'] == 0o444
+        if stored not in objects:
+            digest, count = hashlib.sha256(), 0
+            with gzip.open(stored, 'rb') as stream:
+                while block := stream.read(1024 * 1024):
+                    digest.update(block)
+                    count += len(block)
+            assert digest.hexdigest() == row['sha256'] and count == row['bytes']
+            objects[stored] = row['sha256']
+    assert set(objects) == set((STORE / 'objects').iterdir())
+    assert len(objects) == index['uniqueObjects'] == 685
+    assert sum(p.stat().st_size for p in objects) == index['storedBytes'] == 28550015
+    assert sum(row['bytes'] for row in index['files']) == index['logicalBytes'] == 2531484965
+    postimages = []
+    for path in sorted(OVERLAY.rglob('*')):
+        if path.is_file():
+            relative = path.relative_to(OVERLAY).as_posix()
+            assert relative.startswith('docs/evidence/zone-comfort-native-20261218/')
+            target = RETAINED / relative
+            assert not target.exists() and not target.is_symlink(), str(target)
+            postimages.append({'path': relative, 'before': None,
+                'after': {'sha256': sha(path), 'bytes': path.stat().st_size,
+                          'mode': stat.S_IMODE(path.stat().st_mode)},
+                'scope': 'New evidence documentation only'})
+    (ROOT / 'BEFORE-POST-MAP.json').write_text(json.dumps({
+        'RootSoleWriter': True, 'applyAuthorized': False, 'files': postimages,
+        'inverse': 'Remove only these previously absent evidence paths; no source/metadata/card/report change'},
+        indent=2) + '\n')
+    receipt = {'pass': True, 'sourceRawFiles': len(index['files']),
+        'uniqueGzipObjects': len(objects), 'logicalMetadataBytes': index['logicalBytes'],
+        'compressedObjectBytes': index['storedBytes'], 'newDocsPostimages': len(postimages),
+        'allSourceHashesModesRechecked': True, 'allGzipStreamsVerified': True,
+        'privateEnvironmentExcluded': True, 'noRuntimeArtifactTargetCopies': True,
+        'noNewArchive': True, 'SDKHelperScientificCalls': 0, 'RootWrites': False}
+    (ROOT / 'VERIFICATION.json').write_text(json.dumps(receipt, indent=2) + '\n')
+    print(json.dumps(receipt))
+
+
+if __name__ == '__main__':
+    main()

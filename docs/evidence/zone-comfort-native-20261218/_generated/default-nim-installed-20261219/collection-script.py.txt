@@ -1,0 +1,203 @@
+"""Freeze closed metadata membership, deduplicate gzip bytes, never copy runtime/artifacts."""
+import gzip
+import hashlib
+import json
+from pathlib import Path
+import stat
+
+ROOT = Path('/tmp/oba-zone-default-nim-evidence-overlay-20261219')
+STORE = ROOT / 'overlay/docs/evidence/zone-comfort-native-20261218/_generated/default-nim-installed-20261219'
+EPOCH = Path('/private/tmp/oba-zone-default-nim-manufacture-6b094ebb-first-20261219')
+FILES = {}
+OMITTED = []
+PRIVATE = EPOCH / 'environment-probe-first/actual-environment-private.json'
+
+
+def sha(path):
+    digest = hashlib.sha256()
+    with path.open('rb') as stream:
+        while block := stream.read(1024 * 1024):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def add(path, group):
+    path = Path(path)
+    if path == PRIVATE or path.resolve() == PRIVATE.resolve():
+        OMITTED.append({'path': str(path), 'reason': 'Private complete environment; external0600 reference only',
+                        'sha256': sha(path), 'bytes': path.stat().st_size, 'mode': stat.S_IMODE(path.stat().st_mode)})
+        return
+    if '__pycache__' in path.parts or path.suffix in {'.pyc', '.pyo'}:
+        OMITTED.append({'path': str(path), 'reason': 'Disposable compiled cache omitted',
+                        'sha256': sha(path), 'bytes': path.stat().st_size})
+        return
+    assert path.is_file() and not path.is_symlink(), str(path)
+    info = path.stat()
+    record = {'source': str(path), 'sha256': sha(path), 'bytes': info.st_size,
+              'mode': stat.S_IMODE(info.st_mode), 'groups': [group]}
+    if str(path) in FILES:
+        assert FILES[str(path)]['sha256'] == record['sha256']
+        FILES[str(path)]['groups'].append(group)
+    else:
+        FILES[str(path)] = record
+
+
+def closed_tree(root, group):
+    root = Path(root)
+    assert root.is_dir(), str(root)
+    for path in sorted(root.rglob('*')):
+        if path.is_file():
+            add(path, group)
+
+
+def packet(root):
+    root = Path(root)
+    manifest = json.loads((root / 'MANIFEST.json').read_bytes())
+    add(root / 'MANIFEST.json', 'frozen-source-packet')
+    for row in manifest['files']:
+        path = root / row['path']
+        assert sha(path) == row['sha256'] and path.stat().st_size == row['bytes'], str(path)
+        add(path, 'frozen-source-packet')
+
+
+PACKETS = [
+    '/tmp/oba-zone-three-default-nim-packet-20261219-successor1',
+    '/tmp/oba-zone-default-nim-manufacture-freeze-6b094ebb-20261219',
+    '/tmp/oba-zone-default-nim-manufacture-freeze-6b094ebb-20261219-successor1',
+    '/tmp/oba-zone-manufacture-continuation-orderfix-20261219',
+    '/tmp/oba-zone-manufacture-tail-markerfix-20261219',
+    '/tmp/oba-zone-install-metadata-plan-6b094ebb-20261219',
+    '/tmp/oba-zone-install-metadata-plan-6b094ebb-20261219-successor1',
+    '/tmp/oba-zone-installed-metadata-audit-20261219',
+    '/tmp/oba-zone-default-nim-installed-guards-20261219',
+    '/private/tmp/oba-zone-default-nim-bound-guards-20261219',
+    '/tmp/oba-zone-guard-environment-probe-20261219',
+    '/tmp/oba-zone-effective-environment-guards-20261219',
+    '/private/tmp/oba-zone-default-nim-effective-bound-guards-20261219',
+]
+for root in PACKETS:
+    packet(root)
+# Only metadata siblings of export; never traverse source or source.tar.
+for name in ['actual.pickle', 'archive-members.json', 'archive-pin.json', 'command.json',
+             'exit.json', 'primitive.json', 'stderr', 'stdout']:
+    add(EPOCH / 'export' / name, 'actual-export-metadata')
+for name in ['created-context.json', 'initial-primitive.json']:
+    add(EPOCH / name, 'actual-initialization')
+CLOSED_EPOCH_DIRS = [
+    'source-archive-audit', 'utility-prebuild-audit', 'utility-direct-generated-audit',
+    'utility-direct-generated-audit-orderfix1', 'preconsume-sdist-audit',
+    'artifact-observations', 'artifact-observations-markerfix1', 'full-artifact-audit',
+    'utility-sdist-generated-audit', 'raw-installed-direct-wheel', 'raw-installed-sdist-wheel',
+    'raw-installed-bytes-direct-wheel', 'raw-installed-bytes-sdist-wheel',
+    'installed-metadata-audit-direct-wheel', 'installed-metadata-audit-sdist-wheel',
+    'default-nim-context-direct-wheel', 'default-nim-context-sdist-wheel',
+    'default-nim-custody-direct-wheel', 'default-nim-custody-sdist-wheel',
+    'default-nim-guards-direct-wheel', 'environment-probe-first',
+    'effective-environment-context-direct-wheel', 'effective-environment-context-sdist-wheel',
+    'effective-environment-custody-direct-wheel', 'effective-environment-custody-sdist-wheel',
+    'default-nim-effective-guards-direct-wheel', 'default-nim-effective-guards-sdist-wheel',
+]
+for name in CLOSED_EPOCH_DIRS:
+    closed_tree(EPOCH / name, 'closed-actual-epoch-output')
+OBSERVATION_ROOTS = [
+    '/private/tmp/oba-zone-default-nim-manufacture-6b094ebb-first-20261219-observations',
+    '/private/tmp/oba-zone-default-nim-manufacture-6b094ebb-orderfix-continuation1-20261219-observations',
+    '/private/tmp/oba-zone-default-nim-manufacture-6b094ebb-markerfix-tail1-20261219-observations',
+    '/private/tmp/oba-zone-default-nim-install-6b094ebb-first-20261219-observations',
+    '/private/tmp/oba-zone-installed-metadata-audit-first-20261219-observations',
+    '/private/tmp/oba-zone-default-nim-context-first-20261219-observations',
+    '/private/tmp/oba-zone-default-nim-sdk-first-20261219-observations',
+    '/private/tmp/oba-zone-guard-environment-probe-first-20261219-observations',
+    '/private/tmp/oba-zone-effective-environment-context-first-20261219-observations',
+    '/private/tmp/oba-zone-default-nim-effective-sdk-first-20261219-observations',
+]
+for root in OBSERVATION_ROOTS:
+    closed_tree(root, 'closed-E351-raw-wrapper-output')
+DRIVER = Path('/tmp/oba-zone-root-manufacture-driver-20261219')
+for name in ['ROOT-GO.json', 'ROOT-CONTINUATION-GO.json', 'ROOT-TAIL-GO.json',
+             'ROOT-INSTALL-GO.json', 'ROOT-INSTALLED-AUDIT-GO.json', 'ROOT-CONTEXT-PREP-GO.json',
+             'ROOT-SDK-GUARD-GO.json', 'ROOT-ENVIRONMENT-PROBE-GO.json',
+             'ROOT-EFFECTIVE-ENV-PREP-GO.json', 'ROOT-EFFECTIVE-ENV-SDK-GO.json',
+             'drive.py', 'drive_context.py', 'drive_environment_probe.py', 'drive_guards.py']:
+    add(DRIVER / name, 'closed-Root-driver-and-GO')
+for name in ['first', 'continuation-first', 'tail-first', 'install-first', 'installed-audit-first',
+             'context-prep-first', 'sdk-guards-first', 'environment-probe-first',
+             'effective-context-prep-first', 'effective-sdk-guards-first']:
+    closed_tree(DRIVER / name, 'closed-Root-driver-output')
+PEERS = [
+    '/tmp/oba-zone-default-nim-successor-source-peer-20261219',
+    '/tmp/oba-utility-generated-seam-final-source-peer-20261219',
+    '/tmp/oba-zone-manufacture-full-source-peer-20261219',
+    '/tmp/oba-zone-manufacture-successor-source-peer-20261219',
+    '/tmp/oba-zone-orderfix-continuation-source-peer-20261219',
+    '/tmp/oba-zone-marker-tail-source-peer-20261219',
+    '/tmp/oba-zone-manufacture-saved-peer-20261219',
+    '/tmp/oba-zone-install-source-peer-20261219',
+    '/tmp/oba-zone-installed-audit-source-peer-20261219',
+    '/tmp/oba-zone-installed-guard-source-peer-20261219',
+    '/tmp/oba-zone-bound-guard-source-peer-20261219',
+    '/tmp/oba-zone-environment-probe-source-peer-20261219',
+    '/tmp/oba-zone-environment-probe-saved-peer-20261219',
+    '/tmp/oba-zone-effective-env-source-peer-20261219',
+    '/tmp/oba-zone-effective-bound-source-peer-20261219',
+    '/tmp/oba-zone-sdk-guards-independent-saved-review-20261219',
+    '/tmp/oba-zone-sdk-guards-saved-review-20261219',
+]
+for root in PEERS:
+    closed_tree(root, 'closed-independent-review')
+REVIEW = Path('/tmp/oba-root-resume-review-20261219')
+ROOT_REVIEW_NAMES = [
+    'check.py', 'receipt.json', 'stdout', 'stderr',
+    'runtime-receipt.json', 'runtime-stdout', 'runtime-stderr',
+    'utility_order_diagnosis.py', 'utility-order-receipt.json', 'utility-order-stdout',
+    'utility-order-stderr', 'uv-output-directory-observations.json',
+    'manufacture_saved_review.py', 'manufacture-saved-receipt.json',
+    'manufacture-saved-stdout', 'manufacture-saved-stderr',
+    'installed_saved_review.py', 'installed-saved-stdout', 'installed-saved-stderr',
+    'installed_saved_review_successor.py', 'installed-saved-successor-receipt.json',
+    'installed-saved-successor-stdout', 'installed-saved-successor-stderr',
+    'sdk_guard_saved_review.py', 'sdk-guard-saved-stdout', 'sdk-guard-saved-stderr',
+    'sdk_guard_saved_review_successor.py', 'sdk-guard-saved-successor-receipt.json',
+    'sdk-guard-saved-successor-stdout', 'sdk-guard-saved-successor-stderr',
+]
+for name in ROOT_REVIEW_NAMES:
+    add(REVIEW / name, 'closed-explicit-Root-saved-review')
+freeze = {'state': 'FROZEN_EXPLICIT_METADATA_INPUT_MEMBERSHIP_BEFORE_GZIP_STREAM',
+          'files': list(FILES.values()), 'omitted': OMITTED,
+          'runtimeArtifactTargetCopies': False, 'newArchive': False}
+(ROOT / 'INPUT-FREEZE.json').write_text(json.dumps(freeze, indent=2) + '\n')
+(ROOT / 'INPUT-FREEZE.json').chmod(0o444)
+print(json.dumps({'frozenFiles': len(FILES), 'rawBytes': sum(x['bytes'] for x in FILES.values()),
+                  'uniqueBodies': len({x['sha256'] for x in FILES.values()}),
+                  'omitted': len(OMITTED)}), flush=True)
+objects = STORE / 'objects'
+objects.mkdir(parents=True, exist_ok=False)
+index = []
+for row in FILES.values():
+    path = Path(row['source'])
+    assert sha(path) == row['sha256'] and path.stat().st_size == row['bytes']
+    stored = objects / (row['sha256'] + '.gz')
+    if not stored.exists():
+        with path.open('rb') as source, stored.open('xb') as output:
+            with gzip.GzipFile(filename='', mode='wb', fileobj=output, compresslevel=6, mtime=0) as zipped:
+                while block := source.read(1024 * 1024):
+                    zipped.write(block)
+        stored.chmod(0o444)
+    decoded = hashlib.sha256()
+    size = 0
+    with gzip.open(stored, 'rb') as stream:
+        while block := stream.read(1024 * 1024):
+            decoded.update(block)
+            size += len(block)
+    assert decoded.hexdigest() == row['sha256'] and size == row['bytes']
+    assert sha(path) == row['sha256']
+    index.append({**row, 'stored': stored.relative_to(STORE).as_posix(),
+                  'storedSHA256': sha(stored), 'storedBytes': stored.stat().st_size,
+                  'compression': 'gzip full-stream verified', 'storedMode': 0o444})
+summary = {'state': 'FULL_RAW_METADATA_BYTES_GZIP_VERIFIED_DEDUPLICATED_NO_REPLAY',
+           'files': index, 'omitted': OMITTED, 'logicalFiles': len(index),
+           'uniqueObjects': len(list(objects.iterdir())),
+           'logicalBytes': sum(x['bytes'] for x in index),
+           'storedBytes': sum(x.stat().st_size for x in objects.iterdir())}
+(STORE / 'COPY-INDEX.json').write_text(json.dumps(summary, indent=2) + '\n')
+print(json.dumps({k: summary[k] for k in ['logicalFiles', 'uniqueObjects', 'logicalBytes', 'storedBytes']}), flush=True)
