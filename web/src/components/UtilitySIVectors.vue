@@ -4,6 +4,28 @@ defineProps<{ presentation: NonNullable<Rule["utilitySIPresentation"]> }>();
 </script>
 <template>
   <section aria-label="Utility SI aggregate examples">
+    <section
+      v-if="presentation.figures?.length"
+      aria-label="Original utility teaching diagrams"
+      class="utility-teaching-figures"
+    >
+      <h2>Inputs and aggregation</h2>
+      <p>
+        Focus a diagram and use the arrow keys to inspect it on a small screen.
+      </p>
+      <figure v-for="figure in presentation.figures" :key="figure.kind">
+        <figcaption>{{ figure.title }}</figcaption>
+        <div
+          class="utility-figure-scroll"
+          role="region"
+          :aria-label="figure.title"
+          tabindex="0"
+        >
+          <img :src="figure.url" :alt="figure.alt" width="940" height="340" />
+        </div>
+        <a :href="figure.url" download>Download original SVG · CC BY 4.0</a>
+      </figure>
+    </section>
     <h2>Literal multi-relation aggregate examples</h2>
     <p>{{ presentation.coverage }}</p>
     <p>{{ presentation.readiness }}</p>

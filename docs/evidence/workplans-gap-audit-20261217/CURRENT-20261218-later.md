@@ -86,3 +86,12 @@ independent complete-output and atomic-exception reviews. Compiler, binary, runt
 and historical-artifact custody checks pass. Root independently checked the complete
 portable stream and all 9,058 logical references. This closes the tested key-conversion
 owner, without promoting public capability or claiming a fresh full124 execution.
+
+The [original utility teaching pages](../utility-original-teaching-20261219/README.md)
+now supply fourteen sections each and six original diagrams with verbatim downloads.
+Eight real desktop/mobile/theme combinations and24 downloads pass, including rendered
+math, keyboard panning, no document overflow and no serious/critical axe findings.
+All73 non-note basis inputs, cards,56 vector files and the qualified SQL digest/report
+remain unchanged. The aggregate-specific diagrams explain forward holds and arithmetic;
+they do not fabricate raw/confirmed fault time. Broader language/domain coverage and
+full original page/workplan acceptance remain open.

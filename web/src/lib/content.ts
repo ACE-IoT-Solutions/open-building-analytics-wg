@@ -9,6 +9,7 @@ export type Rule = GeneratedRule & {
     historyRolesOptional: true;
     relatedInputs: string[];
     readiness: string;
+    figures?: { kind: string; title: string; alt: string; url: string }[];
     examples: {
       id: string;
       title: string;

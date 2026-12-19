@@ -2,9 +2,32 @@
 
 import hashlib
 import json
+import xml.etree.ElementTree as ET
 from typing import Any
 
 FILES = ("case.json", "request.json", "expected.json", "expected-sql.json")
+
+
+def teaching_figures(folder, identifier, public_files):
+    directory = folder / "figures"
+    if not directory.exists():
+        return []
+    figures = []
+    namespace = {"svg": "http://www.w3.org/2000/svg"}
+    for kind in ("equipment", "logic", "aggregation"):
+        source = directory / f"{kind}.svg"
+        data = source.read_bytes()
+        document = ET.fromstring(data)
+        title = document.findtext("svg:title", namespaces=namespace)
+        description = document.findtext("svg:desc", namespaces=namespace)
+        if not title or not description:
+            raise ValueError(f"{source}: original figure needs title and description")
+        asset = f"{identifier}/figures/{kind}.svg"
+        public_files[asset] = data
+        figures.append(
+            {"kind": kind, "title": title, "alt": description, "url": "./vectors/" + asset}
+        )
+    return figures
 
 
 def case_record(path, identifier, public_files=None) -> dict[str, Any]:
@@ -26,6 +49,7 @@ def case_record(path, identifier, public_files=None) -> dict[str, Any]:
 
 
 def presentation(path, public_files) -> dict[str, Any]:
+    identifier = json.loads(path.read_bytes())["id"]
     examples = []
     for case_path in sorted(path.parent.glob("vectors/*/case.json")):
         metadata = case_record(case_path, json.loads(path.read_bytes())["id"], public_files)
@@ -56,4 +80,5 @@ def presentation(path, public_files) -> dict[str, Any]:
         ],
         "readiness": "Headers cannot establish readiness: verify the separate utility relation, scope, units, timestamp/billing-period semantics and qualified bindings.",
         "examples": examples,
+        "figures": teaching_figures(path.parent, identifier, public_files),
     }

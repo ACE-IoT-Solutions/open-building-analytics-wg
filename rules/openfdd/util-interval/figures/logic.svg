@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="340" viewBox="0 0 940 340" role="img" aria-labelledby="title desc">
+<title id="title">Whole-query MAE: ordered stages</title><desc id="desc">Filter both-null history before LEAD. Select direct energy or qualifying positive forward hold, apply SI conversion, match non-null utility amounts, average absolute errors and compare strictly to threshold. Fixed proxy is 720 or zero.</desc>
+<metadata>Original OBA teaching source. CC BY 4.0. No evaluator or renderer used.</metadata>
+<style>text{font-family:system-ui,sans-serif;fill:#18384a;font-size:16px}.title{font-size:23px;font-weight:650}.small{font-size:14px}.box{fill:#edf5f5;stroke:#246574;stroke-width:2}.note{fill:#fff7dc;stroke:#9b7425;stroke-width:2}.line{stroke:#246574;stroke-width:2;fill:none}</style>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9" fill="#246574"/></marker></defs>
+<rect width="940" height="340" fill="white"/><text x="26" y="33" class="title">Whole-query MAE: ordered stages</text>
+
+<rect class="box" x="25" y="65" width="275" height="70" rx="7"/><text x="42" y="93">1 Filter both-null history</text><text x="42" y="118" class="small">Then LEAD ordered only by timestamp</text>
+<rect class="box" x="330" y="65" width="275" height="70" rx="7"/><text x="347" y="86">2 Provided J / 3600000 first</text><text x="347" y="107" class="small">Else (W / 1000) × d / 3600</text><text x="347" y="127" class="small">Only when 0 &lt; d ≤ 3600 seconds</text>
+<rect class="box" x="635" y="65" width="280" height="70" rx="7"/><text x="651" y="93">3 Exact timestamp matches</text><text x="651" y="118" class="small">Keep Cartesian duplicate multiplicity</text>
+<path class="line" d="M300 100H325M605 100H630M776 135V169" marker-end="url(#arrow)"/>
+<rect class="box" x="635" y="175" width="280" height="70" rx="7"/><text x="651" y="204">4 AVG absolute error</text><text x="651" y="229" class="small">All matches in this query; not a timer</text>
+<rect class="note" x="25" y="175" width="580" height="70" rx="7"/><text x="43" y="204">5 Strict MAE &gt; maeJ / 3600000 → source proxy 720</text><text x="43" y="229" class="small">Otherwise 0, including no matches; never infer healthy or covered time</text>
+<path class="line" d="M635 210H610" marker-end="url(#arrow)"/>
+<text x="42" y="282">NUMERIC scale-one SQL proxy; duration, coverage and percentage remain NULL.</text>
+
+<text x="26" y="321" class="small">Educational screening aggregate · no control command · no measured fault duration · CC BY 4.0</text>
+</svg>
