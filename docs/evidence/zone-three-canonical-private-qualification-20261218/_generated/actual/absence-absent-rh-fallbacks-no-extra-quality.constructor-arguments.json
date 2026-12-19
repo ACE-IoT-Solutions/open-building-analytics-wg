@@ -1,0 +1,126 @@
+{
+  "control": {
+    "id": "absent-rh-fallbacks-no-extra-quality",
+    "bindings": [
+      "zone_air_relative_humidity",
+      "return_air_relative_humidity",
+      "supply_fan_operating_status",
+      "supply_fan_command",
+      "occupancy_status"
+    ],
+    "effective": [
+      "zone_air_relative_humidity",
+      "occupancy_status"
+    ],
+    "missing": [
+      "return_air_relative_humidity",
+      "supply_fan_operating_status",
+      "supply_fan_command"
+    ],
+    "quality": {
+      "valid_sample_count": 8,
+      "invalid_sample_count": 0,
+      "roles": [
+        "zone_air_relative_humidity",
+        "occupancy_status"
+      ],
+      "resultStatus": "FAULT"
+    },
+    "wholeBodyReference": {
+      "authorityPath": "/tmp/oba-zone-three-canonical-contract-hand-20261218/freeze3/HAND21.json",
+      "authoritySha256": "d525ff078be692f84d9c86220198a046cd65a1335207f09e7c6e5c87dfa7b49b",
+      "caseId": "openfdd.zone-rh--fault",
+      "exactWholeExpected": "unmodified authority expected19",
+      "caseCanonicalJSONSha256": "43c39b4eaebda130972bbe16909d428587b39096d688455e2f26170c1655c6a5"
+    },
+    "expectedCarrierKeys": [
+      "zone_air_relative_humidity",
+      "return_air_relative_humidity",
+      "supply_fan_operating_status",
+      "supply_fan_command",
+      "occupancy_status"
+    ],
+    "expectedRoleUnitKeys": [
+      "zone_air_relative_humidity",
+      "return_air_relative_humidity",
+      "supply_fan_operating_status",
+      "supply_fan_command",
+      "occupancy_status"
+    ],
+    "expectedBindingMetadata": "exact all commissioned binding entries",
+    "expectedAbsentConversionWitnessKeys": [],
+    "expectedAbsentNumericReasonKeys": [],
+    "basis": "Source/hand-derived actual column membership plus existing missing/all-null early skip and quality present-role loop; no candidate-derived expected."
+  },
+  "authorityInput": {
+    "indexSeconds": [
+      0,
+      300,
+      600,
+      900
+    ],
+    "indexName": null,
+    "rows": [
+      {
+        "zone_air_relative_humidity": 0.25,
+        "occupancy_status": 1
+      },
+      {
+        "zone_air_relative_humidity": 0.25,
+        "occupancy_status": 1
+      },
+      {
+        "zone_air_relative_humidity": 0.25,
+        "occupancy_status": 1
+      },
+      {
+        "zone_air_relative_humidity": 0.25,
+        "occupancy_status": 1
+      }
+    ],
+    "parameters": {},
+    "equipmentKind": "vav",
+    "equipmentType": "VAV",
+    "pollSeconds": 300,
+    "applyQuality": true,
+    "units": {
+      "zone_air_relative_humidity": "1",
+      "occupancy_status": "opaque-occupancy"
+    }
+  },
+  "binding": {
+    "zone_air_relative_humidity": {
+      "column": "zone_air_relative_humidity",
+      "unit": "1",
+      "carrier": "numeric"
+    },
+    "return_air_relative_humidity": {
+      "column": "return_air_relative_humidity",
+      "unit": "1",
+      "carrier": "numeric"
+    },
+    "supply_fan_operating_status": {
+      "column": "supply_fan_operating_status",
+      "unit": "1",
+      "carrier": "signal"
+    },
+    "supply_fan_command": {
+      "column": "supply_fan_command",
+      "unit": "1",
+      "carrier": "signal"
+    },
+    "occupancy_status": {
+      "column": "occupancy_status",
+      "unit": "1",
+      "carrier": "opaque"
+    }
+  },
+  "call": "binding.validate, binding.apply, numeric.prepare",
+  "constructor": {
+    "index": "exact authority indexSeconds/indexName, UTC epoch",
+    "dtype": "object per Series",
+    "seriesName": null,
+    "additions": "singleton literal is fill across exact authority row count",
+    "authorityRowCount": 4
+  }
+}

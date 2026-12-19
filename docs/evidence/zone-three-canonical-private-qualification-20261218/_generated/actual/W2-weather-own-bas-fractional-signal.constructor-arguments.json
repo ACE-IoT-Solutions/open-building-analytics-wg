@@ -1,0 +1,148 @@
+{
+  "input": {
+    "indexSeconds": [
+      0,
+      300,
+      600,
+      900
+    ],
+    "indexName": null,
+    "rows": [
+      {
+        "zone_air_temperature": 22,
+        "zone_air_temperature_setpoint": 22,
+        "occupancy_status": 1,
+        "outdoor_air_intake_temperature": 0.0,
+        "supply_fan_operating_status": 0.5
+      },
+      {
+        "zone_air_temperature": 22,
+        "zone_air_temperature_setpoint": 22,
+        "occupancy_status": 1,
+        "outdoor_air_intake_temperature": 0.0,
+        "supply_fan_operating_status": 0.5
+      },
+      {
+        "zone_air_temperature": 22,
+        "zone_air_temperature_setpoint": 22,
+        "occupancy_status": 1,
+        "outdoor_air_intake_temperature": 0.0,
+        "supply_fan_operating_status": 0.5
+      },
+      {
+        "zone_air_temperature": 22,
+        "zone_air_temperature_setpoint": 22,
+        "occupancy_status": 1,
+        "outdoor_air_intake_temperature": 0.0,
+        "supply_fan_operating_status": 0.5
+      }
+    ],
+    "parameters": {
+      "temp_tol": 2.0
+    },
+    "equipmentKind": "vav",
+    "equipmentType": "VAV",
+    "pollSeconds": 300,
+    "applyQuality": true,
+    "units": {
+      "zone_air_temperature": "degC",
+      "zone_air_temperature_setpoint": "degC",
+      "occupancy_status": "opaque-occupancy",
+      "outdoor_air_intake_temperature": "degC",
+      "supply_fan_operating_status": "1"
+    },
+    "bindings": {
+      "supply_fan_operating_status": "zone_comfort_fan_status_signal"
+    },
+    "weather": {
+      "indexSeconds": [
+        0,
+        300,
+        600,
+        900
+      ],
+      "units": {
+        "weather_service_air_temperature": "degC",
+        "weather_service_air_relative_humidity": "1",
+        "weather_service_air_wet_bulb_temperature": "degC"
+      },
+      "rows": [
+        {
+          "weather_service_air_temperature": 0.0,
+          "weather_service_air_relative_humidity": 1.0,
+          "weather_service_air_wet_bulb_temperature": 0.0
+        },
+        {
+          "weather_service_air_temperature": 0.0,
+          "weather_service_air_relative_humidity": 1.0,
+          "weather_service_air_wet_bulb_temperature": 0.0
+        },
+        {
+          "weather_service_air_temperature": 0.0,
+          "weather_service_air_relative_humidity": 1.0,
+          "weather_service_air_wet_bulb_temperature": 0.0
+        },
+        {
+          "weather_service_air_temperature": 0.0,
+          "weather_service_air_relative_humidity": 1.0,
+          "weather_service_air_wet_bulb_temperature": 0.0
+        }
+      ]
+    }
+  },
+  "bindingRecipe": {
+    "binding": {
+      "zone_air_temperature": {
+        "column": "zone_air_temperature",
+        "unit": "degC",
+        "carrier": "numeric"
+      },
+      "zone_air_temperature_setpoint": {
+        "column": "zone_air_temperature_setpoint",
+        "unit": "degC",
+        "carrier": "numeric"
+      },
+      "occupancy_status": {
+        "column": "occupancy_status",
+        "unit": "1",
+        "carrier": "opaque"
+      },
+      "outdoor_air_intake_temperature": {
+        "column": "outdoor_air_intake_temperature",
+        "unit": "degC",
+        "carrier": "numeric"
+      },
+      "supply_fan_operating_status": {
+        "column": "supply_fan_operating_status",
+        "unit": "1",
+        "carrier": "signal"
+      }
+    },
+    "weatherBinding": {
+      "weather_service_air_temperature": {
+        "column": "weather_service_air_temperature",
+        "unit": "degC",
+        "carrier": "numeric"
+      },
+      "weather_service_air_relative_humidity": {
+        "column": "weather_service_air_relative_humidity",
+        "unit": "1",
+        "carrier": "numeric"
+      },
+      "weather_service_air_wet_bulb_temperature": {
+        "column": "weather_service_air_wet_bulb_temperature",
+        "unit": "degC",
+        "carrier": "numeric"
+      }
+    }
+  },
+  "rule": "openfdd.zone-temp-sp",
+  "equipmentId": "ZONE-1",
+  "constructorRecipe": {
+    "index": "DatetimeIndex of UTC1970epoch plus indexSeconds, name=input.indexName, declared input storage dtype datetime64[us, UTC]",
+    "columns": "union of literal row keys, insertion order",
+    "dtype": "object per Series",
+    "seriesName": null,
+    "weather": "same constructor recipe using input.weather if present"
+  }
+}

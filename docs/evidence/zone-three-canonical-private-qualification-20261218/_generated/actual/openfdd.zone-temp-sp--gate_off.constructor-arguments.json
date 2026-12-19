@@ -1,0 +1,73 @@
+{
+  "input": {
+    "indexSeconds": [
+      0,
+      300,
+      600,
+      900
+    ],
+    "indexName": null,
+    "rows": [
+      {
+        "zone_air_temperature": 25,
+        "zone_air_temperature_setpoint": 22,
+        "occupancy_status": 0
+      },
+      {
+        "zone_air_temperature": 25,
+        "zone_air_temperature_setpoint": 22,
+        "occupancy_status": 0
+      },
+      {
+        "zone_air_temperature": 25,
+        "zone_air_temperature_setpoint": 22,
+        "occupancy_status": 0
+      },
+      {
+        "zone_air_temperature": 25,
+        "zone_air_temperature_setpoint": 22,
+        "occupancy_status": 0
+      }
+    ],
+    "parameters": {
+      "temp_tol": 2.0
+    },
+    "equipmentKind": "vav",
+    "equipmentType": "VAV",
+    "pollSeconds": 300,
+    "applyQuality": true,
+    "units": {
+      "zone_air_temperature": "degC",
+      "zone_air_temperature_setpoint": "degC",
+      "occupancy_status": "opaque-occupancy"
+    }
+  },
+  "bindingRecipe": {
+    "binding": {
+      "zone_air_temperature": {
+        "column": "zone_air_temperature",
+        "unit": "degC",
+        "carrier": "numeric"
+      },
+      "zone_air_temperature_setpoint": {
+        "column": "zone_air_temperature_setpoint",
+        "unit": "degC",
+        "carrier": "numeric"
+      },
+      "occupancy_status": {
+        "column": "occupancy_status",
+        "unit": "1",
+        "carrier": "opaque"
+      }
+    }
+  },
+  "rule": "openfdd.zone-temp-sp",
+  "equipmentId": "ZONE-1",
+  "constructorRecipe": {
+    "index": "DatetimeIndex of UTC1970epoch plus indexSeconds, name=input.indexName, declared input storage dtype datetime64[us, UTC]",
+    "columns": "union of literal row keys, insertion order",
+    "dtype": "object per Series",
+    "seriesName": null,
+    "weather": "same constructor recipe using input.weather if present"
+  }
+}

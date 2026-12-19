@@ -67,3 +67,11 @@ The [sensor key-preprocessing review](../sensor-json-safe-source-review-20261218
 corrects an unexecuted premise against the reached original `json_safe` owner and
 freezes24 controls before the changed native source. Both are static checkpoints,
 without new runtime or public conformance credit.
+
+The subsequent [first canonical zone campaign](../zone-three-canonical-private-qualification-20261218/README.md)
+passes thirty complete typed private API results and all declared component controls.
+Independent saved review checked the opaque results without evaluator replay; Root
+checked raw bytes, unchanged runtime custody and the complete portable archive stream.
+This advances private Python pipeline qualification for the three proposed screens.
+Internal auxiliary-state gaps, broader domains and installed/catalog/public admission
+remain open; no original feature or conformance status is promoted by this evidence.

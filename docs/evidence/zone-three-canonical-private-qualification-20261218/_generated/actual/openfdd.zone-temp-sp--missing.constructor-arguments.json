@@ -1,0 +1,43 @@
+{
+  "input": {
+    "indexSeconds": [
+      0
+    ],
+    "rows": [
+      {
+        "occupancy_status": 1
+      }
+    ],
+    "parameters": {},
+    "equipmentKind": "vav",
+    "equipmentType": "VAV",
+    "pollSeconds": 300,
+    "applyQuality": true,
+    "units": {
+      "occupancy_status": "opaque-occupancy"
+    }
+  },
+  "bindingRecipe": {
+    "binding": {
+      "occupancy_status": {
+        "column": "occupancy_status",
+        "unit": "1",
+        "carrier": "opaque"
+      },
+      "zone_air_temperature": {
+        "column": "zone_air_temperature",
+        "unit": "degC",
+        "carrier": "numeric"
+      }
+    }
+  },
+  "rule": "openfdd.zone-temp-sp",
+  "equipmentId": "ZONE-1",
+  "constructorRecipe": {
+    "index": "DatetimeIndex of UTC1970epoch plus indexSeconds, name=input.indexName, declared input storage dtype datetime64[us, UTC]",
+    "columns": "union of literal row keys, insertion order",
+    "dtype": "object per Series",
+    "seriesName": null,
+    "weather": "same constructor recipe using input.weather if present"
+  }
+}

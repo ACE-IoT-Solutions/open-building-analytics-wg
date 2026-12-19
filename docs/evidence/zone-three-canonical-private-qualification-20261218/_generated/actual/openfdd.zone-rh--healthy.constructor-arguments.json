@@ -1,0 +1,61 @@
+{
+  "input": {
+    "indexSeconds": [
+      0,
+      300,
+      600,
+      900
+    ],
+    "indexName": null,
+    "rows": [
+      {
+        "zone_air_relative_humidity": 0.5,
+        "occupancy_status": 1
+      },
+      {
+        "zone_air_relative_humidity": 0.5,
+        "occupancy_status": 1
+      },
+      {
+        "zone_air_relative_humidity": 0.5,
+        "occupancy_status": 1
+      },
+      {
+        "zone_air_relative_humidity": 0.5,
+        "occupancy_status": 1
+      }
+    ],
+    "parameters": {},
+    "equipmentKind": "vav",
+    "equipmentType": "VAV",
+    "pollSeconds": 300,
+    "applyQuality": true,
+    "units": {
+      "zone_air_relative_humidity": "1",
+      "occupancy_status": "opaque-occupancy"
+    }
+  },
+  "bindingRecipe": {
+    "binding": {
+      "zone_air_relative_humidity": {
+        "column": "zone_air_relative_humidity",
+        "unit": "1",
+        "carrier": "numeric"
+      },
+      "occupancy_status": {
+        "column": "occupancy_status",
+        "unit": "1",
+        "carrier": "opaque"
+      }
+    }
+  },
+  "rule": "openfdd.zone-rh",
+  "equipmentId": "ZONE-1",
+  "constructorRecipe": {
+    "index": "DatetimeIndex of UTC1970epoch plus indexSeconds, name=input.indexName, declared input storage dtype datetime64[us, UTC]",
+    "columns": "union of literal row keys, insertion order",
+    "dtype": "object per Series",
+    "seriesName": null,
+    "weather": "same constructor recipe using input.weather if present"
+  }
+}
