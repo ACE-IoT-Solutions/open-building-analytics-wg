@@ -51,3 +51,11 @@ remain open. The original phase-local `canonical27.json` pending-stage marker is
 unchanged; final worker status and subsequent component markers pass. No card, role,
 schema, vector registry, installed package or public conformance status changes here.
 These rules remain educational reference screening logic, not commissioned controls.
+
+Subsequent source inspection identified a specific unqualified branch: temperature
+plots can select a preserved Boolean or mixed fan-status Series unchanged, while the
+frozen numeric-plot contract requires float64. The thirty whole-API cases cover a
+numeric fractional status; Boolean preservation is covered only by stage controls.
+This additional plot-owner decision needs an explicit contract/source review and
+independent controls before installed admission. The saved successful cohort and
+its original expectations remain unchanged.

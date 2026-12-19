@@ -75,3 +75,7 @@ checked raw bytes, unchanged runtime custody and the complete portable archive s
 This advances private Python pipeline qualification for the three proposed screens.
 Internal auxiliary-state gaps, broader domains and installed/catalog/public admission
 remain open; no original feature or conformance status is promoted by this evidence.
+
+A subsequent static review also identifies Boolean/mixed fan-status selection in
+numeric temperature plots as an uncovered contract branch. Its owner must be resolved
+with explicit independent controls before the proposed installed profile is admitted.
