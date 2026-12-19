@@ -100,7 +100,11 @@ def build_matrix(reports, root=ROOT, profile_reports=()) -> dict[str, Any]:
             if implementation.get("profiles"):
                 cell["reason"] = "Global contract has no native conformance evidence."
             if language == "cdl" and not implementation["expressible"]:
-                cell.update(status="not expressible", reason=implementation["reason"])
+                cell.update(
+                    status="not applicable",
+                    reason=implementation["reason"],
+                    casesRequired=0,
+                )
                 cells[language] = cell
                 continue
             candidates = [r for r in reports if r["language"] == language]
@@ -240,6 +244,9 @@ def markdown(matrix):
         "# Conformance matrix",
         "",
         "A language cell verifies vector behavior, not source review or guideline compliance.",
+        "",
+        "CDL/CXF cells marked not applicable are outside the current support scope, "
+        "not missing implementations or failed tests. Their historical technical reasons are retained.",
         "",
         "| Rule | Review state | " + " | ".join(LANGUAGES) + " |",
         "|---|---|" + "---|" * len(LANGUAGES),

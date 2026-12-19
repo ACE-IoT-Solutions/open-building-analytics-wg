@@ -247,7 +247,36 @@ def test_matrix_cli_exit_status_and_written_artifact(corpus, scenario, expected_
     ]
     assert bool(failing) is bool(expected_code)
     if scenario == "not-expressible":
-        assert matrix["rules"][0]["languages"]["cdl"]["status"] == "not expressible"
+        cell = matrix["rules"][0]["languages"]["cdl"]
+        assert cell["status"] == "not applicable"
+        assert cell["casesRequired"] == 0
+        assert cell["reports"] == []
+        assert cell["reason"] == "Procedural test fixture is outside the CDL subset."
+
+
+def test_cdl_not_applicable_excludes_failed_evidence_without_changing_other_cells(corpus):
+    path = corpus / "rules/oba/first/card.yaml"
+    card = json.loads(path.read_text())
+    card["implementations"]["cdl"].update(expressible=False, reason="Outside CDL/CXF scope.")
+    path.write_text(json.dumps(card))
+    python_report = report(corpus)
+    python_report.update(_stale=False, _path="python.json")
+    cdl_report = copy.deepcopy(python_report)
+    cdl_report.update(language="cdl", _stale=False, _path="historical-cdl.json")
+    for row in cdl_report["results"]:
+        row.update({"pass": False, "differences": ["Historical result is outside support scope."]})
+    matrix = build_matrix([python_report, cdl_report], corpus)
+    first, second = matrix["rules"]
+    assert first["languages"]["cdl"] == {
+        "status": "not applicable",
+        "reason": "Outside CDL/CXF scope.",
+        "casesPassed": 0,
+        "casesRequired": 0,
+        "reports": [],
+    }
+    assert second["languages"]["cdl"]["status"] == "failing"
+    assert second["languages"]["cdl"]["casesRequired"] == 2
+    assert statuses(matrix) == ["verified", "verified"]
 
 
 @pytest.mark.parametrize(

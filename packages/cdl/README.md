@@ -72,6 +72,14 @@ reference screening rules, not commissioned controls or a compliance claim.
 
 ## Catalog compatibility
 
+The support matrix labels the existing `expressible: false` entries **not
+applicable** to CDL/CXF. They are outside the current support scope and have no
+required conformance cases. Their recorded technical reasons and historical work
+are retained. This policy does not exclude all buffering or stateful logic: the
+sixteen existing G36 AHU and sensor-flatline implementations remain in scope.
+The legacy card field is retained for compatibility; it is not a claim that the
+strategy is mathematically impossible in every CDL implementation.
+
 Schema 0.3 metadata includes the separate pinned Open-FDD PostgreSQL source
 profile. Catalog/list/describe operations expose its definitions alongside the
 canonical 0.2 cards; a definition is not a native implementation claim. Native

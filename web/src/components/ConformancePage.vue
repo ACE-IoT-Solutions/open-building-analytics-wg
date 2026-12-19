@@ -13,6 +13,12 @@ import ZoneProfileEvidence from "./ZoneProfileEvidence.vue";
       separate.
     </p>
     <p>
+      CDL/CXF entries marked “not applicable” are outside the current support
+      scope. They are excluded from required case counts and are not unfinished
+      implementations or failed tests. Existing supported CDL rules remain in
+      scope.
+    </p>
+    <p>
       Spec {{ matrix.specVersion }} · <code>{{ matrix.corpusDigest }}</code>
     </p>
     <p>
@@ -43,7 +49,7 @@ import ZoneProfileEvidence from "./ZoneProfileEvidence.vue";
               :key="language"
               scope="col"
             >
-              {{ language }}
+              {{ language === "cdl" ? "CDL/CXF" : language }}
             </th>
           </tr>
         </thead>
@@ -68,7 +74,12 @@ import ZoneProfileEvidence from "./ZoneProfileEvidence.vue";
                       .reason
                   }}
                 </p>
-                <p>
+                <p
+                  v-if="
+                    rule.languages[language as keyof typeof rule.languages]
+                      .status !== 'not applicable'
+                  "
+                >
                   {{
                     rule.languages[language as keyof typeof rule.languages]
                       .casesPassed
