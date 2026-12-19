@@ -48,7 +48,11 @@ def capability(root, card, language, reference):
     if language != "python" or card["id"] not in RULES or reference != actual:
         raise ValueError("Unsupported zone capability")
     cap = card["implementations"]["python"]["profiles"][PROFILE]
-    if manifest["availability"] != "qualified" or cap["status"] not in ("implemented", "verified"):
+    if (
+        manifest["availability"] not in ("implemented", "qualified")
+        or cap["status"] not in ("implemented", "verified")
+        or (manifest["availability"] == "implemented" and cap["status"] != "implemented")
+    ):
         raise ValueError("Zone named profile is metadata-only/unavailable")
     if cap["membershipManifest"] != reference or cap["path"] != MODULE + "/__init__.py":
         raise ValueError("Zone named capability drift")
@@ -129,12 +133,14 @@ def profile_cells(root, card, reports):
     record = card["implementations"]["python"].get("profiles", {}).get(PROFILE, {})
     if record.get("status") in ("implemented", "verified"):
         cell["status"] = "failing"
-        capability(root, card, "python", reference)
-        from conformance.profiles import validate_report
-
+        matched_report = False
         for report in reports:
             if report.get("evaluationProfile") != PROFILE or report.get("language") != "python":
                 continue
+            matched_report = True
+            capability(root, card, "python", reference)
+            from conformance.profiles import validate_report
+
             literal = {k: v for k, v in report.items() if not k.startswith("_")}
             if not validate_report(literal, root):
                 continue
@@ -144,4 +150,8 @@ def profile_cells(root, card, reports):
             cell["casesPassed"] = sum(r["pass"] for r in rows)
             cell["status"] = "passing" if all(r["pass"] for r in rows) else "failing"
             cell["reports"].append(report.get("_path", ""))
+        if not matched_report:
+            cell["reason"] = (
+                "Named native implementation has no current installed qualification report."
+            )
     return {PROFILE: dict(python=cell)}

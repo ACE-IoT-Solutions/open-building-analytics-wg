@@ -142,7 +142,8 @@
     "availability": {
       "enum": [
         "metadata_only",
-        "qualified"
+        "qualified",
+        "implemented"
       ]
     },
     "seriesSemantics": {
@@ -162,5 +163,51 @@
     "availability",
     "seriesSemantics"
   ],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "availability": {
+            "const": "implemented"
+          }
+        },
+        "required": [
+          "availability"
+        ]
+      },
+      "then": {
+        "properties": {
+          "profileId": {
+            "const": "oba-zone-comfort-si-pandas-v1"
+          },
+          "transportId": {
+            "const": "oba-zone-comfort-dataframe-recipe-v1"
+          },
+          "authorityId": {
+            "const": "oba-zone-comfort-independent-hand-20261218-v1"
+          },
+          "outputContractId": {
+            "const": "oba-zone-comfort-complete19-typed-v1"
+          },
+          "family": {
+            "const": "openfdd"
+          },
+          "cases": {
+            "items": {
+              "properties": {
+                "ruleId": {
+                  "enum": [
+                    "openfdd.zone-co2-hi",
+                    "openfdd.zone-rh",
+                    "openfdd.zone-temp-sp"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

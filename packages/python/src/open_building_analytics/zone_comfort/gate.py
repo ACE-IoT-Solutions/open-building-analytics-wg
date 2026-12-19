@@ -25,6 +25,7 @@ def ensure_available() -> None:
             raise ValueError("Missing own installed bundle")
         if len(contract["physicalCards"]) != 3:
             raise ValueError("Fixed3card membership differs")
+        named_statuses = set()
         for rule, item in zip(RULES, contract["physicalCards"], strict=True):
             body = resource(bundle, item["path"])
             if sha(body) != item["sha256"]:
@@ -50,6 +51,7 @@ def ensure_available() -> None:
                 or cap["seriesSemantics"] != "source-screening-booleans"
             ):
                 raise ValueError("Named canonical profile is unavailable")
+            named_statuses.add(cap["status"])
         reference = contract["membershipManifest"]
         membership_body = resource(bundle, reference["path"])
         if sha(membership_body) != reference["sha256"]:
@@ -57,7 +59,8 @@ def ensure_available() -> None:
         manifest = parse(membership_body)
         if (
             manifest["profileId"] != PROFILE
-            or manifest["availability"] != "qualified"
+            or manifest["availability"] not in ("implemented", "qualified")
+            or (manifest["availability"] == "implemented" and named_statuses != {"implemented"})
             or manifest["outputContractId"] != contract["outputContractId"]
         ):
             raise ValueError("Physical profile membership is unavailable")
