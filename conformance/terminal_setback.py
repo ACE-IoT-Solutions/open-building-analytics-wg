@@ -1,4 +1,4 @@
-"""Owned terminal setback candidate metadata. Original observations confer no native credit."""
+"""Terminal setback metadata and scoped native report validation."""
 
 import hashlib
 import json
@@ -79,6 +79,7 @@ def profile_digest(root, language):
         "spec/roles/oba-roles.json",
         "packages/python/pyproject.toml",
         "uv.lock",
+        "rules/openfdd/vav-2/card.yaml",
         "packages/python/hatch_build.py",
         "packages/python/terminal_setback_bundle.py",
         "conformance/profiles.py",
@@ -122,23 +123,57 @@ def capability(root, card, language, reference):
 
 
 def validate_report(report, root):
-    """No admission exists yet for native candidate results; never borrow Original proof."""
-    membership(root)
+    """Validate native Source15 results; Original observations alone confer no credit."""
+    manifest, reference = membership(root)
     if report["evaluationProfile"] != PROFILE or report["language"] != "python":
         raise ValueError("Unsupported terminal-setback report identity")
-    return False
+    if report["membershipManifest"] != reference:
+        raise ValueError("Terminal-setback report membership reference differs")
+    required = {(row["ruleId"], row["caseId"]) for row in manifest["cases"]}
+    keys = [(row["ruleId"], row["caseId"]) for row in report["results"]]
+    if len(keys) != len(set(keys)) or set(keys) != required:
+        raise ValueError("Terminal-setback result membership differs")
+    for row in report["results"]:
+        if type(row["level"]) is not int or row["level"] != 2:
+            raise ValueError("Terminal-setback result requires Level 2")
+        if type(row["pass"]) is not bool or (row["pass"] and row["differences"]):
+            raise ValueError("Terminal-setback result verdict differs")
+    return report["corpusDigest"] == profile_digest(root, "python")
 
 
 def profile_cells(root, card, reports):
     manifest, _ = membership(root)
     if card["id"] != RULE:
         return {}
-    # Metadata inspection never imports SDK or grants credit, including supplied future reports.
+    # Metadata inspection never imports SDK or evaluates caller data.
     relevant = [
         r
         for r in reports
         if r.get("evaluationProfile") == PROFILE and r.get("language") == "python"
     ]
+    cell = dict(
+        status="unverified",
+        casesRequired=len(manifest["cases"]),
+        casesPassed=0,
+        reason="Implemented candidate; complete native Source15 evidence is required.",
+        reports=[r.get("_path", "supplied profile report") for r in relevant],
+    )
+    if relevant:
+        try:
+            fresh = [validate_report(report, root) for report in relevant]
+            if not all(fresh):
+                cell.update(status="stale", reason="Terminal-setback source or corpus changed.")
+            elif any(not row["pass"] for report in relevant for row in report["results"]):
+                cell.update(status="failing", reason="Native Source15 comparison failed.")
+            else:
+                cell.update(
+                    status="verified",
+                    casesPassed=len(manifest["cases"]),
+                    reason="Installed native Python matches all 15 independent Source observations; "
+                    "bounded profile only, no global or full-domain parity claim.",
+                )
+        except (ValueError, KeyError, TypeError) as error:
+            cell.update(status="failing", reason=str(error))
     return {
         PROFILE: {
             **{
@@ -150,15 +185,7 @@ def profile_cells(root, card, reports):
                     "seriesSemantics",
                 )
             },
-            "languages": {
-                "python": {
-                    "status": "unverified",
-                    "casesRequired": len(manifest["cases"]),
-                    "casesPassed": 0,
-                    "reason": "Implemented/unverified candidate; native saved-evidence admission pending.",
-                    "reports": [r.get("_path", "unadmitted profile report") for r in relevant],
-                }
-            },
+            "languages": {"python": cell},
         }
     }
 
