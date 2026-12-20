@@ -1,0 +1,107 @@
+# Draft source semantics and representation are independent.
+mappings:
+- currentName: schedule_runtime_boiler_operating_status
+  newName: schedule_runtime_boiler_operating_status
+  inputKind: status
+  semantic:
+    source: docs/evidence/schedule-runtime-python-adoption/_generated/frozen-protocol/semantics.md
+    description: Source-defined own-boiler operating proof; retains numeric duty where the source consumes
+      it.
+    scope: One explicitly bound equipment/site/cadence. Alternative proof roles and their priority are
+      rule-specific, not aliases.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/UNITLESS
+    source: docs/evidence/schedule-runtime-python-adoption/_generated/frozen-protocol/semantics.md
+    interpretation: SHORT-CYCLE selects one proof over the equipment window; values <=0.05 are off, >=0.95
+      full, and intermediate values partial. Duty is clamped to [0,1] for weighted on-time. Missing values
+      remain missing.
+  note: No exact Brick class proposed yet. Numeric encoding does not disqualify status meaning, and no
+    binary operating truth is asserted.
+- currentName: schedule_runtime_chilled_water_pump_operating_status
+  newName: schedule_runtime_chilled_water_pump_operating_status
+  inputKind: status
+  semantic:
+    source: docs/evidence/schedule-runtime-python-adoption/_generated/frozen-protocol/semantics.md
+    description: Source-defined own-chilled water pump operating proof; retains numeric duty where the
+      source consumes it.
+    scope: One explicitly bound equipment/site/cadence. Alternative proof roles and their priority are
+      rule-specific, not aliases.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/UNITLESS
+    source: docs/evidence/schedule-runtime-python-adoption/_generated/frozen-protocol/semantics.md
+    interpretation: SCHED-MOTOR-OFFHRS and SCHED-247 select the first non-null proof per row and test
+      status >0.05. A known OFF wins over a lower-priority ON. No Boolean conversion of the stored signal.
+  note: No exact Brick class proposed yet. Numeric encoding does not disqualify status meaning, and no
+    binary operating truth is asserted.
+- currentName: schedule_runtime_chiller_operating_status
+  newName: schedule_runtime_chiller_operating_status
+  inputKind: status
+  semantic:
+    source: docs/evidence/schedule-runtime-python-adoption/_generated/frozen-protocol/semantics.md
+    description: Source-defined own-chiller operating proof; retains numeric duty where the source consumes
+      it.
+    scope: One explicitly bound equipment/site/cadence. Alternative proof roles and their priority are
+      rule-specific, not aliases.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/UNITLESS
+    source: docs/evidence/schedule-runtime-python-adoption/_generated/frozen-protocol/semantics.md
+    interpretation: SCHED-MOTOR-OFFHRS and SCHED-247 select the first non-null proof per row and test
+      status >0.05. A known OFF wins over a lower-priority ON. SHORT-CYCLE also uses this signal as fractional
+      duty with off/partial/full classes and window-wide proof selection.
+  note: No exact Brick class proposed yet. Numeric encoding does not disqualify status meaning, and no
+    binary operating truth is asserted.
+- currentName: schedule_runtime_compressor_operating_status
+  newName: schedule_runtime_compressor_operating_status
+  inputKind: status
+  semantic:
+    source: docs/evidence/schedule-runtime-python-adoption/_generated/frozen-protocol/semantics.md
+    description: Source-defined own-compressor operating proof; retains numeric duty where the source
+      consumes it.
+    scope: One explicitly bound equipment/site/cadence. Alternative proof roles and their priority are
+      rule-specific, not aliases.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/UNITLESS
+    source: docs/evidence/schedule-runtime-python-adoption/_generated/frozen-protocol/semantics.md
+    interpretation: SCHED-MOTOR-OFFHRS and SCHED-247 select the first non-null proof per row and test
+      status >0.05. A known OFF wins over a lower-priority ON. SHORT-CYCLE also uses this signal as fractional
+      duty with off/partial/full classes and window-wide proof selection.
+  note: No exact Brick class proposed yet. Numeric encoding does not disqualify status meaning, and no
+    binary operating truth is asserted.
+- currentName: schedule_runtime_pump_operating_status
+  newName: schedule_runtime_pump_operating_status
+  inputKind: status
+  semantic:
+    source: docs/evidence/schedule-runtime-python-adoption/_generated/frozen-protocol/semantics.md
+    description: Source-defined own-pump operating proof; retains numeric duty where the source consumes
+      it.
+    scope: One explicitly bound equipment/site/cadence. Alternative proof roles and their priority are
+      rule-specific, not aliases.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/UNITLESS
+    source: docs/evidence/schedule-runtime-python-adoption/_generated/frozen-protocol/semantics.md
+    interpretation: SCHED-MOTOR-OFFHRS and SCHED-247 select the first non-null proof per row and test
+      status >0.05. A known OFF wins over a lower-priority ON. No Boolean conversion of the stored signal.
+  note: No exact Brick class proposed yet. Numeric encoding does not disqualify status meaning, and no
+    binary operating truth is asserted.
+- currentName: schedule_runtime_supply_fan_operating_status
+  newName: schedule_runtime_supply_fan_operating_status
+  inputKind: status
+  semantic:
+    source: docs/evidence/schedule-runtime-python-adoption/_generated/frozen-protocol/semantics.md
+    description: Source-defined own-supply fan operating proof; retains numeric duty where the source
+      consumes it.
+    scope: One explicitly bound equipment/site/cadence. Alternative proof roles and their priority are
+      rule-specific, not aliases.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/UNITLESS
+    source: docs/evidence/schedule-runtime-python-adoption/_generated/frozen-protocol/semantics.md
+    interpretation: SCHED-MOTOR-OFFHRS and SCHED-247 select the first non-null proof per row and test
+      status >0.05. A known OFF wins over a lower-priority ON. No Boolean conversion of the stored signal.
+  note: No exact Brick class proposed yet. Numeric encoding does not disqualify status meaning, and no
+    binary operating truth is asserted.

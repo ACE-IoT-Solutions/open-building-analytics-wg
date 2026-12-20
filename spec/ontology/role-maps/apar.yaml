@@ -1,0 +1,59 @@
+# Draft domain semantics; source representation is preserved independently.
+mappings:
+- currentName: outdoor_air_intake_temperature
+  newName: outside_air_intake_temperature_sensor
+  inputKind: measured-point
+  pointClass: oawg:Outside_Air_Intake_Temperature_Sensor
+  equipmentClass: brick:AHU
+  equipmentPath: []
+  note: Local intake measurement; the shared outdoor reference and weather service are not aliases.
+- currentName: outdoor_air_intake_damper_position_command
+  newName: damper_position_command
+  inputKind: command
+  pointClass: brick:Damper_Position_Command
+  equipmentClass: brick:AHU
+  equipmentPath:
+  - relation: brick:hasPart
+    class: brick:Outside_Damper
+  note: Own outside-air damper command in percent, never feedback or an airflow fraction.
+- currentName: ahu_occupied_operation_status
+  newName: occupied_mode_status
+  inputKind: status
+  pointClass: brick:Occupied_Mode_Status
+  equipmentClass: brick:AHU
+  equipmentPath: []
+  note: Explicit controller occupied-operation proof; a human-presence sensor cannot satisfy it.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/UNITLESS
+    allowedValues:
+    - 0
+    - 1
+    source: rules/apar/r14/card.yaml
+    interpretation: Preserve the declared source encoding and explicit occupied/run/suppression meaning
+      in this rule card. Numeric 0 and 1 remain numbers; a status class does not coerce them to Boolean.
+- currentName: apar_operating_mode
+  newName: apar_diagnostic_operating_mode
+  inputKind: derived-value
+  derivation:
+    source: spec/apar/README.md
+    description: Supplied APAR policy classification with the five NIST context modes.
+    inputs: []
+    note: The source supplies the classifier binding; this draft enables no automatic derivation.
+  note: APAR mode identifiers remain distinct from G36 operating states.
+- currentName: effective_minimum_mixing_command_position
+  newName: effective_minimum_mixing_command_position
+  inputKind: configuration-value
+  configuration:
+    property: oawg:effective_minimum_mixing_command_position
+    source: spec/apar/README.md
+    description: Explicit current controller minimum used to normalize the mixing command.
+  note: Preserve percent units and the current endpoint; no outdoor-air fraction substitution.
+- currentName: apar_economizer_changeover_temperature
+  newName: fixed_temperature_economizer_changeover
+  inputKind: configuration-value
+  configuration:
+    property: oawg:fixed_temperature_economizer_changeover
+    source: spec/apar/README.md
+    description: Explicit APAR fixed-temperature economizer changeover setting.
+  note: A supplied setting, not an inferred enthalpy limit or a mandatory physical setpoint.

@@ -34,14 +34,14 @@ executed reference can be used as an identified independent oracle without copyi
 
 ## Imported ontology witnesses
 
-The lock at spec/ontologies/lock.json records exact upstream versions, source-file hashes and local
-subset hashes. Local files are reduced term witnesses, not complete ontologies. Selection is an OBA
-modification: Brick and QUDT retain only selected subject type/label triples; Haystack retains only
+The lock at spec/ontologies/lock.json records upstream versions, source hashes and local asset
+hashes. Brick 1.5.0 is the complete, unchanged release asset, replacing the earlier term slice. QUDT and Haystack remain reduced witnesses. Selection is an OBA modification:
+QUDT retains only selected subject type/label triples; Haystack retains only
 complete definition blocks for required markers. The lock identifies each selection and its scope.
 
 | Import | Attribution and license | Retained license |
 |---|---|---|
-| Brick 1.5.0 term slice | Copyright (c) 2016–2026 Brick Consortium, Inc.; BSD-3-Clause | licenses/Brick-1.5.0-BSD-3-Clause.txt |
+| Complete Brick 1.5.0 release asset | Copyright (c) 2016–2026 Brick Consortium, Inc.; BSD-3-Clause; unmodified | licenses/Brick-1.5.0-BSD-3-Clause.txt |
 | QUDT 3.4.0 unit slice | QUDT.org; Creative Commons Attribution 4.0 International; modified by selecting terms | licenses/QUDT-3.4.0-CC-BY-4.0.txt |
 | Haystack definitions at 52f092f334d02f3873c78cef995d61728b46b89b | Project Haystack contributors; Academic Free License 3.0; modified by selecting definition blocks | licenses/Haystack-defs-AFL-3.0.txt |
 | Open-FDD role vocabulary and schema at 16b34032255f76fc4ff527c094c1b63f6f7085bd | See upstream copyright notice; MIT; copied unchanged | licenses/Open-FDD-MIT.txt |

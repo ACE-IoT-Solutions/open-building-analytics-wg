@@ -1,0 +1,68 @@
+# Rule knowledge graph: implementation status
+
+The knowledge graph will connect equipment, point requirements, rules, fault concepts and
+sources, so a user can select and compare checks for their actual equipment. The first
+delivery establishes KG0 and the start of KG1. It does not yet add a portal selector or graph.
+
+## Available now
+
+- [Prior-art review](prior-art.md) and [scope](scope.md), with
+  [owner decisions](../plans/README.md#knowledge-graph-decisions).
+- Complete unchanged, hash-pinned Brick 1.5.0 and its BSD license.
+- [Inventory of all 169 current roles](role-inventory.md), identifying 146 used by 127 cards.
+- [Explicit Brick deprecations](brick-deprecations.md), distinguished from aliases.
+- [Pilot mapping review](role-map-review.md), [APAR/VPACC review](domain-map-review.md) and
+  [generated coverage](mapping-coverage.md): 92 draft input mappings, nine proposed point
+  classes, one equipment class and four numeric entity properties.
+- [Typed authoring conventions and commands](../../spec/ontology/README.md), JSON Schema
+  validation, deterministic extension generation and a blocking migration-readiness check.
+
+The source registry still has nine Brick mappings and 160 null mappings. The separate draft
+map covers 92 inputs; 77 of the 169 registry entries remain to be mapped there.
+These are different counts: proposed bindings have not replaced current bindings.
+
+## Verification
+
+```sh
+make kb-roles
+uv run pytest conformance/tests/test_kb_role_audit.py conformance/tests/test_kb_role_map.py conformance/tests/test_kb_mapping_domains.py
+uv run pytest conformance/tests/test_kb_signal_representation.py conformance/tests/test_kb_notice_custody.py
+uv run python scripts/validate_roles.py
+```
+
+The KG tests cover source pins, class hierarchy, alias/deprecation distinctions, missing
+and invalid mappings, input kinds, equipment constraints, extension generation/round-trip,
+source representation preservation, and the incomplete/unreviewed migration gate. All 62
+focused KG tests pass. These establish tooling behavior, not scientific
+conformance or domain approval. Existing cards, vectors and numerical implementations are unchanged.
+
+The existing catalog-publication suite also passes (10 tests), as do `make cards`, focused
+Ruff/format/type checks, frontend schema type generation/check and relative-link validation.
+The subsequent Pages repair fixed the repository-wide type errors and passed lint, cards,
+10,512 Python tests (1,461 local skips), and Rust formatting, Clippy and workspace tests in
+an isolated source checkout. In the primary checkout, the file-length check still flags
+the preexisting 1,211-line cleanup inventory at
+`docs/reports/worktree-triage-20261219/worktrees.json`. New authored files remain under 500 lines.
+Full native numerical suites were not replayed for this authoring/tooling change.
+The existing report loader checked all seven global reports against current scoped inputs:
+zero stale rules in Python, Rust, R, Axon, CDL, DuckDB or PostgreSQL. No scientific report
+was rewritten or restamped by this check.
+
+To demonstrate the gate, run:
+
+```sh
+uv run python -m scripts.validate_kb_roles --check --require-reviewed
+```
+
+It exits nonzero because 77 roles lack proposals, two flow binding alternatives remain
+unmodeled, and no domain sign-off is recorded.
+
+## Next acceptance criteria
+
+Finish the remaining KG1 mappings, preserve each input's meaning independently of its
+carrier, resolve the extension gaps, and review the complete map with the owner.
+Select point classes from source meaning and context; numeric or opaque encoding alone
+does not require Boolean conversion, a physical sensor, or a non-point classification.
+Only then start the behavior-preserving G36 rename pilot and re-establish its six-language
+conformance. The mixing/economizer selector remains the K1 delivery target. Catalog expansion,
+public ontology publication and external outreach follow later gates in the workplan.

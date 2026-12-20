@@ -1,0 +1,157 @@
+version: 1
+reviewState: draft
+namespace: 'urn:oba:ontology:draft:'
+classes:
+- name: Cooling_Coil_Entering_Air_Temperature_Sensor
+  parent: brick:Air_Temperature_Sensor
+  definition: Measures air temperature at a qualified entering-side reference station for the target cooling
+    coil.
+  tags:
+  - Point
+  - Sensor
+  - Air
+  - Temperature
+  - Cooling
+  - Coil
+  - Entering
+  quantity: http://qudt.org/vocab/quantitykind/Temperature
+  substance: brick:Air
+  brickGap: Supply and return classes do not identify the entering side of a particular coil.
+- name: Cooling_Coil_Leaving_Air_Temperature_Sensor
+  parent: brick:Air_Temperature_Sensor
+  definition: Measures air temperature at a qualified leaving-side reference station for the target cooling
+    coil.
+  tags:
+  - Point
+  - Sensor
+  - Air
+  - Temperature
+  - Cooling
+  - Coil
+  - Leaving
+  quantity: http://qudt.org/vocab/quantitykind/Temperature
+  substance: brick:Air
+  brickGap: Supply and return classes do not identify the leaving side of a particular coil.
+- name: Heating_Coil_Entering_Air_Temperature_Sensor
+  parent: brick:Air_Temperature_Sensor
+  definition: Measures air temperature at a qualified entering-side reference station for the target heating
+    coil.
+  tags:
+  - Point
+  - Sensor
+  - Air
+  - Temperature
+  - Heating
+  - Coil
+  - Entering
+  quantity: http://qudt.org/vocab/quantitykind/Temperature
+  substance: brick:Air
+  brickGap: Supply and return classes do not identify the entering side of a particular coil.
+- name: Heating_Coil_Leaving_Air_Temperature_Sensor
+  parent: brick:Air_Temperature_Sensor
+  definition: Measures air temperature at a qualified leaving-side reference station for the target heating
+    coil.
+  tags:
+  - Point
+  - Sensor
+  - Air
+  - Temperature
+  - Heating
+  - Coil
+  - Leaving
+  quantity: http://qudt.org/vocab/quantitykind/Temperature
+  substance: brick:Air
+  brickGap: Supply and return classes do not identify the leaving side of a particular coil.
+- name: Active_Minimum_Outside_Air_Flow_Setpoint
+  parent: brick:Outside_Air_Flow_Setpoint
+  definition: Current effective minimum outside-air volume-flow target after controller arbitration.
+  tags:
+  - Point
+  - Setpoint
+  - Outside
+  - Air
+  - Flow
+  - Min
+  quantity: http://qudt.org/vocab/quantitykind/VolumeFlowRate
+  substance: brick:Outside_Air
+  brickGap: A generic flow target does not distinguish an active minimum from design or limit values.
+- name: Outside_Air_Intake_Temperature_Sensor
+  parent: brick:Outside_Air_Temperature_Sensor
+  definition: Measures the outside air entering the evaluated equipment at its declared intake station.
+  tags:
+  - Point
+  - Sensor
+  - Air
+  - Outside
+  - Temperature
+  quantity: http://qudt.org/vocab/quantitykind/Temperature
+  substance: brick:Outside_Air
+  brickGap: The generic outside-air class does not require a local equipment intake station.
+- name: Heating_Economizer_Supply_Air_Temperature_Setpoint
+  parent: brick:Supply_Air_Temperature_Setpoint
+  definition: Current supply-air temperature target selected for the heating or economizer control branch.
+  tags:
+  - Point
+  - Setpoint
+  - Supply
+  - Air
+  - Temperature
+  - Heating
+  quantity: http://qudt.org/vocab/quantitykind/Temperature
+  substance: brick:Supply_Air
+  brickGap: The heating/economizer target is distinct from the cooling target on the same equipment.
+- name: Cooling_Supply_Air_Temperature_Setpoint
+  parent: brick:Supply_Air_Temperature_Setpoint
+  definition: Current supply-air temperature target selected for the cooling control branch.
+  tags:
+  - Point
+  - Setpoint
+  - Supply
+  - Air
+  - Temperature
+  - Cooling
+  quantity: http://qudt.org/vocab/quantitykind/Temperature
+  substance: brick:Supply_Air
+  brickGap: A generic supply-air target does not identify the separately supplied cooling target.
+- name: Diagnostic_Suppression_Status
+  parent: brick:Status
+  definition: Reports whether output from the specifically bound diagnostic is suppressed for this equipment.
+  tags:
+  - Point
+  - Status
+  brickGap: Equipment operating status and general alarms do not identify suppression of one named diagnostic.
+entityProperties:
+- name: effective_minimum_mixing_command_position
+  domain: brick:AHU
+  definition: Current declared minimum mixing command used by the AHU diagnostic binding.
+  quantity: http://qudt.org/vocab/quantitykind/DimensionlessRatio
+  unit: http://qudt.org/vocab/unit/PERCENT
+  brickGap: This controller normalization endpoint is neither measured airflow nor damper feedback.
+- name: fixed_temperature_economizer_changeover
+  domain: brick:AHU
+  definition: Declared fixed outside-air temperature threshold for the AHU economizer changeover.
+  quantity: http://qudt.org/vocab/quantitykind/Temperature
+  unit: http://qudt.org/vocab/unit/DEG_C
+  brickGap: The APAR binding supplies a setting; it does not require an installed setpoint point.
+- name: minimum_outside_damper_command_position
+  domain: brick:AHU
+  definition: Current declared minimum outside-air damper command endpoint for the single-zone sequence.
+  quantity: http://qudt.org/vocab/quantitykind/DimensionlessRatio
+  unit: http://qudt.org/vocab/unit/PERCENT
+  brickGap: This supplied controller endpoint is distinct from current damper command or measured position.
+- name: maximum_cooling_fan_speed_reference
+  domain: brick:AHU
+  definition: Declared maximum-cooling fan-speed reference used by the single-zone sequence.
+  quantity: http://qudt.org/vocab/quantitykind/DimensionlessRatio
+  unit: http://qudt.org/vocab/unit/PERCENT
+  brickGap: The reference is a supplied controller setting, not current fan command or measured fan speed.
+equipmentClasses:
+- name: Single_Zone_AHU
+  parent: brick:AHU
+  definition: An air handling unit commissioned to serve one controlled zone under the declared single-zone
+    sequence.
+  tags:
+  - Equipment
+  - AHU
+  brickGap: Generic AHU classification does not establish a single served control zone or its commissioned
+    sequence.
