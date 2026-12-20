@@ -15,8 +15,11 @@ def test_public_nominal_labels_preserve_unknown_subclasses():
 
     ordinary = pd.Series([True], index=pd.date_range("2026-01-01", periods=1))
     observed = series(ordinary, pd, np)
+    assert isinstance(observed, dict)
     assert observed["sourceClass"] == "pandas.Series"
-    assert observed["index"]["sourceClass"] == "pandas.DatetimeIndex"
+    observed_index = observed["index"]
+    assert isinstance(observed_index, dict)
+    assert observed_index["sourceClass"] == "pandas.DatetimeIndex"
     assert observed["dtype"] == "bool"
     specialized = SpecializedSeries([True])
     assert pandas_name(specialized, pd) == type_name(specialized)

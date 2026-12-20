@@ -20,6 +20,7 @@ def canonical(value):
 
 def before_utility_si_roles(value):
     from scripts.zone_comfort.inverse import before_zone_roles
+
     value = before_zone_roles(value)
     """Unknown edits remain unchanged and fail the existing historical checks."""
     if canonical(value) != AFTER:

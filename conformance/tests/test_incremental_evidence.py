@@ -43,8 +43,8 @@ def statuses(root, path):
 
 @pytest.mark.parametrize("mutation", ["definition", "vector", "implementation"])
 def test_only_affected_rule_is_invalidated(corpus, mutation):
+    own = corpus / "packages/python/src/open_building_analytics/rules/oba/own.py"
     if mutation == "implementation":
-        own = corpus / "packages/python/src/open_building_analytics/rules/oba/own.py"
         own.parent.mkdir(parents=True)
         own.write_text("# independent leaf implementation\n")
         edit(

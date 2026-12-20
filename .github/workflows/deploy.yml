@@ -27,10 +27,20 @@ jobs:
         uses: actions/cache@v4
         with:
           path: |
-            conformance/results
-            conformance/profile-results
-          key: ${{ runner.os }}-oba-evidence-v1-conformance-${{ github.sha }}
-          restore-keys: ${{ runner.os }}-oba-evidence-v1-conformance-
+            conformance/results/python.json
+            conformance/results/rust.json
+            conformance/profile-results/szvav-python.json
+            conformance/profile-results/szvav-rust.json
+            conformance/profile-results/oa1-python.json
+            conformance/profile-results/oa1-rust.json
+            conformance/profile-results/chw1-python.json
+            conformance/profile-results/chw1-rust.json
+            conformance/profile-results/cw3-python.json
+            conformance/profile-results/cw3-rust.json
+          # Cache only reports refreshed by `make conformance`. Never replace the
+          # separately qualified SQL/R/Axon/CDL/installed-profile receipts.
+          key: ${{ runner.os }}-oba-evidence-v2-deploy-${{ github.sha }}
+          restore-keys: ${{ runner.os }}-oba-evidence-v2-deploy-
       - uses: astral-sh/setup-uv@v6
       - uses: dtolnay/rust-toolchain@stable
         with: {targets: wasm32-unknown-unknown}
@@ -41,6 +51,21 @@ jobs:
       - run: uv sync --locked
       - run: cd web && npm ci && npx playwright install --with-deps chromium
       - run: make lint cards test conformance web
+      - name: Verify sample lab, themes and accessibility
+        env:
+          OBA_PLAYWRIGHT_USE_DIST: '1'
+        run: cd web && npx playwright test sample-lab.spec.ts --workers=1
+      - name: Identify the published source
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          Path('web/dist/release.json').write_text(json.dumps({
+              'commit': os.environ['GITHUB_SHA'],
+              'run': os.environ['GITHUB_RUN_ID'],
+          }) + '\n')
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:

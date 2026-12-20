@@ -1,14 +1,19 @@
 .PHONY: lint test conformance conformance-profiles conformance-cw-primary conformance-utility-si conformance-terminal-setback conformance-full web wasm python rust sql cards axon cdl
 
 OBA_CDL_CLI ?= cdl
+# Byte-pinned zone source/evidence is checked by custody validators, not reformatted.
+RUFF_FROZEN = packages/python/src/open_building_analytics/zone_comfort/bundle
+# The qualified SDK entry deliberately appends named exports after the base API.
+RUFF_EXPORTS = --extend-per-file-ignores packages/python/src/open_building_analytics/__init__.py:E402
+RUFF_EXPORT_FORMAT = packages/python/src/open_building_analytics/__init__.py
 EVIDENCE = uv run python -m conformance.incremental
 PROFILE_REPORTS := $(foreach profile,szvav oa1 chw1,$(foreach language,python rust,conformance/profile-results/$(profile)-$(language).json)) $(wildcard conformance/profile-results/cw3-python.json conformance/profile-results/cw3-rust.json conformance/profile-results/utility-si-sql.json conformance/profile-results/zone-comfort-python.json conformance/profile-results/terminal-setback-python.json)
 
 lint:
 	uv run python scripts/sync_rust_package.py --check
 	uv run python -m scripts.rust_package.test_fixtures --check
-	uv run ruff check packages/python packages/sql/harness packages/sql/tests packages/axon packages/cdl scripts conformance
-	uv run ruff format --check packages/python packages/sql/harness packages/sql/tests packages/axon packages/cdl scripts conformance
+	uv run ruff check --extend-exclude $(RUFF_FROZEN) $(RUFF_EXPORTS) packages/python packages/sql/harness packages/sql/tests packages/axon packages/cdl scripts conformance
+	uv run ruff format --check --config 'format.exclude = ["$(RUFF_FROZEN)/**", "$(RUFF_EXPORT_FORMAT)"]' packages/python packages/sql/harness packages/sql/tests packages/axon packages/cdl scripts conformance
 	uv run python scripts/check_types.py
 	uv run python scripts/check_file_length.py
 	uv run python scripts/check_links.py
