@@ -51,9 +51,11 @@ def before_source_sql_schema(document, root=None):
 def metadata_phase(root):
     """The twelve exact card bodies and complete schema must change together."""
     from scripts.source_sql_custody import card_phase
+    from scripts.utility_si_schema import before_utility_si_schema
 
     phase = card_phase(root)
     current = json.loads(safe_file(root, "spec/rule-card.schema.json"))
+    current = before_utility_si_schema(current)
     wanted = BEFORE if phase == "before" else AFTER
     if canonical(current) != wanted:
         raise ValueError("Source SQL card/schema admission phases differ")

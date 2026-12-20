@@ -83,6 +83,24 @@ def test_known_metadata_reaches_existing_explicit_installed_input_gate(repositor
         source_producer.prepare(repository, selected(repository), args)
 
 
+def test_integrated_schema_reaches_explicit_installed_input_gate(repository):
+    target = repository / "spec/rule-card.schema.json"
+    target.write_bytes((ROOT / "spec/rule-card.schema.json").read_bytes())
+    args = SimpleNamespace(
+        source_python=None, source_projection=None, source_projection_sha256=None
+    )
+    assert schema.metadata_phase(repository) == "proposed"
+    with pytest.raises(ValueError, match="requires explicit installed Python"):
+        source_producer.prepare(repository, selected(repository), args)
+    changed = json.loads(target.read_bytes())
+    changed["title"] = "Unreviewed change"
+    target.write_text(json.dumps(changed))
+    untouched = Untouched()
+    with pytest.raises(ValueError, match="postimage changed"):
+        source_producer.prepare(repository, selected(repository), untouched)
+    assert untouched.accesses == []
+
+
 def test_projection_and_current_source_gate_pin_schema_and_admission_helpers():
     expected = {
         "spec/rule-card.schema.json",
