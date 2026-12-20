@@ -18,11 +18,14 @@ jobs:
         image: postgres:17
         env: {POSTGRES_PASSWORD: oba, POSTGRES_USER: oba, POSTGRES_DB: oba}
         ports: ['5432:5432']
-        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+        options: >-
+          --health-cmd "pg_isready -U oba -d oba"
+          --health-interval 5s --health-retries 10
     env:
       OBA_POSTGRES_DSN: postgresql://oba:oba@localhost:5432/oba
     steps:
       - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
       - name: Restore content-validated conformance evidence
         uses: actions/cache@v4
         with:
@@ -50,7 +53,18 @@ jobs:
         with: {node-version: '22', cache: npm, cache-dependency-path: web/package-lock.json}
       - run: uv sync --locked
       - run: cd web && npm ci && npx playwright install --with-deps chromium
-      - run: make lint cards test conformance web
+      - name: Validate source and cards
+        run: make lint cards
+      - name: Test Python and Rust, including PostgreSQL
+        run: make test
+      - name: Build and install production SQL distributions
+        run: >-
+          uv run python scripts/prepare_sql_ci.py
+          --out "$RUNNER_TEMP/oba-native-sql" --env-out "$GITHUB_ENV"
+      - name: Verify native conformance
+        run: make conformance
+      - name: Build and test portal
+        run: make web
       - name: Verify sample lab, themes and accessibility
         env:
           OBA_PLAYWRIGHT_USE_DIST: '1'
