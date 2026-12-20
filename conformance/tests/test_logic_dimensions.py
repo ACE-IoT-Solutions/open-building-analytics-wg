@@ -79,6 +79,27 @@ def test_temperature_absolute_difference_convention_is_preserved():
     assert MODULE.dimension("%") == MODULE.dimension("1")
 
 
+@pytest.mark.parametrize("slug", ["zone-co2-hi", "vav-2", "util-interval"])
+@pytest.mark.parametrize(
+    "field",
+    [
+        "sourceOperand",
+        "aparOperand",
+        "vpaccOperand",
+        "aircxOperand",
+        "unitaryOperand",
+        "economizerOperand",
+    ],
+)
+def test_prose_symbols_cannot_claim_a_foreign_executable_operand(slug, field):
+    card = json.loads((ROOT / "rules/openfdd" / slug / "card.yaml").read_bytes())
+    assert MODULE.analyse(card)["errors"] == []
+    card["math"]["symbols"].append(
+        {"symbol": "foreign", "meaning": "Unowned binding", "unit": "1", field: "foreign"}
+    )
+    assert any(field in error and "explicit" in error for error in MODULE.analyse(card)["errors"])
+
+
 @pytest.mark.parametrize(
     "path", sorted((ROOT / "rules").rglob("card.yaml")), ids=lambda p: p.parent.name
 )
@@ -130,10 +151,38 @@ def test_every_existing_analysis_matches_entire_stored_figure(path):
         assert card["id"] == "openfdd.chw-1" and card["logic"]["kind"] == "procedural"
         assert actual["expressible"] is False and actual["graph"] is None
         return
-    figures = [f for f in card["figures"] if f["kind"] == "logic"]
-    assert figures
-    for figure in figures:
-        assert actual == json.loads((path.parent / figure["path"]).read_text())
+    if "condenserWaterPrimary" in card["pipeline"]:
+        from scripts.cw_primary.validate import validate_card
+        from scripts.cw_primary.presentation import presentation
+
+        assert not validate_card(path, ROOT)
+        published = presentation(ROOT, path, {})
+        assert published["flow"] == json.loads(
+            (path.parent / "figures/source-flow.json").read_bytes()
+        )
+    elif "zoneComfort" in card["pipeline"]:
+        from scripts.zone_comfort.validate import validate_card
+
+        assert not validate_card(path, ROOT)
+        assert {row["kind"] for row in card["figures"]} == {"equipment", "logic", "timing"}
+    elif "terminalSetback" in card["pipeline"]:
+        from scripts.terminal_setback.validate import checked_card
+
+        checked_card(path, ROOT)
+    elif "utilitySIAggregate" in card["pipeline"]:
+        from scripts.utility_si_metadata import validate_card
+
+        assert not validate_card(path, ROOT)
+        assert card["figures"] == []
+    else:
+        figures = [f for f in card["figures"] if f["kind"] == "logic"]
+        assert figures
+        for figure in figures:
+            assert actual == json.loads((path.parent / figure["path"]).read_text())
+        return
+    # Authored Source teaching diagrams are not generated executable predicate graphs.
+    assert card["logic"]["kind"] == "procedural"
+    assert actual["expressible"] is False and actual["graph"] is None
 
 
 @pytest.mark.parametrize(

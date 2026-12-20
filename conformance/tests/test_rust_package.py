@@ -20,7 +20,7 @@ def fixture_root(root: Path) -> Path:
         path.write_text(f"source {name}\n")
     source = Path(__file__).resolve().parents[2]
     resources = set()
-    for module in ["minimum_oa", "chilled_water"]:
+    for module in ["minimum_oa", "chilled_water", "condenser_water"]:
         native = CRATE / "src" / module / "source/_generated"
         shutil.copytree(source / native, root / native)
         contract = json.loads((source / native / "contract.json").read_bytes())

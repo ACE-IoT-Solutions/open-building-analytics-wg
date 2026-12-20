@@ -25,9 +25,9 @@ def test_source_guard_survives_sdist_extraction_but_is_omitted_from_wheel(module
     source = build(source)
     authority = chw if module == "chilled_water" else oa
     package = source / "packages/python"
-    method = runpy.run_path(str(ROOT / "packages/python/hatch_build.py"))[
-        "CustomBuildHook"
-    ].bundle_profile
+    build_hook = runpy.run_path(str(ROOT / "packages/python/hatch_build.py"))
+    method = build_hook["CustomBuildHook"].bundle_profile
+    pinned = build_hook["PROFILES"][module][2]
     hook = SimpleNamespace(
         target_name="sdist", _oa_resource_stage=SimpleNamespace(name=str(tmp_path / "stage1"))
     )
@@ -43,7 +43,7 @@ def test_source_guard_survives_sdist_extraction_but_is_omitted_from_wheel(module
         module,
         bundled,
         slug,
-        authority.CONTRACT_SHA,
+        pinned,
     )
     sidecar = bundled + "-source-tooling/" + authority.TEST_SOURCE
     assert sidecar in includes.values()
@@ -73,7 +73,7 @@ def test_source_guard_survives_sdist_extraction_but_is_omitted_from_wheel(module
         module,
         bundled,
         slug,
-        authority.CONTRACT_SHA,
+        pinned,
     )
     assert wheel and all("source-tooling" not in destination for destination in wheel.values())
     (extracted / sidecar).unlink()
@@ -88,5 +88,5 @@ def test_source_guard_survives_sdist_extraction_but_is_omitted_from_wheel(module
             module,
             bundled,
             slug,
-            authority.CONTRACT_SHA,
+            pinned,
         )

@@ -67,5 +67,7 @@ def preceding_card_bytes(root: Path, path: Path):
         ),
     )
     assert new_r == expected
-    assert path.read_bytes() in (before, proposed), relative
+    from scripts.aircx_sql_custody import before_sql_bytes
+
+    assert before_sql_bytes(root, relative, path.read_bytes()) in (before, proposed), relative
     return before

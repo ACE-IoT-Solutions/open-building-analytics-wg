@@ -34,7 +34,18 @@ def references(expression):
 def symbol_errors(card):
     """Reject ambiguous source symbols without evaluating their operands."""
     errors, by_operand, by_text = [], {}, {}
+    owners = {
+        "sourceOperand": "profile",
+        "aparOperand": "apar",
+        "vpaccOperand": "vpacc",
+        "aircxOperand": "aircx",
+        "unitaryOperand": "unitary",
+        "economizerOperand": "economizerScreening",
+    }
     for entry in card["math"]["symbols"]:
+        for field, pipeline in owners.items():
+            if field in entry and pipeline not in card["pipeline"]:
+                errors.append(f"{field} requires its explicit {pipeline} pipeline")
         operand = entry.get("sourceOperand")
         if operand is None:
             continue

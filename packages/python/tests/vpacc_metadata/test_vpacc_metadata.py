@@ -123,7 +123,12 @@ def test_procedural_namespace_cannot_become_a_canonical_or_source_expression():
         else:
             # Screening procedures admit no expression symbols at all.
             card["math"]["symbols"].append({"vpaccOperand": "S"})
-        assert not validator("rule-card.schema.json", ROOT).is_valid(card)
+        # Later Source profiles permit prose-only symbols. Their metadata analyzer
+        # must still reject a foreign operand even where JSON Schema permits annotations.
+        assert (
+            not validator("rule-card.schema.json", ROOT).is_valid(card)
+            or analyse(card, ROOT)["errors"]
+        )
     for schema in ("vector-case.schema.json", "vector-expected.schema.json"):
         assert not validator(schema, ROOT).is_valid({"policyId": "oba-vpacc-6964-corrected-60s-v1"})
 

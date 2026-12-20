@@ -202,7 +202,16 @@ def test_existing_r12_historical_guard_and_complete_fixture_closure(tmp_path):
     from scripts.r12_card_custody import EVIDENCE, preserves_metadata
 
     paths = r12_paths(ROOT)
-    assert len(paths) == 45 and len(set(paths)) == 45
+    from scripts.source_sql_custody import custody_paths as sql_paths
+
+    own = {ROOT / EVIDENCE / "proposal.json"}
+    rows = json.loads((ROOT / EVIDENCE / "proposal.json").read_bytes())["records"]
+    own.update(
+        ROOT / EVIDENCE / lane / row["path"] for row in rows for lane in ("before", "proposed")
+    )
+    assert len(own) == 45
+    assert len(paths) == len(set(paths))
+    assert set(paths) == own | set(sql_paths(ROOT))
     for path in paths:
         target = tmp_path / path.relative_to(ROOT)
         target.parent.mkdir(parents=True, exist_ok=True)

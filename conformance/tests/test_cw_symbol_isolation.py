@@ -33,6 +33,11 @@ def test_every_foreign_operand_is_rejected_without_removing_teaching_symbols(nam
 
 def test_only_complete_reviewed_schema_projects_to_exact_prior_document():
     current = json.loads((ROOT / "spec/rule-card.schema.json").read_bytes())
+    from scripts.utility_si_schema import before_utility_si_schema
+    from scripts.source_sql_schema import before_source_sql_schema
+    from scripts.aircx_sql_schema import before_aircx_sql_schema
+
+    current = before_aircx_sql_schema(before_source_sql_schema(before_utility_si_schema(current)))
     assert canonical(current) == AFTER
     before = before_symbol_isolation(current)
     assert canonical(before) == BEFORE

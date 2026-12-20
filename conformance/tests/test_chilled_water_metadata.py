@@ -83,8 +83,9 @@ def test_exact_old_schema_and_unknown_mutation():
     assert before_chilled_water(current) == old and canonical(old) == BEFORE
     changed = deepcopy(current)
     changed["properties"]["family"]["minLength"] += 1
-    assert before_chilled_water(changed) == changed
-    assert canonical(before_chilled_water(changed)) != BEFORE
+    # The later terminal wrapper rejects an unknown whole schema before inversion.
+    with pytest.raises(ValueError):
+        before_chilled_water(changed)
 
 
 @pytest.mark.parametrize("language", LANGUAGES)
@@ -213,7 +214,9 @@ def test_binding_and_accessible_teaching_integrity(isolated, mutation):
         if mutation == "duplicate-role":
             value["roles"].append(deepcopy(value["roles"][-1]))
         else:
-            value["roles"][-1]["valueType"] = "boolean"
+            next(row for row in value["roles"] if row["name"] == "chilled_water_volume_flow_rate")[
+                "valueType"
+            ] = "boolean"
     else:
         path = "rules/openfdd/chw-1/figures/water-boundary.json"
         value = load(path, root)
@@ -230,6 +233,9 @@ def test_role_projection_is_exact_and_scientific_mutations_remain_visible():
     from scripts.chilled_water.custody import before_chilled_water_roles
 
     current = load("spec/roles/oba-roles.json")
+    from scripts.cw_primary.custody import before_primary_cw_roles
+
+    current = before_primary_cw_roles(current)
     old = load(EVIDENCE / "preimages/spec/roles/oba-roles.json")
     assert before_chilled_water_roles(current) == old
     changed = deepcopy(current)

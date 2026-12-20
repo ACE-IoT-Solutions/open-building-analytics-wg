@@ -57,7 +57,11 @@ def test_metadata_catalogs_include_all_definitions_with_explicit_capabilities():
     from conformance.condenser_water_protocol import RULES as PRIMARY_CW_IDS
 
     assert set(PRIMARY_CW_IDS) <= identifiers
-    assert len(identifiers - set(PRIMARY_CW_IDS)) == 118
+    from conformance.tests.later_admission_support import admitted_cards
+
+    later = {json.loads((ROOT / path).read_bytes())["id"] for path in admitted_cards(ROOT)}
+    assert len(later) == 6 and later <= identifiers
+    assert len(identifiers - set(PRIMARY_CW_IDS) - later) == 118
     maintained = {
         json.loads(path.read_text())["id"] for path in (ROOT / "rules").rglob("card.yaml")
     }

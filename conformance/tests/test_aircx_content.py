@@ -24,10 +24,12 @@ def test_all_c6_payloads_are_readonly_with_exact_downloads():
         assert payload["vectors"] == []
         assert payload["aircxPresentation"]["policyId"] == card["pipeline"]["aircx"]["policyId"]
         for language, entry in card["implementations"].items():
-            if language in {"python", "rust", "r"}:
+            if language in {"python", "rust", "r", "sql"}:
                 assert entry["status"] == "implemented" and entry["path"]
                 if language == "r":
                     assert entry["path"] == "packages/r/R/aircx-api.R"
+                elif language == "sql":
+                    assert entry["path"] == f"packages/sql/aircx/rules/{path.parent.name}.sql"
             else:
                 assert entry["status"] == "not_implemented" and entry["path"] is None
         assert not custody_errors(path, ROOT)

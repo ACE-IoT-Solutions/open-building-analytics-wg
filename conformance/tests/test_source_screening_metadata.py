@@ -42,10 +42,12 @@ def test_card_has_only_reviewed_fixed_profile_targets(path):
     assert all(
         c["status"] == "not_implemented" and c["path"] is None
         for target, c in card["implementations"].items()
-        if target not in {"python", "rust", "sql"}
+        if target not in {"python", "rust", "sql", "r"}
     )
-    for target in ("python", "rust", "sql"):
+    for target in ("python", "rust", "sql", "r"):
         assert card["implementations"][target]["status"] in {"implemented", "verified"}
+        assert (ROOT / card["implementations"][target]["path"]).is_file()
+    assert card["implementations"]["r"]["path"] == "packages/r/R/screening-engine.R"
     cases = [read(p) for p in path.parent.glob("vectors/*/case.json")]
     assert {"healthy", "fault", "boundary", "missing", "gate_off", "gap", "irregular"} <= {
         c["kind"] for c in cases

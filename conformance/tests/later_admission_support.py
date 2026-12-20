@@ -76,11 +76,14 @@ def custody_paths(root):
 
 
 def previous_registry(root):
-    document = json.loads((root / "spec/evaluation-profiles/registry.json").read_bytes())
+    current = (root / "spec/evaluation-profiles/registry.json").read_bytes()
+    document = json.loads(current)
     result = deepcopy(document)
+    present = []
     for profile, reference in PROFILES.items():
         if profile not in result["profiles"]:
             continue
+        present.append(profile)
         if result["profiles"].pop(profile) != reference:
             raise ValueError("Unreviewed later profile registry entry")
         path = root / reference["path"]
@@ -91,6 +94,13 @@ def previous_registry(root):
     raw = (json.dumps(result, indent=2, ensure_ascii=False) + "\n").encode()
     if hashlib.sha256(raw).hexdigest() not in PREVIOUS_REGISTRIES:
         raise ValueError("Unreviewed registered profile registry snapshot")
+    # Authenticate the complete lexical postimage, not only its projected values.
+    # Reapply the independently pinned additions in their recorded admission order.
+    forward = deepcopy(result)
+    for profile in present:
+        forward["profiles"][profile] = PROFILES[profile]
+    if current != (json.dumps(forward, indent=2, ensure_ascii=False) + "\n").encode():
+        raise ValueError("Unreviewed registered profile registry bytes")
     return raw
 
 
@@ -101,7 +111,7 @@ def preceding_cards(root, cards):
         "terminal": {"vav-2"},
     }
     result = list(cards)
-    expected = None
+    expected: dict[str, str] | None = None
     for group, slugs in groups.items():
         paths = {root / "rules/openfdd" / slug / "card.yaml" for slug in slugs}
         if not paths.intersection(result):

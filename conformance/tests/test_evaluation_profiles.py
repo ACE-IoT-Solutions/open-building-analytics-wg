@@ -445,12 +445,14 @@ def test_historical_schema_guard_rejects_other_capability_changes(scope):
     from conformance.tests.reset_trim_admission_support import historical_schema
 
     document = json.loads((ROOT / "spec/rule-card.schema.json").read_bytes())
-    properties = document["properties"]["implementations"]["properties"]["python"]["properties"]
+    implementations = document["properties"]["implementations"]["anyOf"][0]
+    properties = implementations["properties"]["python"]["properties"]
     if scope == "global":
         properties["status"]["enum"].append("unreviewed")
     else:
         properties["profiles"]["additionalProperties"]["oneOf"][0]["properties"]["status"][
             "enum"
         ].append("unreviewed")
-    with pytest.raises(AssertionError):
+    refusals: tuple[type[Exception], ...] = (AssertionError, ValueError)
+    with pytest.raises(refusals):
         historical_schema(document)

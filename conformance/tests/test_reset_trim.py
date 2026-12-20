@@ -173,7 +173,8 @@ def test_matrix_requires_all_literal_case_identities_without_basis_projection():
     matrix = build_matrix([], root=ROOT)
     rows = {row["id"]: row for row in matrix["rules"]}
     for rule, count in (("openfdd.reset-1", 43), ("openfdd.trim-1", 27)):
-        assert all(cell["casesRequired"] == count for cell in rows[rule]["languages"].values())
+        for cell in rows[rule]["languages"].values():
+            assert cell["casesRequired"] == (0 if cell["status"] == "not applicable" else count)
 
 
 def test_installed_rust_inputs_are_json_lines_with_literal_request_ownership(tmp_path):

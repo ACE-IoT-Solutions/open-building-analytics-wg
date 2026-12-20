@@ -267,10 +267,8 @@ def test_exact_custody_projection_and_unknown_mutations_fail_closed():
     assert before_minimum_oa(current) == old
     changed = deepcopy(current)
     changed["properties"]["title"]["minLength"] = 2
-    assert before_minimum_oa(changed) == changed
-    from scripts.firstsix_sql_custody import SCHEMA_SQL, before_sql, canonical_sha
-
-    assert canonical_sha(before_sql(changed)) != SCHEMA_SQL
+    with pytest.raises(ValueError):
+        before_minimum_oa(changed)
 
 
 @pytest.mark.parametrize(
@@ -312,6 +310,8 @@ def test_oa_addition_cannot_hide_changed_card_from_historical_proof(tmp_path):
 def test_oa_operand_guard_mutation_is_not_peeled():
     from scripts.minimum_oa.custody import before_minimum_oa
 
-    changed = load("spec/rule-card.schema.json")
+    from scripts.chilled_water.custody import before_chilled_water
+
+    changed = before_chilled_water(load("spec/rule-card.schema.json"))
     changed["allOf"][7]["then"]["properties"]["math"] = {}
     assert before_minimum_oa(changed) == changed

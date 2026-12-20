@@ -43,9 +43,33 @@ def test_chw_transition_keeps_all_116_previous_rows_and_exact_postimage(tmp_path
     )
     current = json.loads((ROOT / "rules/index.yaml").read_bytes())
     previous = json.loads(before)
-    assert len(previous["rules"]) == 116 and len(current["rules"]) == 118
+    from conformance.tests.later_admission_support import admitted_cards
+    from conformance.tests.cw_primary_history_support import preceding_cards
+
+    later = set(admitted_cards(ROOT))
+    cw = [
+        ROOT / "rules/openfdd" / name / "card.yaml" for name in ("cw-apr-1", "cw-fan-1", "cw-opt-1")
+    ]
+    assert preceding_cards(ROOT, cw) == []
+    later.update(path.relative_to(ROOT).as_posix() for path in cw)
+    projected = [dict(row) for row in current["rules"] if row["path"] not in later]
+    from scripts.r_screening_admission import before_card
+    from scripts import r12_card_custody as r12
+
+    proposal = r12.safe_file(ROOT, r12.EVIDENCE / "proposal.json")
+    assert hashlib.sha256(proposal).hexdigest() == r12.PROPOSAL_SHA
+    r12_members = {row["path"] for row in json.loads(proposal)["records"]}
+
+    for row in projected:
+        body = (ROOT / row["path"]).read_bytes()
+        if row["path"] in r12_members:
+            body = r12.historical_bytes(ROOT, row["path"])
+        card = json.loads(before_card(ROOT, row["path"], body))
+        assert row["revision"] == json.loads((ROOT / row["path"]).read_bytes())["revision"]
+        row["revision"] = card["revision"]
+    assert len(previous["rules"]) == 116 and len(projected) == 118
     assert [
-        row for row in current["rules"] if row["id"] not in {"openfdd.oa-1", "openfdd.chw-1"}
+        row for row in projected if row["id"] not in {"openfdd.oa-1", "openfdd.chw-1"}
     ] == previous["rules"]
     path = tmp_path / "rules/index.yaml"
     path.parent.mkdir()

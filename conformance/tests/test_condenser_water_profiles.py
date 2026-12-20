@@ -314,7 +314,13 @@ def test_old_schema_branches_unchanged_and_cli_preflights_before_file():
     )
     after = loads((ROOT / "conformance/profile-results.schema.json").read_bytes())
     assert after["allOf"][:-1] == before["allOf"]
-    assert after["properties"] == before["properties"]
+    assert after["properties"]["cacheContext"] == {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$",
+    }
+    assert {
+        key: value for key, value in after["properties"].items() if key != "cacheContext"
+    } == before["properties"]
     text = (ROOT / "packages/rust/crates/oba-cli/src/condenser_water.rs").read_text()
     assert text.index("condenser_water::preflight(id)") < text.index("fs::read(")
     assert "evaluate_raw(id, &raw)" in text and "error.envelope(id)" in text
@@ -342,13 +348,7 @@ def test_length_exceptions_are_five_exact_byte_pins_only(context):
     from scripts.check_file_length import generated_cw_metadata
 
     for name in ("spec/rule-card.schema.json", "spec/roles/oba-roles.json"):
-        raw = (
-            (
-                ROOT / "docs/evidence/cw3-schema-custody-20261217/_generated/rule-card-after.json"
-            ).read_bytes()
-            if name == "spec/rule-card.schema.json"
-            else (context / name).read_bytes()
-        )
+        raw = (ROOT / name).read_bytes()
         for relative in (name, "packages/rust/crates/oba-rules/bundle/" + name):
             path = context / relative
             write(context, relative, raw)
@@ -373,15 +373,21 @@ def test_make_routes_native_only_after_qualified_metadata_and_preserves_prior_co
     text = (ROOT / "Makefile").read_text()
     assert "scripts/cw_primary/profile_availability.py --run" in text
     assert "conformance-cw-primary:" in text
-    assert (
-        "$(wildcard conformance/profile-results/cw3-python.json conformance/profile-results/cw3-rust.json)"
-        in text
-    )
+    reports = next(line for line in text.splitlines() if line.startswith("PROFILE_REPORTS :="))
+    wildcard = reports.partition("$(wildcard ")[2].split(")", 1)[0].split()
+    assert {
+        "conformance/profile-results/cw3-python.json",
+        "conformance/profile-results/cw3-rust.json",
+    } <= set(wildcard)
     prior = (
         ROOT / "docs/evidence/cw3-profile-adapters-source-20261217/_generated/before/Makefile"
     ).read_text()
     for line in prior.splitlines():
         if line.startswith("\t") and "--profile " in line:
-            assert line in text
+            native, output = line.strip().rsplit(" --out ", 1)
+            native = native.removeprefix("uv run ")
+            assert any(
+                native in current and f"--out {output}" in current for current in text.splitlines()
+            )
     cap = (ROOT / "scripts/check_file_length.py").read_text()
     assert '"packages/r/inst/economizer/registry.json"' in cap

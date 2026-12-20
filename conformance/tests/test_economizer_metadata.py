@@ -22,9 +22,13 @@ def test_fixed_metadata_and_portable_fixture_pins(path):
     assert not list(validator("rule-card.schema.json").iter_errors(card))
     assert not validate_economizer(path, ROOT)
     for language, capability in card["implementations"].items():
-        if language in {"python", "rust"}:
+        if language in {"python", "rust", "sql", "r"}:
             assert capability["status"] == "implemented"
             assert capability["path"] and (ROOT / capability["path"]).is_file()
+            if language == "sql":
+                assert capability["path"] == f"packages/sql/economizer/rules/{path.parent.name}.sql"
+            elif language == "r":
+                assert capability["path"] == f"packages/r/R/{path.parent.name}.R"
         else:
             assert capability["path"] is None
             assert capability["status"] == "not_implemented"

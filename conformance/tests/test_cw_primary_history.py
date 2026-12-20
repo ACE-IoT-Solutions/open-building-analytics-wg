@@ -74,6 +74,9 @@ def test_partial_card_list_is_not_projected(context):
 
 def test_cw_role_inverse_accepts_only_exact_reviewed_full_document():
     current = json.loads((ROOT / "spec/roles/oba-roles.json").read_bytes())
+    from scripts.zone_comfort.inverse import before_zone_roles
+
+    current = before_zone_roles(current)
     original = before_primary_cw_roles(current)
     previous = before_utility_si_roles(current)
     assert len(current["roles"]) == 134 and len(previous["roles"]) == 132

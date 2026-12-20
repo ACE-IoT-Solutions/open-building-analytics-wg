@@ -169,9 +169,16 @@ def test_historical_build_hook_inverse_is_exact_and_unknown_changes_remain_visib
     from conformance.tests.oa_authority_v2_support import LEDGER, before_oa_build_hook
 
     from conformance.tests.chw_authority_v4_support import before_chw_v4_build_hook
+    from conformance.tests.chw_authority_v4_support import ANCHOR_LEDGER
 
     for name, record in json.loads(LEDGER.read_bytes()).items():
-        body = (ROOT / name).read_bytes()
+        body = (
+            ROOT / "docs/evidence/chw-v6-normal-tooling-20261217/_generated/v4-source" / name
+        ).read_bytes()
+        import hashlib
+
+        anchors = json.loads(ANCHOR_LEDGER.read_bytes())
+        assert hashlib.sha256(body).hexdigest() == anchors[name]["afterSha256"]
         body = before_chw_v4_build_hook(name, body)
         assert before_oa_build_hook(name, body) == (ROOT / record["preimagePath"]).read_bytes()
         assert before_oa_build_hook(name, body + b"\n") == body + b"\n"

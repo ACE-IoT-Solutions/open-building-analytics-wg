@@ -69,6 +69,30 @@ def test_changed_later_membership_body_is_rejected(registry_root):
         previous_registry(registry_root)
 
 
+@pytest.mark.parametrize("suffix", [b" ", b"\n"])
+def test_same_value_registry_lexical_changes_are_rejected(registry_root, suffix):
+    path = registry_root / "spec/evaluation-profiles/registry.json"
+    original = path.read_bytes()
+    path.write_bytes(original + suffix)
+    assert json.loads(path.read_bytes()) == json.loads(original)
+    with pytest.raises(ValueError, match="registry bytes"):
+        previous_registry(registry_root)
+
+
+def test_reordering_only_later_entries_is_not_a_byte_preservation_exception(registry_root):
+    path = registry_root / "spec/evaluation-profiles/registry.json"
+    original = json.loads(path.read_bytes())
+    document = deepcopy(original)
+    for profile in PROFILES:
+        del document["profiles"][profile]
+    for profile in reversed(PROFILES):
+        document["profiles"][profile] = PROFILES[profile]
+    assert document == original
+    path.write_text(json.dumps(document, indent=2) + "\n")
+    with pytest.raises(ValueError, match="registry bytes"):
+        previous_registry(registry_root)
+
+
 def test_incomplete_later_group_is_rejected():
     with pytest.raises(ValueError, match="complete later card group"):
         preceding_cards(ROOT, [ROOT / "rules/openfdd/zone-co2-hi/card.yaml"])

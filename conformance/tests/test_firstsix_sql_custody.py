@@ -85,6 +85,10 @@ def test_projection_rejects_every_unreviewed_field(tmp_path, mutation):
             schema["properties"]["revision"] = {"type": "string"}
             target.write_bytes(render(schema))
     path.write_bytes(render(document))
+    if mutation == "schema":
+        with pytest.raises(ValueError):
+            preserves_card(tmp_path, relative, CARD_PINS[relative])
+        return
     assert not preserves_card(tmp_path, relative, CARD_PINS[relative])
 
 

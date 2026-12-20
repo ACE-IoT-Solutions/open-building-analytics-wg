@@ -14,6 +14,9 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def test_exact_role_custody_preserves_all_previous_roles_and_rejects_other_edits():
     current = json.loads((ROOT / "spec/roles/oba-roles.json").read_bytes())
+    from scripts.zone_comfort.inverse import before_zone_roles
+
+    current = before_zone_roles(current)
     previous = before_utility_si_roles(current)
     added = {"utility_si_provided_energy", "utility_si_forward_power"}
     assert {**current, "roles": [r for r in current["roles"] if r["name"] not in added]} == previous
