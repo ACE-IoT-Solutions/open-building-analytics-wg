@@ -61,7 +61,10 @@ onMounted(async () => {
         <p>
           These rules show how measurements, time and thresholds become
           screening evidence.
-        </p></template
+        </p>
+        <a class="lab-library-link" href="#samples"
+          >Start with 10 visual examples <span aria-hidden="true">↗</span></a
+        ></template
       >
       <h2 v-else>Rule cards</h2>
       <nav

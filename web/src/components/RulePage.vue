@@ -26,6 +26,7 @@ import ChilledWaterWorkspace from "./ChilledWaterWorkspace.vue";
 import CondenserWaterExamples from "./CondenserWaterExamples.vue";
 import ZoneComfortTeaching from "./ZoneComfortTeaching.vue";
 import TerminalSetbackTeaching from "./TerminalSetbackTeaching.vue";
+import { sampleForRule } from "../lib/samples/catalog";
 import sources from "../data/generated/sources.json";
 import matrix from "../../public/conformance.json";
 import OperatingStates from "./OperatingStates.vue";
@@ -94,6 +95,11 @@ watch(
       @select="szvavProfileSelected = $event"
     />
     <template v-if="!szvavProfileSelected">
+      <p v-if="sampleForRule(rule.id)" class="rule-sample-link">
+        <a :href="`#samples/${sampleForRule(rule.id)!.id}`"
+          >Explore this rule as a time series ↗</a
+        >
+      </p>
       <h2>What it detects</h2>
       <p>{{ rule.summary }}</p>
       <h3>Why it matters</h3>
