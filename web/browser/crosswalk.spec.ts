@@ -76,7 +76,11 @@ test("cross-family links retain the authored policy differences", async ({
   });
   await expect(variants).toContainText("No cross-family conformance asserted");
   await expect(variants).toContainText("APAR raw min then one allowance");
-  const related = variants.locator('a[href="#rules/g36.mzvav.fc02"]');
+  const target = currentCard("g36.mzvav", "fc02");
+  const related = variants.getByRole("link", {
+    name: `${target.id}: ${target.title} (${target.status})`,
+    exact: true,
+  });
   await expect(related).toContainText(currentCard("g36.mzvav", "fc02").status);
   await related.click();
   await expect(page).toHaveURL(/#rules\/g36.mzvav.fc02$/);

@@ -95,9 +95,9 @@ test("column checklist matches names only and keeps qualification limits visible
   request,
 }) => {
   const catalog = (await (await request.get("/rules.json")).json()) as Catalog;
-  const target = [...catalog.rules].sort(
-    (a, b) => a.requiredRoles.length - b.requiredRoles.length,
-  )[0];
+  const target = catalog.rules
+    .filter((rule) => rule.relatedInputs?.headerMatchSufficient !== false)
+    .sort((a, b) => a.requiredRoles.length - b.requiredRoles.length)[0];
   await page.goto("/#rules");
   await page
     .getByText("Which declared columns do I have?", { exact: true })
@@ -106,16 +106,21 @@ test("column checklist matches names only and keeps qualification limits visible
     "does not establish qualified equipment bindings, units, fan proof, operating state, complete windows or an assessment",
   );
   await page
-    .getByLabel("Show only cards with all required columns selected", {
-      exact: true,
-    })
+    .getByLabel(
+      "Show only cards whose required history columns can be matched",
+      {
+        exact: true,
+      },
+    )
     .check();
   await expect(page.locator(".catalog-cards article")).toHaveCount(0);
   for (const name of target.requiredRoles) {
     await page.locator(`input[type="checkbox"][value="${name}"]`).check();
   }
-  const expected = catalog.rules.filter((rule) =>
-    rule.requiredRoles.every((name) => target.requiredRoles.includes(name)),
+  const expected = catalog.rules.filter(
+    (rule) =>
+      rule.relatedInputs?.headerMatchSufficient !== false &&
+      rule.requiredRoles.every((name) => target.requiredRoles.includes(name)),
   );
   await expect(page.locator(".catalog-cards article")).toHaveCount(
     expected.length,

@@ -51,7 +51,11 @@ export async function expectEveryConformanceReason(page: Page, matrix: Matrix) {
       cells: matrix.languages.map((language) => ({
         status: normalize(rule.languages[language].status),
         reason: normalize(rule.languages[language].reason),
-        cases: `${rule.languages[language].casesPassed} / ${rule.languages[language].casesRequired} cases`,
+        cases: ["verified", "failing"].includes(rule.languages[language].status)
+          ? `${rule.languages[language].casesPassed} / ${rule.languages[language].casesRequired} cases`
+          : ["stale", "unverified"].includes(rule.languages[language].status)
+            ? `Current case coverage is unverified (${rule.languages[language].casesRequired} required).`
+            : undefined,
       })),
     })),
   );

@@ -45,11 +45,11 @@ test("all17 draft native C6 pages preserve separate literal teaching outputs", a
       card.implementations,
     ) as [string, { status: string; path: string | null }][]) {
       expect(implementation.status).toBe(
-        ["python", "rust", "r"].includes(language)
+        ["python", "rust", "r", "sql"].includes(language)
           ? "implemented"
           : "not_implemented",
       );
-      if (["python", "rust", "r"].includes(language))
+      if (["python", "rust", "r", "sql"].includes(language))
         expect(implementation.path).toBeTruthy();
       else expect(implementation.path).toBeNull();
     }

@@ -49,11 +49,7 @@ function focusMain() {
   <a class="skip" href="#main" @click.prevent="focusMain">Skip to content</a>
   <header class="app-header">
     <div class="app-header-inner">
-      <a
-        href="#samples"
-        class="brand"
-        aria-label="Open Building Analytics sample lab"
-      >
+      <a href="#samples" class="brand">
         <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true">
           <path
             d="M3 27V16h7v11M15 27V7h7v20M27 27V12h6v15"
