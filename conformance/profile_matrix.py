@@ -10,7 +10,11 @@ def profile_cells(root, card, reports) -> dict[str, Any]:
         from conformance.terminal_setback import profile_cells as terminal_cells
 
         return terminal_cells(root, card, reports)
-    if card.get("id") in {"openfdd.zone-co2-hi", "openfdd.zone-rh", "openfdd.zone-temp-sp"}:
+    if type(card.get("id")) is str and card["id"] in {
+        "openfdd.zone-co2-hi",
+        "openfdd.zone-rh",
+        "openfdd.zone-temp-sp",
+    }:
         from conformance.zone_comfort import PROFILE, membership as zone_membership
         from conformance.zone_comfort import profile_cells as zone_cells
 
@@ -37,7 +41,10 @@ def profile_cells(root, card, reports) -> dict[str, Any]:
                 "languages": cells,
             }
         }
-    if card.get("id") in {"openfdd.util-interval", "openfdd.util-monthly"}:
+    if type(card.get("id")) is str and card["id"] in {
+        "openfdd.util-interval",
+        "openfdd.util-monthly",
+    }:
         from conformance.utility_si_matrix import profile_cells as utility_cells
 
         return utility_cells(root, card, reports)
@@ -110,6 +117,10 @@ def profile_cells(root, card, reports) -> dict[str, Any]:
             )
         except (ValueError, KeyError, jsonschema.ValidationError) as error:
             cell["reason"] = str(error)
+            if str(error) == "Stale profile evidence":
+                cell["status"] = "stale"
+            elif str(error) == "Profile has no result report":
+                cell["status"] = "unverified"
         cells[language] = cell
     return {
         SZVAV: dict(

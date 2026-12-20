@@ -79,7 +79,17 @@ const labels = {
             </td>
             <td class="counts">
               <template
-                v-if="evidence?.languages[language].casesRequired === 101"
+                v-if="
+                  evidence &&
+                  ['stale', 'unverified'].includes(
+                    evidence.languages[language].status,
+                  )
+                "
+              >
+                Awaiting current verification (101 required)
+              </template>
+              <template
+                v-else-if="evidence?.languages[language].casesRequired === 101"
                 >{{ evidence.languages[language].casesPassed }} / 101</template
               >
               <template v-else>Membership unavailable</template>

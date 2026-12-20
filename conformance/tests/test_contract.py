@@ -111,7 +111,29 @@ def test_stale_source_or_spec_report_never_verifies(corpus, path):
     data = report(corpus)
     changed = corpus / path
     changed.write_text(changed.read_text() + "\nchanged\n")
-    assert statuses(matrix_for(corpus, data)) == ["failing", "failing"]
+    assert statuses(matrix_for(corpus, data)) == ["stale", "stale"]
+
+
+@pytest.mark.parametrize("failed", [False, True])
+def test_mixed_fresh_and_stale_reports_preserve_current_failures(corpus, failed):
+    current = report(corpus)
+    if failed:
+        current["results"][0].update({"pass": False, "differences": ["current failure"]})
+    stale = copy.deepcopy(current)
+    stale["corpusDigest"] = "0" * 64
+    paths = [corpus / "current.json", corpus / "stale.json"]
+    for path, data in zip(paths, [current, stale], strict=True):
+        path.write_text(json.dumps(data))
+    matrix = build_matrix(load_reports(paths, corpus), corpus)
+    assert statuses(matrix) == (["failing", "stale"] if failed else ["stale", "stale"])
+
+
+def test_stale_report_does_not_hide_missing_implementation(corpus):
+    data = report(corpus)
+    (corpus / "packages/python/rules.py").unlink()
+    matrix = matrix_for(corpus, data)
+    assert statuses(matrix) == ["failing", "failing"]
+    assert "implementation path is missing" in matrix["rules"][0]["languages"]["python"]["reason"]
 
 
 def test_duplicate_and_contradictory_results_rejected(corpus):
@@ -156,7 +178,7 @@ def test_source_mutation_invalidates_exactly_its_language(corpus):
     (corpus / "packages/python/rules.py").write_text("def predicate(): return False\n")
     matrix = build_matrix(load_reports(paths, corpus), corpus)
     for row in matrix["rules"]:
-        assert row["languages"]["python"]["status"] == "failing"
+        assert row["languages"]["python"]["status"] == "stale"
         assert row["languages"]["rust"]["status"] == "verified"
 
 
@@ -239,13 +261,18 @@ def test_matrix_cli_exit_status_and_written_artifact(corpus, scenario, expected_
     assert result.returncode == expected_code, result.stdout + result.stderr
     assert out.is_file() and markdown_path.is_file()
     matrix = json.loads(out.read_text())
-    failing = [
+    blocking = [
         cell
         for row in matrix["rules"]
         for cell in row["languages"].values()
-        if cell["status"] == "failing"
+        if cell["status"] in {"failing", "stale", "unverified"}
     ]
-    assert bool(failing) is bool(expected_code)
+    assert bool(blocking) is bool(expected_code)
+    if scenario == "stale":
+        assert matrix["rules"][0]["languages"]["python"]["status"] == "stale"
+    if scenario in {"no-reports", "claimed-without-report"}:
+        target = "python" if scenario == "no-reports" else "rust"
+        assert matrix["rules"][0]["languages"][target]["status"] == "unverified"
     if scenario == "not-expressible":
         cell = matrix["rules"][0]["languages"]["cdl"]
         assert cell["status"] == "not applicable"

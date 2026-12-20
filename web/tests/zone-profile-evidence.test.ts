@@ -22,7 +22,20 @@ function profile(rows: ReturnType<typeof rules>) {
   return rows.find((row: { id: string }) => row.id === "openfdd.zone-co2-hi")
     .profiles[zoneProfileId];
 }
-test("current saved Zone evidence presents exactly27 cases without changing default support", () => {
+function verifiedFixture() {
+  const rows = rules();
+  for (const row of rows) {
+    const cell = row.profiles?.[zoneProfileId]?.languages.python;
+    if (cell)
+      Object.assign(cell, {
+        status: "verified",
+        casesPassed: cell.casesRequired,
+        reports: ["zone-comfort-python.json"],
+      });
+  }
+  return rows;
+}
+test("current Zone metadata shows missing qualification without claiming failed cases", () => {
   const current = rules();
   const before = structuredClone(current);
   const result = zoneProfileEvidence(current);
@@ -30,13 +43,15 @@ test("current saved Zone evidence presents exactly27 cases without changing defa
   assert.deepEqual(
     result?.map((row) => [row.ruleId, row.casesPassed, row.casesRequired]),
     [
-      ["openfdd.zone-co2-hi", 9, 9],
-      ["openfdd.zone-rh", 8, 8],
-      ["openfdd.zone-temp-sp", 10, 10],
+      ["openfdd.zone-co2-hi", 0, 9],
+      ["openfdd.zone-rh", 0, 8],
+      ["openfdd.zone-temp-sp", 0, 10],
     ],
   );
   assert.ok(
-    result?.every((row) => row.status === "verified" && row.reports.length > 0),
+    result?.every(
+      (row) => row.status === "unverified" && row.reports.length === 0,
+    ),
   );
   assert.deepEqual(current, before);
 });
@@ -69,7 +84,7 @@ test("missing, duplicate and mismatched metadata acquire no Zone badge", () => {
     { reports: ["x.json", "x.json"] },
     { status: { toString: () => "verified" } },
   ]) {
-    const current = rules();
+    const current = verifiedFixture();
     Object.assign(profile(current).languages.python, change);
     assert.equal(zoneProfileEvidence(current), null);
   }
@@ -82,7 +97,7 @@ test("missing, duplicate and mismatched metadata acquire no Zone badge", () => {
   ).languages.python.status = "verified";
   assert.equal(zoneProfileEvidence(promoted), null);
 });
-test("Zone panel renders actual report links, cases and missing-evidence state without evaluation", async () => {
+test("Zone panel renders verified fixture report links, cases and missing-evidence state without evaluation", async () => {
   const server = await createServer({
     root: fileURLToPath(new URL("..", import.meta.url)),
     server: { middlewareMode: true, hmr: { port: 0, host: "127.0.0.1" } },
@@ -93,13 +108,18 @@ test("Zone panel renders actual report links, cases and missing-evidence state w
     const { default: Component } = await server.ssrLoadModule(
       "/src/components/ZoneProfileEvidence.vue",
     );
-    const html = await renderToString(h(Component, { rules: rules() }));
+    const html = await renderToString(
+      h(Component, { rules: verifiedFixture() }),
+    );
     assert.match(html, /Zone comfort — named Python evidence, Level 2/);
     for (const count of ["9 / 9", "8 / 8", "10 / 10"])
       assert.ok(html.includes(count));
     assert.match(html, /zone-comfort-python.json/);
     assert.match(html, /site commissioning require separate evidence/);
     assert.doesNotMatch(html, /<button|Evaluate/);
+    const pending = await renderToString(h(Component, { rules: rules() }));
+    assert.match(pending, /unverified/);
+    assert.doesNotMatch(pending, /0 \/ 9/);
     const missing = await renderToString(h(Component, { rules: [] }));
     assert.match(missing, /Current Zone profile evidence is unavailable/);
     assert.doesNotMatch(missing, />verified</);

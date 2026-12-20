@@ -12,7 +12,7 @@ export const profileLanguages = [
 ] as const;
 export type ProfileLanguage = (typeof profileLanguages)[number];
 export interface ProfileCell {
-  status: "verified" | "failing" | "not implemented";
+  status: "verified" | "failing" | "stale" | "unverified" | "not implemented";
   casesPassed: number;
   casesRequired: number;
   reason: string;
@@ -34,7 +34,9 @@ function cell(value: unknown): ProfileCell | null {
   if (
     !row ||
     typeof row.status !== "string" ||
-    !["verified", "failing", "not implemented"].includes(row.status) ||
+    !["verified", "failing", "stale", "unverified", "not implemented"].includes(
+      row.status,
+    ) ||
     typeof row.reason !== "string" ||
     typeof row.casesPassed !== "number" ||
     !Number.isSafeInteger(row.casesPassed) ||

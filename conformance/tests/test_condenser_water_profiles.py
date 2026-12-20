@@ -243,7 +243,7 @@ def test_report_metadata_positive_disjoint_scopes_and_real_freshness(context, mo
         assert result["conformanceLevel"] == 2
         assert result["languages"]["python"]["status"] == "verified"
         assert result["languages"]["python"]["casesPassed"] == 7
-        assert result["languages"]["rust"]["status"] == "failing"
+        assert result["languages"]["rust"]["status"] == "unverified"
         assert all(
             result["languages"][lang]["status"] == "not implemented" for lang in LANGUAGES[2:]
         )
@@ -253,7 +253,7 @@ def test_report_metadata_positive_disjoint_scopes_and_real_freshness(context, mo
     assert not profiles.validate_report(report, context)
     assert (
         profile_cells(context, card(context), [report])[PROFILE]["languages"]["python"]["status"]
-        == "failing"
+        == "stale"
     )
 
 

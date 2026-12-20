@@ -30,7 +30,7 @@ def test_zone_saved_cells_reach_matrix_cli(tmp_path, monkeypatch, capsys, with_r
     }
     assert set(scope["languages"]) == {"python"}
     cell = scope["languages"]["python"]
-    assert cell["status"] == ("verified" if with_report else "failing")
+    assert cell["status"] == ("verified" if with_report else "unverified")
     assert cell["casesRequired"] == 9
     assert cell["casesPassed"] == (9 if with_report else 0)
     assert card["implementations"]["python"]["status"] == "not_implemented"

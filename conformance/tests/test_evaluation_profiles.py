@@ -364,7 +364,7 @@ def test_runner_full_membership_uses_literal_requests_and_complete_comparison(co
 
 
 @pytest.mark.parametrize("failure", ["missing", "stale", "failed", "level"])
-def test_declared_profile_with_incomplete_evidence_is_failing(context, failure):
+def test_declared_profile_with_incomplete_evidence_blocks_conformance(context, failure):
     configured = card(context, admitted=True)
     value = report(context)
     if failure == "stale":
@@ -378,7 +378,7 @@ def test_declared_profile_with_incomplete_evidence_is_failing(context, failure):
     # Select the card owning the mutated row so this probes its own subset.
     configured = card(context, value["results"][0]["ruleId"].rsplit(".", 1)[1], admitted=True)
     cell = profile_cells(context, configured, evidence)[p.SZVAV]["languages"]["python"]
-    assert cell["status"] == "failing"
+    assert cell["status"] == {"missing": "unverified", "stale": "stale"}.get(failure, "failing")
     assert cell["casesPassed"] == 0
 
 

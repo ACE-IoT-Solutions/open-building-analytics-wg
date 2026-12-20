@@ -185,7 +185,7 @@ def test_no_matching_evidence_keeps_zero_credit():
     card = json.loads((ROOT / "rules/openfdd/zone-co2-hi/card.yaml").read_bytes())
     for reports in ([], [{"evaluationProfile": "foreign", "language": "python"}]):
         cell = profile_cells(ROOT, card, reports)[PROFILE]["python"]
-        assert cell["status"] == "failing" and cell["casesPassed"] == 0
+        assert cell["status"] == "unverified" and cell["casesPassed"] == 0
 
 
 def isolated_copy(root, relative, content):

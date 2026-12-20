@@ -47,6 +47,10 @@ def profile_cells(root, card, reports) -> dict[str, Any]:
                 )
             except (ValueError, KeyError, jsonschema.ValidationError) as error:
                 cell["reason"] = str(error)
+                if str(error) == "Stale utility profile report":
+                    cell["status"] = "stale"
+                elif str(error) == "No fresh utility profile report":
+                    cell["status"] = "unverified"
         cells[language] = cell
     return {
         PROFILE: {

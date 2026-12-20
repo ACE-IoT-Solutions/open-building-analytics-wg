@@ -26,7 +26,9 @@ function cell(value: unknown, language: ProfileLanguage): ProfileCell | null {
   if (
     !row ||
     typeof row.status !== "string" ||
-    !["verified", "failing", "not implemented"].includes(row.status) ||
+    !["verified", "failing", "stale", "unverified", "not implemented"].includes(
+      row.status,
+    ) ||
     typeof row.reason !== "string" ||
     row.casesRequired !== 7 ||
     typeof row.casesPassed !== "number" ||

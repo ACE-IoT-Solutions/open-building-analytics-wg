@@ -85,7 +85,7 @@ def test_implemented_without_matching_evidence_cannot_gain_credit_or_import_sdk(
         assert card["implementations"]["python"]["profiles"][PROFILE]["status"] == "implemented"
         for reports in ([], [{"evaluationProfile": "unrelated-profile", "language": "python"}]):
             cell = profile_cells(ROOT, card, reports)[PROFILE]["python"]
-            assert cell["status"] == "failing"
+            assert cell["status"] == "unverified"
             assert cell["casesPassed"] == 0 and cell["reports"] == []
             assert cell["reason"] == (
                 "Named native implementation has no current installed qualification report."

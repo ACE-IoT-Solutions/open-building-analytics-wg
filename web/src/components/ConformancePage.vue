@@ -3,14 +3,37 @@ import matrix from "../../public/conformance.json";
 import AggregateProfileEvidence from "./AggregateProfileEvidence.vue";
 import UtilityAggregateEvidence from "./UtilityAggregateEvidence.vue";
 import ZoneProfileEvidence from "./ZoneProfileEvidence.vue";
+
+const statusCounts: Record<string, number> = {};
+for (const rule of matrix.rules) {
+  for (const cell of Object.values(rule.languages)) {
+    statusCounts[cell.status] = (statusCounts[cell.status] || 0) + 1;
+  }
+}
+
+function hasCurrentCaseResults(status: string) {
+  return status === "verified" || status === "failing";
+}
 </script>
 <template>
   <section>
     <h1>Conformance evidence</h1>
     <p>
-      Each cell compares the native implementation with every independent golden
-      vector. This verifies the stated draft semantics; source review remains
-      separate.
+      A verified cell records a comparison of the native implementation with
+      every independent golden vector for the stated draft semantics. Source
+      review remains separate.
+    </p>
+    <p>
+      Current verified: {{ statusCounts.verified || 0 }} · Stale evidence:
+      {{ statusCounts.stale || 0 }} · Awaiting a report:
+      {{ statusCounts.unverified || 0 }} · Failing current verification:
+      {{ statusCounts.failing || 0 }}
+    </p>
+    <p>
+      “Stale” means the saved report belongs to an earlier source or corpus
+      revision. “Unverified” means an implementation has no report. Both still
+      block conformance; neither indicates a current numerical test failed.
+      “Failing” means the available evidence fails comparison or validation.
     </p>
     <p>
       CDL/CXF entries marked “not applicable” are outside the current support
@@ -22,7 +45,8 @@ import ZoneProfileEvidence from "./ZoneProfileEvidence.vue";
       Spec {{ matrix.specVersion }} · <code>{{ matrix.corpusDigest }}</code>
     </p>
     <p>
-      Build <code>{{ matrix.buildCommit || "unavailable" }}</code><span
+      Recorded evidence build
+      <code>{{ matrix.buildCommit || "unavailable" }}</code><span
         v-if="matrix.worktreeDirty"
       >
         (includes local changes)</span
@@ -76,8 +100,10 @@ import ZoneProfileEvidence from "./ZoneProfileEvidence.vue";
                 </p>
                 <p
                   v-if="
-                    rule.languages[language as keyof typeof rule.languages]
-                      .status !== 'not applicable'
+                    hasCurrentCaseResults(
+                      rule.languages[language as keyof typeof rule.languages]
+                        .status,
+                    )
                   "
                 >
                   {{
@@ -90,6 +116,20 @@ import ZoneProfileEvidence from "./ZoneProfileEvidence.vue";
                       .casesRequired
                   }}
                   cases
+                </p>
+                <p
+                  v-else-if="
+                    ['stale', 'unverified'].includes(
+                      rule.languages[language as keyof typeof rule.languages]
+                        .status,
+                    )
+                  "
+                >
+                  Current case coverage is unverified ({{
+                    rule.languages[language as keyof typeof rule.languages]
+                      .casesRequired
+                  }}
+                  required).
                 </p>
               </details>
             </td>

@@ -163,7 +163,7 @@ def test_stale_profile_digest_cannot_verify(qualified_context):
     report["corpusDigest"] = "0" * 64
     assert profiles.validate_report(report, qualified_context) is False
     cells = oa.profile_cells(qualified_context, read(qualified_context / oa.CARD), [report])
-    assert cells[PROFILE]["languages"]["python"]["status"] == "failing"
+    assert cells[PROFILE]["languages"]["python"]["status"] == "stale"
 
 
 @pytest.mark.parametrize(

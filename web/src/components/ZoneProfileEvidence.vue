@@ -46,7 +46,10 @@ const titleId = `zone-profile-${useId()}`;
               <a :href="`#rules/${row.ruleId}`">{{ row.ruleId }}</a>
             </th>
             <td>{{ row.status }}</td>
-            <td>{{ row.casesPassed }} / {{ row.casesRequired }}</td>
+            <td v-if="['stale', 'unverified'].includes(row.status)">
+              Awaiting current verification ({{ row.casesRequired }} required)
+            </td>
+            <td v-else>{{ row.casesPassed }} / {{ row.casesRequired }}</td>
             <td>
               <p>{{ row.reason }}</p>
               <p v-for="name in row.reports" :key="name">

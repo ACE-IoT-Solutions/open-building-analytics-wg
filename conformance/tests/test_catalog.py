@@ -91,7 +91,7 @@ def test_fresh_matrix_drives_availability_and_stale_public_green_cannot_survive(
     path.write_text(json.dumps(definition))
     current, _, _ = build_catalog(catalog_root)
     assert current["rules"][0]["verifiedLanguages"] == []
-    assert current["rules"][0]["verification"]["python"]["status"] == "failing"
+    assert current["rules"][0]["verification"]["python"]["status"] == "stale"
     assert "stale" in current["rules"][0]["verification"]["python"]["reason"]
 
 
@@ -157,7 +157,7 @@ def test_capabilities_distinguish_local_csv_from_remote_evaluation(catalog_root)
     assert value["capabilities"]["bringYourOwnCsv"]["supported"] is True
     assert value["capabilities"]["bringYourOwnCsv"]["url"] == "./#playground"
     assert "no remote evaluation API" in value["capabilities"]["bringYourOwnCsv"]["execution"]
-    assert "qualified bindings" in value["capabilities"]["columnChecklist"]["scope"]
+    assert "qualified bindings" in value["capabilities"]["columnChecklist"]["scope"].lower()
 
 
 def test_missing_family_guide_or_role_is_rejected(catalog_root):

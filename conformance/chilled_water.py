@@ -335,6 +335,10 @@ def profile_cells(root, card, reports) -> dict[str, Any]:
             )
         except failures as error:
             cell["reason"] = str(error)
+            if str(error) == "Stale CHW profile evidence":
+                cell["status"] = "stale"
+            elif str(error) == "CHW profile has no result report":
+                cell["status"] = "unverified"
         cells[language] = cell
     return {
         PROFILE: dict(

@@ -152,7 +152,7 @@ def profile_cells(root, card, reports):
             },
             "languages": {
                 "python": {
-                    "status": "failing",
+                    "status": "unverified",
                     "casesRequired": len(manifest["cases"]),
                     "casesPassed": 0,
                     "reason": "Implemented/unverified candidate; native saved-evidence admission pending.",

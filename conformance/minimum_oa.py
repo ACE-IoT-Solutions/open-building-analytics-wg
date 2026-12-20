@@ -306,6 +306,10 @@ def profile_cells(root, card, reports) -> dict[str, Any]:
             )
         except failures as error:
             cell["reason"] = str(error)
+            if str(error) == "Stale OA profile evidence":
+                cell["status"] = "stale"
+            elif str(error) == "OA profile has no result report":
+                cell["status"] = "unverified"
         cells[language] = cell
     return {
         PROFILE: dict(

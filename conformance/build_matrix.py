@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT))
 from conformance.provenance import corpus_digest  # noqa: E402 - repository bootstrap for direct script invocation
 
 LANGUAGES = ["python", "rust", "sql", "r", "axon", "cdl"]
+BLOCKING_STATUSES = {"failing", "stale", "unverified"}
 
 
 def load_reports(paths, root=ROOT):
@@ -175,8 +176,9 @@ def build_matrix(reports, root=ROOT, profile_reports=()) -> dict[str, Any]:
                             if len(required_engines) == 1
                             else "SQL requires both DuckDB and PostgreSQL evidence."
                         )
+                stale_only = bool(errors) and len(errors) == sum(r["_stale"] for r in evidence)
                 cell.update(
-                    status="failing" if errors else "verified",
+                    status="stale" if stale_only else "failing" if errors else "verified",
                     reason="; ".join(errors)
                     if errors
                     else (
@@ -199,7 +201,9 @@ def build_matrix(reports, root=ROOT, profile_reports=()) -> dict[str, Any]:
                     casesPassed=min(counts, default=0),
                 )
             elif implementation["status"] != "not_implemented":
-                cell.update(status="failing", reason="Native implementation has no result report.")
+                cell.update(
+                    status="unverified", reason="Native implementation has no result report."
+                )
             cells[language] = cell
         from conformance.profile_matrix import profile_cells
 
@@ -244,6 +248,9 @@ def markdown(matrix):
         "# Conformance matrix",
         "",
         "A language cell verifies vector behavior, not source review or guideline compliance.",
+        "",
+        "Stale evidence belongs to an earlier source/corpus revision. Unverified implementations "
+        "have no report. Both block conformance; neither means a current numerical test failed.",
         "",
         "CDL/CXF cells marked not applicable are outside the current support scope, "
         "not missing implementations or failed tests. Their historical technical reasons are retained.",
@@ -303,14 +310,14 @@ def main() -> int:
         f"{rule['id']}/{language}: {cell['reason']}"
         for rule in matrix["rules"]
         for language, cell in rule["languages"].items()
-        if cell["status"] == "failing"
+        if cell["status"] in BLOCKING_STATUSES
     ]
     failures.extend(
         f"{rule['id']}/{profile}/{language}: {cell['reason']}"
         for rule in matrix["rules"]
         for profile, scope in rule.get("profiles", {}).items()
         for language, cell in scope["languages"].items()
-        if cell["status"] == "failing"
+        if cell["status"] in BLOCKING_STATUSES
     )
     for failure in failures:
         print(failure)

@@ -12,7 +12,7 @@ const members = [
 ] as const;
 export interface ZoneProfileRow {
   ruleId: string;
-  status: "verified" | "failing" | "not implemented";
+  status: "verified" | "failing" | "stale" | "unverified" | "not implemented";
   casesPassed: number;
   casesRequired: number;
   reason: string;
@@ -45,7 +45,13 @@ export function zoneProfileEvidence(
       !cell ||
       object(object(rule?.languages)?.python)?.status !== "not implemented" ||
       typeof cell.status !== "string" ||
-      !["verified", "failing", "not implemented"].includes(cell.status) ||
+      ![
+        "verified",
+        "failing",
+        "stale",
+        "unverified",
+        "not implemented",
+      ].includes(cell.status) ||
       typeof cell.casesPassed !== "number" ||
       !Number.isSafeInteger(cell.casesPassed) ||
       cell.casesPassed < 0 ||

@@ -70,7 +70,18 @@ const titleId = `utility-aggregate-${useId()}`;
               <th scope="row">{{ language }}</th>
               <td>{{ rule.languages[language].status }}</td>
               <td class="counts">
-                {{ rule.languages[language].casesPassed }} / 7
+                <template
+                  v-if="
+                    ['stale', 'unverified'].includes(
+                      rule.languages[language].status,
+                    )
+                  "
+                >
+                  Awaiting current verification (7 required)
+                </template>
+                <template v-else
+                  >{{ rule.languages[language].casesPassed }} / 7</template
+                >
               </td>
               <td>
                 <p>{{ rule.languages[language].reason }}</p>

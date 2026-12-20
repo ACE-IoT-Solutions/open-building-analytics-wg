@@ -134,7 +134,7 @@ def profile_cells(root, card, reports):
     )
     record = card["implementations"]["python"].get("profiles", {}).get(PROFILE, {})
     if record.get("status") in ("implemented", "verified"):
-        cell["status"] = "failing"
+        cell["status"] = "unverified"
         cell["reason"] = (
             "Named native implementation has no current installed qualification report."
         )
@@ -147,9 +147,13 @@ def profile_cells(root, card, reports):
 
             literal = {k: v for k, v in report.items() if not k.startswith("_")}
             if not validate_report(literal, root):
+                cell.update(status="stale", reason="Stale installed qualification report.")
                 continue
             rows = [r for r in report["results"] if r["ruleId"] == card["id"]]
             if {r["caseId"] for r in rows} != required:
+                cell.update(
+                    status="failing", reason="Qualification report case membership differs."
+                )
                 continue
             cell["casesPassed"] = sum(r["pass"] for r in rows)
             cell["status"] = "passing" if all(r["pass"] for r in rows) else "failing"
