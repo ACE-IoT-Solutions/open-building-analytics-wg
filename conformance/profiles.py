@@ -130,13 +130,10 @@ def profile_digest(root, language, profile_id):
         from conformance.minimum_oa import profile_digest as oa_digest
 
         return oa_digest(root, language)
-    from conformance.provenance import corpus_digest
+    from conformance.profile_inputs import scoped_profile_digest
     from conformance.unitary_szvav import authority_paths
 
     manifest, reference = membership(root, profile_id)
-    digest = hashlib.sha256(b"oba-profile-corpus-v1\0")
-    digest.update(profile_id.encode() + b"\0" + language.encode() + b"\0")
-    digest.update(corpus_digest(root, language).encode() + b"\0")
     paths = [
         root / REGISTRY,
         root / reference["path"],
@@ -164,10 +161,7 @@ def profile_digest(root, language, profile_id):
     }.get(language)
     if module:
         paths += [p for p in (root / module).rglob("*") if p.suffix in {".py", ".rs", ".json"}]
-    for path in sorted(set(paths)):
-        digest.update(path.relative_to(root).as_posix().encode() + b"\0")
-        digest.update(path.read_bytes() + b"\0")
-    return digest.hexdigest()
+    return scoped_profile_digest(root, language, profile_id, paths)
 
 
 def capability(card, language, profile_id, reference, root):

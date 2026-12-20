@@ -6,6 +6,8 @@ on:
   schedule:
     - cron: '17 4 * * *'
   workflow_dispatch:
+env:
+  OBA_CONFORMANCE_FORCE: ${{ github.event_name == 'schedule' && '1' || '0' }}
 permissions:
   contents: read
   pull-requests: read
@@ -134,18 +136,29 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - name: Restore content-validated conformance evidence
+        uses: actions/cache@v4
+        with:
+          path: |
+            conformance/results/r.json
+          key: ${{ runner.os }}-oba-evidence-v1-r-${{ matrix.version }}-${{ github.sha }}
+          restore-keys: ${{ runner.os }}-oba-evidence-v1-r-${{ matrix.version }}-
       - name: Install the container engine
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends podman
-      - name: Check the native R package on the pinned runtime
-        run: bash packages/r/container/check.sh '${{ matrix.version }}' "$RUNNER_TEMP/oba-r-receipts"
-      - name: Name the current admission report
-        if: matrix.role == 'current'
-        run: cp "$RUNNER_TEMP/oba-r-receipts/results.json" "$RUNNER_TEMP/oba-r-receipts/r.json"
+      - uses: astral-sh/setup-uv@v6
+        with: {enable-cache: true}
+      - run: uv sync --locked
+      - name: Check or reuse the complete native R campaign on the pinned runtime
+        run: >-
+          uv run python -m conformance.incremental --language r --batch
+          --runtime-key 'R-${{ matrix.version }}-${{ hashFiles('packages/r/tests/**', 'packages/r/tools/**', '.github/workflows/ci.yml') }}'
+          --work-dir "$RUNNER_TEMP/oba-r-receipts" --out conformance/results/r.json
+          -- bash packages/r/container/check.sh '${{ matrix.version }}' '{workdir}'
       - uses: actions/upload-artifact@v4
         if: matrix.role == 'current'
         with:
           name: r-conformance-current
-          path: ${{ runner.temp }}/oba-r-receipts/r.json
+          path: conformance/results/r.json
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()
@@ -160,6 +173,14 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - name: Restore content-validated conformance evidence
+        uses: actions/cache@v4
+        with:
+          path: |
+            conformance/results/axon.json
+            .conformance-artifacts/axon
+          key: ${{ runner.os }}-oba-evidence-v1-axon-${{ github.sha }}
+          restore-keys: ${{ runner.os }}-oba-evidence-v1-axon-
       - uses: astral-sh/setup-uv@v6
         with: {enable-cache: true}
       - run: uv sync --locked
@@ -197,6 +218,14 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - name: Restore content-validated conformance evidence
+        uses: actions/cache@v4
+        with:
+          path: |
+            conformance/results/cdl.json
+            .conformance-artifacts/cdl
+          key: ${{ runner.os }}-oba-evidence-v1-cdl-${{ github.sha }}
+          restore-keys: ${{ runner.os }}-oba-evidence-v1-cdl-
       - uses: astral-sh/setup-uv@v6
         with: {enable-cache: true}
       - uses: dtolnay/rust-toolchain@stable
@@ -251,6 +280,13 @@ jobs:
         options: --health-cmd pg_isready --health-interval 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
+      - name: Restore content-validated conformance evidence
+        uses: actions/cache@v4
+        with:
+          path: |
+            conformance/results/sql-*.json
+          key: ${{ runner.os }}-oba-evidence-v1-sql-${{ github.sha }}
+          restore-keys: ${{ runner.os }}-oba-evidence-v1-sql-
       - uses: astral-sh/setup-uv@v6
         with: {enable-cache: true}
       - run: uv sync --locked
@@ -308,6 +344,14 @@ jobs:
       OBA_POSTGRES_DSN: postgresql://oba:oba@localhost:5432/oba
     steps:
       - uses: actions/checkout@v4
+      - name: Restore content-validated conformance evidence
+        uses: actions/cache@v4
+        with:
+          path: |
+            conformance/results
+            conformance/profile-results
+          key: ${{ runner.os }}-oba-evidence-v1-conformance-${{ github.sha }}
+          restore-keys: ${{ runner.os }}-oba-evidence-v1-conformance-
       - name: Require successful CI dependencies
         run: python3 scripts/check_ci_dependencies.py
         env:

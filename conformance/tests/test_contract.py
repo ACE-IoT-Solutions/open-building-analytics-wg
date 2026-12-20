@@ -201,6 +201,7 @@ def test_matrix_cli_exit_status_and_written_artifact(corpus, scenario, expected_
 
     for name in [
         "build_matrix.py",
+        "case_inventory.py",
         "provenance.py",
         "profiles.py",
         "profile_matrix.py",

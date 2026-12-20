@@ -120,18 +120,12 @@ def authority_paths(root):
 
 
 def profile_digest(root, language):
-    from conformance.provenance import corpus_digest
+    from conformance.profile_inputs import scoped_profile_digest
 
     if language not in PROFILE_PATHS:
         raise ValueError("Unsupported CHW profile digest language")
     membership(root)
-    digest = hashlib.sha256(b"oba-profile-corpus-v1\0")
-    digest.update(PROFILE.encode() + b"\0" + language.encode() + b"\0")
-    digest.update(corpus_digest(root, language).encode() + b"\0")
-    for path in authority_paths(root):
-        digest.update(path.relative_to(root).as_posix().encode() + b"\0")
-        digest.update(path.read_bytes() + b"\0")
-    return digest.hexdigest()
+    return scoped_profile_digest(root, language, PROFILE, authority_paths(root))
 
 
 def compare(actual, expected, path=""):

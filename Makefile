@@ -1,6 +1,7 @@
-.PHONY: lint test conformance conformance-profiles conformance-cw-primary conformance-utility-si conformance-terminal-setback web wasm python rust sql cards axon cdl
+.PHONY: lint test conformance conformance-profiles conformance-cw-primary conformance-utility-si conformance-terminal-setback conformance-full web wasm python rust sql cards axon cdl
 
 OBA_CDL_CLI ?= cdl
+EVIDENCE = uv run python -m conformance.incremental
 PROFILE_REPORTS := $(foreach profile,szvav oa1 chw1,$(foreach language,python rust,conformance/profile-results/$(profile)-$(language).json)) $(wildcard conformance/profile-results/cw3-python.json conformance/profile-results/cw3-rust.json conformance/profile-results/utility-si-sql.json conformance/profile-results/zone-comfort-python.json)
 
 lint:
@@ -23,7 +24,7 @@ rust:
 
 sql:
 	uv run pytest packages/sql/tests packages/sql/openfdd_profile/tests
-	uv run python packages/sql/harness/run.py --out conformance/results/sql-duckdb.json
+	$(EVIDENCE) --language sql --out conformance/results/sql-duckdb.json -- python packages/sql/harness/run.py --engine duckdb --rules '{rule}' --out '{out}'
 
 cards:
 	uv run python scripts/check_lbnl_illustration.py
@@ -55,7 +56,7 @@ axon:
 	uv run python packages/axon/harness/utility_contracts.py
 	uv run python packages/axon/harness/guide_example.py
 	uv run pytest packages/axon/tests
-	uv run python -m packages.axon.runner --rules '*' --out conformance/results/axon.json
+	$(EVIDENCE) --language axon --batch --artifact packages/axon/build/results.json --artifact packages/axon/build/generated/actual.json --out conformance/results/axon.json -- python -m packages.axon.runner --rules '{rule}' --out '{out}'
 	uv run python packages/axon/tests/check_python_parity.py
 
 cdl:
@@ -66,7 +67,7 @@ cdl:
 	uv run python -m packages.cdl.generator.export_defaults
 	uv run python -m packages.cdl.modelica.export_profiles
 	uv run python -m packages.cdl.replay_hand
-	uv run python -m packages.cdl.generator.run --root . --artifacts packages/cdl/build/canonical conformance --out conformance/results/cdl.json
+	$(EVIDENCE) --language cdl --batch --artifact packages/cdl/build/canonical/bundle.json --artifact packages/cdl/build/canonical/results.json --artifact packages/cdl/build/canonical/graphs --out conformance/results/cdl.json -- python -m packages.cdl.generator.run --root . --artifacts packages/cdl/build/canonical conformance --rules '{rule}' --out '{out}'
 	uv run python -m packages.cdl.generator.native_trace --native-root . --bundle packages/cdl/build/canonical/bundle.json --out packages/cdl/build/native-trace.json
 	uv run python -m packages.cdl.generator.compare_trace packages/cdl/build/canonical/results.json packages/cdl/build/native-trace.json --bundle packages/cdl/build/canonical/bundle.json --out packages/cdl/build/native-parity.json
 	uv run python packages/cdl/validate_graphs.py packages/cdl/build/canonical/graphs --cli "$(OBA_CDL_CLI)" --out packages/cdl/build/canonical/published-cli-validation.json
@@ -74,25 +75,29 @@ cdl:
 	uv run python packages/cdl/validate_graphs.py packages/cdl/rules/handbuilt --cli "$(OBA_CDL_CLI)" --out packages/cdl/build/hand-cli-validation.json
 
 conformance:
-	uv run python -m open_building_analytics.conformance --rules '*' --out conformance/results/python.json
+	$(EVIDENCE) --language python --out conformance/results/python.json -- python -m open_building_analytics.conformance --rules '{rule}' --out '{out}'
 	uv run python scripts/check_sql_portability.py
-	cargo run -p oba-cli -- conformance --out conformance/results/rust.json
+	$(EVIDENCE) --language rust --out conformance/results/rust.json -- cargo run -p oba-cli -- conformance --rules '{rule}' --out '{out}'
 	$(MAKE) conformance-profiles
 	uv run python conformance/build_matrix.py --profile-reports $(PROFILE_REPORTS)
 
+# Deliberate full replay; ordinary builds reuse matching evidence.
+conformance-full:
+	OBA_CONFORMANCE_FORCE=1 $(MAKE) conformance
+
 conformance-profiles:
-	uv run python -m open_building_analytics.conformance --profile oba-unitary-szvav-json-v1 --out conformance/profile-results/szvav-python.json
-	uv run cargo run -p oba-cli -- profile-conformance --profile oba-unitary-szvav-json-v1 --out conformance/profile-results/szvav-rust.json
-	uv run python -m open_building_analytics.conformance --profile openfdd-minimum-oa-postgres-16b34032-v1 --out conformance/profile-results/oa1-python.json
-	uv run cargo run -p oba-cli -- profile-conformance --profile openfdd-minimum-oa-postgres-16b34032-v1 --out conformance/profile-results/oa1-rust.json
-	uv run python -m open_building_analytics.conformance --profile openfdd-chw-low-dt-postgres-16b34032-v1 --out conformance/profile-results/chw1-python.json
-	uv run cargo run -p oba-cli -- profile-conformance --profile openfdd-chw-low-dt-postgres-16b34032-v1 --out conformance/profile-results/chw1-rust.json
+	$(EVIDENCE) --language python --profile oba-unitary-szvav-json-v1 --out conformance/profile-results/szvav-python.json -- python -m open_building_analytics.conformance --profile oba-unitary-szvav-json-v1 --out '{out}'
+	$(EVIDENCE) --language rust --profile oba-unitary-szvav-json-v1 --out conformance/profile-results/szvav-rust.json -- cargo run -p oba-cli -- profile-conformance --profile oba-unitary-szvav-json-v1 --out '{out}'
+	$(EVIDENCE) --language python --profile openfdd-minimum-oa-postgres-16b34032-v1 --out conformance/profile-results/oa1-python.json -- python -m open_building_analytics.conformance --profile openfdd-minimum-oa-postgres-16b34032-v1 --out '{out}'
+	$(EVIDENCE) --language rust --profile openfdd-minimum-oa-postgres-16b34032-v1 --out conformance/profile-results/oa1-rust.json -- cargo run -p oba-cli -- profile-conformance --profile openfdd-minimum-oa-postgres-16b34032-v1 --out '{out}'
+	$(EVIDENCE) --language python --profile openfdd-chw-low-dt-postgres-16b34032-v1 --out conformance/profile-results/chw1-python.json -- python -m open_building_analytics.conformance --profile openfdd-chw-low-dt-postgres-16b34032-v1 --out '{out}'
+	$(EVIDENCE) --language rust --profile openfdd-chw-low-dt-postgres-16b34032-v1 --out conformance/profile-results/chw1-rust.json -- cargo run -p oba-cli -- profile-conformance --profile openfdd-chw-low-dt-postgres-16b34032-v1 --out '{out}'
 
 	uv run python scripts/cw_primary/profile_availability.py --run
 
 conformance-cw-primary:
-	uv run python -m open_building_analytics.conformance --profile openfdd-condenser-water-pandas-16b34032-v1 --out conformance/profile-results/cw3-python.json
-	uv run cargo run -p oba-cli -- profile-conformance --profile openfdd-condenser-water-pandas-16b34032-v1 --out conformance/profile-results/cw3-rust.json
+	$(EVIDENCE) --language python --profile openfdd-condenser-water-pandas-16b34032-v1 --out conformance/profile-results/cw3-python.json -- python -m open_building_analytics.conformance --profile openfdd-condenser-water-pandas-16b34032-v1 --out '{out}'
+	$(EVIDENCE) --language rust --profile openfdd-condenser-water-pandas-16b34032-v1 --out conformance/profile-results/cw3-rust.json -- cargo run -p oba-cli -- profile-conformance --profile openfdd-condenser-water-pandas-16b34032-v1 --out '{out}'
 
 # Use an installed SDK artifact and an explicitly owned PostgreSQL17.12 server.
 # RAW_OUT must be fresh: the runner refuses to overwrite an existing campaign.

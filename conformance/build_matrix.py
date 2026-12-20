@@ -42,6 +42,23 @@ def load_reports(paths, root=ROOT):
             if result["pass"] and result["differences"]:
                 raise ValueError(f"{path}: passing result cannot contain differences")
         report["_stale"] = report["corpusDigest"] != corpus_digest(root, report["language"])
+        if "ruleDigests" in report:
+            from conformance.evidence_inputs import rule_digest
+
+            ids = {row["ruleId"] for row in report["results"]}
+            if set(report["ruleDigests"]) != ids:
+                raise ValueError(f"{path}: rule digest membership differs")
+            cards = {
+                json.loads(p.read_text())["id"]: p for p in (root / "rules").rglob("card.yaml")
+            }
+            if not ids <= cards.keys():
+                raise ValueError(f"{path}: unknown fingerprinted rule")
+            report["_staleRules"] = {
+                rule_id: report["ruleDigests"][rule_id]
+                != rule_digest(root, cards[rule_id], report["language"])
+                for rule_id in ids
+            }
+            report["_stale"] = any(report["_staleRules"].values())
         report["_path"] = path.name
         reports.append(report)
     return reports
@@ -63,31 +80,9 @@ def build_matrix(reports, root=ROOT, profile_reports=()) -> dict[str, Any]:
     rows = []
     for path in sorted((root / "rules").rglob("card.yaml")):
         card = json.loads(path.read_text())
-        required = set()
-        if "scheduleRuntime" in card["pipeline"]:
-            from conformance.schedule_runtime import decode_case
+        from conformance.case_inventory import case_inventory
 
-            required.update(
-                decode_case(case_path, card["id"], root=root)["id"]
-                for case_path in path.parent.glob("vectors/*/request.json")
-            )
-        for case_path in path.parent.glob("vectors/*/case.json"):
-            if "resetTrim" in card["pipeline"]:
-                from conformance.reset_trim import decode_case
-
-                case = decode_case(case_path, card["id"], root=root)
-                required.add(case["case_id"])
-            else:
-                case = json.loads(case_path.read_text())
-                if case["basis"]["kind"] != "regression":
-                    required.add(case["id"])
-        if card["id"] in {f"g36.fcu.fc{i:02d}" for i in range(1, 6)}:
-            from conformance.unitary_fcu import native_cases
-
-            from conformance.unitary_fcu_scoped import cases as scoped_cases
-
-            required = {case["id"] for case in native_cases(root, card["id"])}
-            required.update(case["id"] for case in scoped_cases(root, card["id"]))
+        required, known = case_inventory(root, path, card)
         cells = {}
         for language in LANGUAGES:
             implementation = card["implementations"][language]
@@ -116,18 +111,13 @@ def build_matrix(reports, root=ROOT, profile_reports=()) -> dict[str, Any]:
                 errors, counts = [], []
                 for report in evidence:
                     cell["reports"].append(report["_path"])
-                    if report["_stale"]:
+                    if report.get("_staleRules", {}).get(card["id"], report["_stale"]):
                         errors.append(f"{report['_path']}: stale corpus digest")
                         continue
                     records = {
                         r["caseId"]: r for r in report["results"] if r["ruleId"] == card["id"]
                     }
                     missing = required - set(records)
-                    known = (
-                        required
-                        if any(key in card["pipeline"] for key in ("resetTrim", "scheduleRuntime"))
-                        else {p.parent.name for p in path.parent.glob("vectors/*/case.json")}
-                    )
                     unexpected = set(records) - known
                     if missing:
                         errors.append(f"{report['_path']}: missing cases {sorted(missing)}")
@@ -176,7 +166,9 @@ def build_matrix(reports, root=ROOT, profile_reports=()) -> dict[str, Any]:
                             if len(required_engines) == 1
                             else "SQL requires both DuckDB and PostgreSQL evidence."
                         )
-                stale_only = bool(errors) and len(errors) == sum(r["_stale"] for r in evidence)
+                stale_only = bool(errors) and len(errors) == sum(
+                    r.get("_staleRules", {}).get(card["id"], r["_stale"]) for r in evidence
+                )
                 cell.update(
                     status="stale" if stale_only else "failing" if errors else "verified",
                     reason="; ".join(errors)

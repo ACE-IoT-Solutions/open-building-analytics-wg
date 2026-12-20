@@ -35,11 +35,21 @@ def main() -> int:
     for engine in ("duckdb", "postgres"):
         command = [
             sys.executable,
+            "-m",
+            "conformance.incremental",
+            "--language",
+            "sql",
+            "--out",
+            f"conformance/results/sql-{engine}.json",
+            "--",
+            "python",
             "packages/sql/harness/run.py",
             "--engine",
             engine,
+            "--rules",
+            "{rule}",
             "--out",
-            f"conformance/results/sql-{engine}.json",
+            "{out}",
         ]
         if engine == "postgres":
             command += ["--dsn", args.dsn]

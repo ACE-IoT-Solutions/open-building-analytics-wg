@@ -1,6 +1,5 @@
 """Actual public primary-CW profile producer; no injected evaluator or science projection."""
 
-import hashlib
 import platform
 import subprocess
 from pathlib import Path
@@ -59,18 +58,12 @@ def authority_paths(root: Path) -> list[Path]:
 
 
 def profile_digest(root: Path, language: str) -> str:
-    from conformance.provenance import corpus_digest
+    from conformance.profile_inputs import scoped_profile_digest
 
     if language not in PATHS:
         raise ValueError("Unsupported CW primary profile language")
     membership(root)
-    digest = hashlib.sha256(b"oba-profile-corpus-v1\0")
-    digest.update(PROFILE.encode() + b"\0" + language.encode() + b"\0")
-    digest.update(corpus_digest(root, language).encode() + b"\0")
-    for path in authority_paths(root):
-        digest.update(path.relative_to(root).as_posix().encode() + b"\0")
-        digest.update(path.read_bytes() + b"\0")
-    return digest.hexdigest()
+    return scoped_profile_digest(root, language, PROFILE, authority_paths(root))
 
 
 def strict_response(raw: bytes) -> Any:
