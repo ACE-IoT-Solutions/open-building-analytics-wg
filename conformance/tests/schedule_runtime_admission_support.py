@@ -60,8 +60,9 @@ def preceding_cards(root, cards):
     """Peel authenticated later profiles, then the four pinned schedule additions."""
     from scripts.minimum_oa.validate import validate
     from conformance.tests.cw_primary_history_support import preceding_cards as before_cw
+    from conformance.tests.later_admission_support import preceding_cards as before_later
 
-    cards = before_cw(root, cards)
+    cards = before_cw(root, before_later(root, cards))
 
     chw = root / "rules/openfdd/chw-1/card.yaml"
     if chw in cards:
@@ -86,12 +87,9 @@ def preceding_cards(root, cards):
             assert result["availability"] == "qualified"
             # Exact registered snapshots before/after the reviewed primary-CW qualification.
             # These pins come from its immutable five-postimage ledger, not current bytes.
-            assert hashlib.sha256(
-                (root / "spec/evaluation-profiles/registry.json").read_bytes()
-            ).hexdigest() in {
-                "ad26b2a632efe15cd7fbb28447599693f7b07e1739348dee31187626970b8b61",
-                "b8f3649de729d0814a6cdc2cdcd1739798817e13ba3336e9a7b85b36a25dc088",
-            }, "Unreviewed registered profile registry snapshot"
+            from conformance.tests.later_admission_support import previous_registry
+
+            previous_registry(root)
             _, reference = membership(root)  # full933/closed66 source and physical qualification
             card = json.loads(chw.read_bytes())
             for language in ("python", "rust"):
@@ -163,6 +161,9 @@ def copy_custody_inputs(source, target):
 
     paths.update(ocl_paths(source))
     paths.add(source / "scripts/r12_card_custody.py")
+    from conformance.tests.later_admission_support import custody_paths as later_paths
+
+    paths.update(later_paths(source))
     from scripts.aircx_sql_schema import EVIDENCE as aircx_sql_schema_evidence
 
     paths.add(source / "scripts/aircx_sql_schema.py")

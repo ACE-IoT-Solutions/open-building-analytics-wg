@@ -66,7 +66,9 @@ def before(value, kind):
 
 
 def before_zone_roles(value):
-    return before(value, "roles")
+    from scripts.terminal_setback.roles_custody import before_terminal_setback_roles
+
+    return before(before_terminal_setback_roles(value), "roles")
 
 
 def before_zone_schema(value):
