@@ -65,7 +65,13 @@ def declared(root, index, manifest, reference):
         or index["sourceIdentity"]["membershipManifest"] != reference
     ):
         raise ValueError("Saved qualification declaration differs")
-    identity = index["sourceIdentity"]
+    from conformance.zone_comfort_refresh import MODULE_EDITS, effective_identity
+
+    # Check unchanged execution owners before consulting metadata amendments.
+    for row in index["sourceIdentity"]["moduleFiles"]:
+        if str(Path(row["path"]).relative_to(MODULE)) not in MODULE_EDITS:
+            body(root, row)
+    identity = effective_identity(root, index)
     if (
         identity["module"] != MODULE
         or identity["moduleFileCount"] != 72

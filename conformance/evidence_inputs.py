@@ -172,10 +172,15 @@ def digest_inputs(root, paths, *, language, profile=None, cards=()):
         elif relative == "spec/evaluation-profiles/registry.json" and profile:
             value = json.loads(path.read_bytes())["profiles"].get(profile)
         elif relative == "spec/roles/oba-roles.json":
+
+            def card_roles(card):
+                roles = card.get("roles", [])
+                if isinstance(roles, dict):
+                    return [role for group in roles.values() for role in group]
+                return roles
+
             names = {
-                r if isinstance(r, str) else r["name"]
-                for card in cards
-                for r in card.get("roles", [])
+                r if isinstance(r, str) else r["name"] for card in cards for r in card_roles(card)
             }
             value = [r for r in json.loads(path.read_bytes())["roles"] if r["name"] in names]
         else:

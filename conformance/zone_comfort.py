@@ -81,6 +81,8 @@ def profile_digest(root, language):
         "conformance/zone_comfort_runtime.py",
         "conformance/zone_comfort_compare.py",
         "conformance/zone_comfort_evidence.py",
+        "conformance/zone_comfort_refresh.py",
+        "docs/evidence/zone-comfort-native-20261218/_generated/metadata-refresh-20261219/refresh.json",
     }
     assembly = json.loads((root / MODULE / "source/_generated/assembly.json").read_bytes())
     source_members = set(assembly["moduleMembership"])

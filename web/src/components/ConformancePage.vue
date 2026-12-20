@@ -24,8 +24,8 @@ function hasCurrentCaseResults(status: string) {
       review remains separate.
     </p>
     <p>
-      Current verified: {{ statusCounts.verified || 0 }} · Stale evidence:
-      {{ statusCounts.stale || 0 }} · Awaiting a report:
+      Global contracts verified: {{ statusCounts.verified || 0 }} · Stale
+      evidence: {{ statusCounts.stale || 0 }} · Awaiting a report:
       {{ statusCounts.unverified || 0 }} · Failing current verification:
       {{ statusCounts.failing || 0 }}
     </p>

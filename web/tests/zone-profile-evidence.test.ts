@@ -35,7 +35,7 @@ function verifiedFixture() {
   }
   return rows;
 }
-test("current Zone metadata shows missing qualification without claiming failed cases", () => {
+test("current saved Zone qualification presents all27 cases without changing global support", () => {
   const current = rules();
   const before = structuredClone(current);
   const result = zoneProfileEvidence(current);
@@ -43,15 +43,13 @@ test("current Zone metadata shows missing qualification without claiming failed 
   assert.deepEqual(
     result?.map((row) => [row.ruleId, row.casesPassed, row.casesRequired]),
     [
-      ["openfdd.zone-co2-hi", 0, 9],
-      ["openfdd.zone-rh", 0, 8],
-      ["openfdd.zone-temp-sp", 0, 10],
+      ["openfdd.zone-co2-hi", 9, 9],
+      ["openfdd.zone-rh", 8, 8],
+      ["openfdd.zone-temp-sp", 10, 10],
     ],
   );
   assert.ok(
-    result?.every(
-      (row) => row.status === "unverified" && row.reports.length === 0,
-    ),
+    result?.every((row) => row.status === "verified" && row.reports.length > 0),
   );
   assert.deepEqual(current, before);
 });
@@ -117,7 +115,18 @@ test("Zone panel renders verified fixture report links, cases and missing-eviden
     assert.match(html, /zone-comfort-python.json/);
     assert.match(html, /site commissioning require separate evidence/);
     assert.doesNotMatch(html, /<button|Evaluate/);
-    const pending = await renderToString(h(Component, { rules: rules() }));
+    const pendingRows = rules();
+    for (const row of pendingRows) {
+      const cell = row.profiles?.[zoneProfileId]?.languages.python;
+      if (cell)
+        Object.assign(cell, {
+          status: "unverified",
+          casesPassed: 0,
+          reports: [],
+          reason: "Rendering fixture only: awaiting installed qualification",
+        });
+    }
+    const pending = await renderToString(h(Component, { rules: pendingRows }));
     assert.match(pending, /unverified/);
     assert.doesNotMatch(pending, /0 \/ 9/);
     const missing = await renderToString(h(Component, { rules: [] }));

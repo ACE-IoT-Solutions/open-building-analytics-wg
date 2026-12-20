@@ -91,6 +91,28 @@ def test_missing_fingerprints_cannot_fall_back_to_legacy_hash(corpus):
         load_reports([path], corpus)
 
 
+def test_nested_card_roles_bind_relevant_registry_definitions(corpus):
+    roles = json.loads(card(corpus).read_bytes())["roles"]
+    names = [r["name"] for group in roles.values() for r in group]
+    registry = corpus / "spec/roles/oba-roles.json"
+    registry.parent.mkdir()
+    registry.write_text(
+        json.dumps(
+            {
+                "roles": [
+                    *[dict(name=name, unit="1") for name in names],
+                    dict(name="unrelated-role", unit="1"),
+                ]
+            }
+        )
+    )
+    path = scoped_report(corpus)
+    edit(registry, lambda r: r["roles"][-1].update(unit="unrelated edit"))
+    assert statuses(corpus, path) == ["verified", "verified"]
+    edit(registry, lambda r: r["roles"][0].update(unit="changed scientific definition"))
+    assert statuses(corpus, path) == ["stale", "stale"]
+
+
 @pytest.mark.parametrize("language", ["python", "rust", "sql", "r", "axon", "cdl"])
 def test_definition_and_capability_scoping_for_every_adapter(corpus, language):
     before = rule_digest(corpus, card(corpus), language)
