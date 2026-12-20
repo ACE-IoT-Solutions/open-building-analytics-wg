@@ -42,7 +42,7 @@ test_that("catalog dispatch preserves exact staged or admitted AIRCx capability 
   }
   unavailable_aircx <- if (admitted) character() else aircx
   cw3 <- paste0("openfdd.", c("cw-fan-1", "cw-apr-1", "cw-opt-1"))
-  expect_length(catalog, 121L)
+  expect_length(catalog, 127L)
   unitary <- c(sprintf("g36.fcu.fc%02d", 1:5), sprintf("g36.szvav.fc%02d", 2:15))
   screening <- paste0("openfdd.", c(
     "ahu-ducthi", "ahu-satdev", "ahu-simul", "cmd-1", "dmp-1", "vlv-1"
@@ -88,7 +88,9 @@ test_that("catalog dispatch preserves exact staged or admitted AIRCx capability 
     setdiff(catalog, native),
     c(
       "openfdd.oa-1", "openfdd.chw-1", cw3, unitary, unavailable_screening, unavailable_aircx,
-      unavailable_economizer, unavailable_schedule_reset
+      unavailable_economizer, unavailable_schedule_reset,
+      "openfdd.util-interval", "openfdd.util-monthly", "openfdd.vav-2",
+      "openfdd.zone-co2-hi", "openfdd.zone-rh", "openfdd.zone-temp-sp"
     )
   )
   for (id in cw3) {

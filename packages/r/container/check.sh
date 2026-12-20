@@ -60,9 +60,11 @@ podman exec "$oba_container" Rscript /oba/packages/r/tools/check-utilities.R /ob
 podman exec "$oba_container" Rscript /oba/packages/r/tools/check-installed-provenance.R /oba > "$oba_receipts/provenance-negative.log" 2>&1
 podman exec "$oba_container" Rscript /oba/packages/r/tools/sync-cards.R /oba --check > "$oba_receipts/card-drift.log" 2>&1
 podman exec "$oba_container" Rscript /oba/packages/r/conformance/run.R \
-  --root /oba --out /oba/r.json > "$oba_receipts/conformance.log" 2>&1
-podman exec "$oba_container" Rscript /oba/packages/r/tools/dump-results.R /oba /oba/observed.json > "$oba_receipts/observed.log" 2>&1
-podman cp "$oba_container:/oba/observed.json" "$oba_receipts/observed.json"
+  --root /oba --out /oba/r.json --diagnostics-out /oba/source-actuals.json \
+  > "$oba_receipts/conformance.log" 2>&1
+# The runner captures source-family public bodies from the same full replay.
+# The older generic DataFrame exporter cannot dispatch the admitted batch APIs.
+podman cp "$oba_container:/oba/source-actuals.json" "$oba_receipts/source-actuals.json"
 podman cp "$oba_container:/oba/packages/r/inst/source-manifest.json" "$oba_receipts/source-manifest.json"
 podman exec --workdir /oba "$oba_container" R CMD build packages/r > "$oba_receipts/build.log" 2>&1
 podman exec --workdir /oba "$oba_container" R CMD check --no-manual --no-vignettes \

@@ -6,6 +6,7 @@ import json
 import shutil
 from pathlib import Path
 import subprocess
+import tempfile
 import urllib.request
 import zipfile
 import sys
@@ -70,22 +71,28 @@ def main():
         record_image(input_digest, cache)
         print("Restored owned runtime image cache")
         return
-    subprocess.run(
-        [
-            "podman",
-            "build",
-            "--cpu-period=100000",
-            "--cpu-quota=100000",
-            "--memory=768m",
-            "--memory-swap=768m",
-            "-t",
-            IMAGE,
-            "-f",
-            str(recipe),
-            str(ROOT),
-        ],
-        check=True,
-    )
+    # The image consumes only the pinned runtime distribution. Never send the
+    # repository's Git history, worktrees, evidence or build caches to Podman.
+    with tempfile.TemporaryDirectory(prefix="oba-axon-image-context-") as temporary:
+        context = Path(temporary)
+        destination = context / directory.relative_to(ROOT)
+        shutil.copytree(directory, destination)
+        subprocess.run(
+            [
+                "podman",
+                "build",
+                "--cpu-period=100000",
+                "--cpu-quota=100000",
+                "--memory=768m",
+                "--memory-swap=768m",
+                "-t",
+                IMAGE,
+                "-f",
+                str(recipe),
+                str(context),
+            ],
+            check=True,
+        )
     result = subprocess.run(
         ["podman", "image", "inspect", IMAGE],
         capture_output=True,

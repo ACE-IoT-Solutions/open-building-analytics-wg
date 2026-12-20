@@ -60,7 +60,8 @@ cli_copy <- file.path(temporary, "identical-cli.R")
 stopifnot(file.copy(file.path(root, "packages/r/conformance/run.R"), cli_copy))
 report <- file.path(temporary, "identical-copy.json")
 status <- system2(file.path(R.home("bin"), "Rscript"),
-  c(shQuote(cli_copy), "--root", shQuote(root), "--out", shQuote(report)),
+  c(shQuote(cli_copy), "--root", shQuote(root), "--out", shQuote(report),
+    "--rules", "g36.mzvav.fc01"),
   stdout = FALSE, stderr = FALSE
 )
 stopifnot(status == 0L, file.exists(report))
@@ -117,7 +118,7 @@ report <- file.path(temporary, "startup-shadow.json")
 status <- system2(file.path(R.home("bin"), "Rscript"),
   c(
     shQuote(file.path(root, "packages/r/conformance/run.R")), "--root", shQuote(root),
-    "--out", shQuote(report)
+    "--out", shQuote(report), "--rules", "g36.mzvav.fc01"
   ),
   env = paste0("R_PROFILE_USER=", shQuote(profile)),
   stdout = FALSE, stderr = FALSE

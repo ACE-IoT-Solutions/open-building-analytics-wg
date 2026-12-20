@@ -29,7 +29,7 @@ def intervals(mask, poll_seconds=300.0):
                 last=timestamp(group.index[-1]),
                 count=int(len(group)),
                 duration=round(
-                    hours_true(group.reindex(mask.index).fillna(False), poll_seconds), 4
+                    hours_true(group.reindex(mask.index, fill_value=False), poll_seconds), 4
                 ),
             )
         )

@@ -38,6 +38,6 @@ def test_admitted_source_cannot_overwrite_original_recut_witness():
         ROOT / EVIDENCE / "recut-ledger.json",
     ]
     before = {Path(path): path.read_bytes() for path in paths}
-    with pytest.raises(ValueError, match="Preserve the original"):
+    with pytest.raises(ValueError, match="cannot overwrite a registered authority"):
         write_snapshots(ROOT)
     assert {path: path.read_bytes() for path in paths} == before

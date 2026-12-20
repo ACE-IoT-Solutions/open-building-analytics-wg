@@ -40,7 +40,11 @@ def test_registered_authority_is_complete_and_has_no_mutable_member():
         assert (snapshots / "authority-index.json").read_bytes() == index_body
     for item in index["files"]:
         assert hashlib.sha256(resources[item["path"]]).hexdigest() == item["sha256"]
-    assert "spec/rule-card.schema.json" in resources
+    assert "spec/rule-card.schema.json" not in resources
+    assert (
+        "docs/evidence/joint-r17-apar-schema-chw-recut-20261217/_generated/"
+        "witnesses/rule-card-proposed.json"
+    ) in resources
     assert "spec/roles/oba-roles.json" in resources
     assert "spec/chw-low-delta/v1/role-bindings.json" in resources
     assert (
@@ -64,7 +68,8 @@ def test_full_card_postimages_change_only_reviewed_metadata():
     manifest = before[MANIFEST]
     manifest["availability"] = "qualified"
     assert after[MANIFEST] == manifest
-    registry = before[REGISTRY]
+    # Qualification owns the CHW entry and preserves every current foreign profile.
+    registry = json.loads((ROOT / REGISTRY).read_bytes())
     registry["profiles"][PROFILE] = reference
     assert after[REGISTRY] == registry
     card = before[CARD]
@@ -81,7 +86,7 @@ def test_full_card_postimages_change_only_reviewed_metadata():
     assert after[CARD]["pipeline"]["chilledWaterLowDelta"]["roleBindings"].endswith(
         "role-bindings.json"
     )
-    # The mutation recipe always starts from the preserved unavailable preimage.
+    # The own-card recipe starts from the preserved unavailable preimage.
     original_card = json.loads(unavailable_bytes(ROOT)[CARD])
     assert (
         original_card["implementations"]["python"]["profiles"][PROFILE]["status"]

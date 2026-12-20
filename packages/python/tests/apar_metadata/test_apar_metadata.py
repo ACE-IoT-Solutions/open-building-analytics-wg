@@ -64,7 +64,7 @@ def test_supplied_mode_does_not_replace_command_or_endpoint():
 def test_apar_operand_rejected_without_apar_pipeline():
     card = deepcopy(CARD)
     card["pipeline"] = {"runProof": {"statusRole": "apar_operating_mode", "threshold": 0}}
-    assert "explicit APAR pipeline" in " ".join(validate_apar(card, ROOT))
+    assert "APAR SQL path requires its exact APAR pipeline" in validate_apar(card, ROOT)
 
 
 def test_cross_family_reference_rejected():
@@ -182,11 +182,20 @@ def test_sql_unavailable_apar_refuses_before_rows_parameters_or_engine(number):
         evaluate(card, [], {"bad": True}, engine="unsupported-engine")
 
 
-def test_axon_selection_does_not_turn_catalog_entries_into_claimed_kernels():
+def test_axon_selection_does_not_turn_catalog_entries_into_claimed_kernels(tmp_path):
     from packages.axon.runner import collect
 
-    assert len(list((ROOT / "rules/apar").glob("*/card.yaml"))) == 28
-    assert collect(ROOT, "apar.*") == []
+    paths = list((ROOT / "rules/apar").glob("*/card.yaml"))
+    assert len(paths) == 28
+    # The current production cards have admitted native kernels. Exercise the
+    # unavailable-capability boundary explicitly instead of assuming historical state.
+    for path in paths:
+        card = json.loads(path.read_bytes())
+        card["implementations"]["axon"].update(status="not_implemented", path=None)
+        target = tmp_path / path.relative_to(ROOT)
+        target.parent.mkdir(parents=True)
+        target.write_text(json.dumps(card))
+    assert collect(tmp_path, "apar.*") == []
 
 
 @pytest.mark.parametrize("name", ["S", "ewma.supplyTemperature"])

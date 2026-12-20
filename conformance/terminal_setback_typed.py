@@ -9,6 +9,14 @@ def type_name(value):
     return type(value).__module__ + "." + type(value).__qualname__
 
 
+def pandas_name(value, pd):
+    """Use the contract's public pandas names, preserving unknown subclass identity."""
+    for cls in (pd.Series, pd.DatetimeIndex, pd.RangeIndex, pd.Index):
+        if type(value) is cls:
+            return "pandas." + cls.__name__
+    return type_name(value)
+
+
 def scalar(value, pd, np):
     if value is None:
         return dict(kind="none", sourceClass=type_name(value))
@@ -56,7 +64,7 @@ def tree(value, pd, np):
 
 def index(value, pd, np):
     result: dict[str, Any] = dict(
-        sourceClass=type_name(value), dtype=str(value.dtype), name=tree(value.name, pd, np)
+        sourceClass=pandas_name(value, pd), dtype=str(value.dtype), name=tree(value.name, pd, np)
     )
     if isinstance(value, pd.DatetimeIndex):
         tz = value.tz
@@ -77,7 +85,7 @@ def series(value, pd, np):
     if value is None:
         return None
     return dict(
-        sourceClass=type_name(value),
+        sourceClass=pandas_name(value, pd),
         dtype=str(value.dtype),
         name=tree(value.name, pd, np),
         index=index(value.index, pd, np),

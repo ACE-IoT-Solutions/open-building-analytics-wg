@@ -183,6 +183,8 @@ def run_global(
         return 0
     if batch:
         pending = sorted(cards)
+    elif work_dir and len(pending) > 1:
+        raise ValueError("Retained work directories require one pending rule or a batch campaign")
     engine = cached.get("engine") if cached and cached.get("cacheContext") == context else None
     exit_code = 0
     for selected in ["*"] if batch else pending:
@@ -309,8 +311,6 @@ def main():
         )
     if not args.batch and not any("{rule}" in c for c in command):
         parser.error("per-rule native argv must contain {rule}")
-    if args.work_dir and not args.batch:
-        parser.error("retained work directories require a batch campaign")
     if args.artifact and not args.batch:
         parser.error("retained parity artifacts require a complete batch campaign")
     return run_global(

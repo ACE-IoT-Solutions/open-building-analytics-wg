@@ -100,11 +100,13 @@ CSV timestamps must match the complete UTC ISO form, including the entire
 clock and either Z or +00:00; trailing text and duplicate timezone syntax are
 rejected before R timestamp conversion. Ordinary fractional seconds are retained.
 
-The canonical conformance corpus contains 1,005 independent cases;
+The native conformance corpus contains 3,405 cases across 97 admitted rules;
 `tools/check-utilities.R ROOT` separately checks 44 classifier and 25 stage cases.
-`tools/dump-results.R ROOT OUT` writes observed diagnostics/timelines for comparison,
-never canonical expectations. Its double serialization uses 17 significant
-digits so differences are not hidden by JSON presentation rounding.
+The container exports source-family actual bodies during that same conformance
+replay using `--diagnostics-out`, without running a second generic API pass.
+The older `tools/dump-results.R ROOT OUT` exporter uses the generic DataFrame API
+and does not dispatch the admitted family batch APIs. It never writes canonical
+expectations; its double serialization uses 17 significant digits.
 
 For `openfdd.fc1` through `openfdd.fc15`, the original UTC clock column is kept
 before canonical preprocessing. Complete UTC ISO strings retain exact microticks,

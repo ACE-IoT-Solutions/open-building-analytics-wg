@@ -1,3 +1,3 @@
 """Reviewed terminal-setback physical source contract anchor."""
 
-CONTRACT_SHA = "cbf22ae1019bf07e298a026bc35667acbab3f1f616aaadf9960e44cda732a6d5"
+CONTRACT_SHA = "68487739c7e193f41b9ca55d1d2d35c8f98fb3f87832c8fb34c379a1c5d585b7"

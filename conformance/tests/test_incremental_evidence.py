@@ -157,6 +157,40 @@ def executions(root):
     return [json.loads(line) for line in (root / "executions.jsonl").read_text().splitlines()]
 
 
+def test_single_rule_can_retain_native_receipts(corpus, driver):
+    work = corpus / "retained"
+    assert run(corpus, driver, pattern="oba.first", work_dir=work) == 0
+    captured = (work / "results.json").read_bytes()
+    assert run(corpus, driver, pattern="oba.first", work_dir=work) == 0
+    assert (work / "results.json").read_bytes() == captured
+    assert executions(corpus) == ["oba.first"]
+
+
+def test_multiple_pending_rules_cannot_share_one_retained_directory(corpus, driver):
+    with pytest.raises(ValueError, match="one pending rule or a batch"):
+        run(corpus, driver, work_dir=corpus / "retained")
+    assert not (corpus / "executions.jsonl").exists()
+
+
+def test_failed_native_producer_keeps_its_owned_diagnostics(corpus):
+    script = corpus / "failed.py"
+    script.write_text(
+        "import pathlib,sys\n"
+        "pathlib.Path(sys.argv[2]).parent.joinpath('native.stderr').write_text('fixture failure')\n"
+        "sys.exit(2)\n"
+    )
+    work = corpus / "retained"
+    with pytest.raises(ValueError, match="produced no report"):
+        run(
+            corpus,
+            [sys.executable, str(script), "{rule}", "{out}"],
+            pattern="oba.first",
+            work_dir=work,
+        )
+    assert (work / "native.stderr").read_text() == "fixture failure"
+    assert not (corpus / "result.json").exists()
+
+
 def test_rerun_only_changed_checks_and_preserve_evidence_bytes(corpus, driver):
     assert run(corpus, driver) == 0
     assert executions(corpus) == ["oba.first", "oba.second"]
