@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 date -u '+UTC: %Y-%m-%dT%H:%M:%SZ'
-printf 'Runner: %s; OS: %s; arch: %s; workflow label: ubuntu-24.04\n' \
+printf 'Runner: %s; OS: %s; arch: %s\n' \
   "${RUNNER_NAME:-unknown}" "${RUNNER_OS:-unknown}" "${RUNNER_ARCH:-unknown}"
 printf 'Image: %s; version: %s\n' "${ImageOS:-unknown}" "${ImageVersion:-unknown}"
 uname -srmo
