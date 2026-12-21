@@ -55,12 +55,16 @@ jobs:
       - run: cd web && npm ci && npx playwright install --with-deps chromium
       - name: Validate source and cards
         run: make lint cards
-      - name: Test Python and Rust, including PostgreSQL
-        run: make test
       - name: Build and install production SQL distributions
         run: >-
           uv run python scripts/prepare_sql_ci.py
-          --out "$RUNNER_TEMP/oba-native-sql" --env-out "$GITHUB_ENV"
+          --out "$RUNNER_TEMP/oba-native-sql"
+          --env-out "$RUNNER_TEMP/oba-native-sql.env"
+      - name: Test Python and Rust, including PostgreSQL
+        run: make test
+      - name: Activate installed SQL interpreters for conformance
+        # Missing-artifact tests run before these environment variables are exported.
+        run: cat "$RUNNER_TEMP/oba-native-sql.env" >> "$GITHUB_ENV"
       - name: Verify native conformance
         run: make conformance
       - name: Build and test portal
