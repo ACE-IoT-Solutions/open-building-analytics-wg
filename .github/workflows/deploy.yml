@@ -94,10 +94,10 @@ jobs:
         run: make conformance
       - name: Build and test portal
         run: make web
-      - name: Verify sample lab, themes and accessibility
+      - name: Verify sample lab, ontology discovery, themes and accessibility
         env:
           OBA_PLAYWRIGHT_USE_DIST: '1'
-        run: cd web && npx playwright test sample-lab.spec.ts --workers=1
+        run: cd web && npx playwright test sample-lab.spec.ts equipment-discovery.spec.ts --workers=1
       - name: Identify the published source
         run: |
           python - <<'PY'

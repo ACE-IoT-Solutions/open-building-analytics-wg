@@ -1,0 +1,128 @@
+# Draft domain semantics; source representation is preserved independently.
+mappings:
+- currentName: unitary_equipment_operating_status
+  newName: start_stop_status
+  inputKind: status
+  pointClass: brick:Start_Stop_Status
+  equipmentClass: brick:HVAC_Equipment
+  equipmentPath: []
+  equipmentAnyOf:
+  - brick:Fan_Coil_Unit
+  - oawg:Single_Zone_AHU
+  note: Explicit own-equipment numeric-zero-one status; no fan command or speed fallback.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/UNITLESS
+    allowedValues:
+    - 0
+    - 1
+    source: rules/g36.fcu/fc04/card.yaml
+    interpretation: Preserve the declared source encoding and explicit occupied/run/suppression meaning
+      in this rule card. Numeric 0 and 1 remain numbers; a status class does not coerce them to Boolean.
+- currentName: unitary_alarm_suppression_status
+  newName: diagnostic_suppression_status
+  inputKind: status
+  pointClass: oawg:Diagnostic_Suppression_Status
+  equipmentClass: brick:HVAC_Equipment
+  equipmentPath: []
+  equipmentAnyOf:
+  - brick:Fan_Coil_Unit
+  - oawg:Single_Zone_AHU
+  note: Bind the same diagnostic and equipment. Preserve 0 reportable / 1 suppressed; missing remains
+    unknown.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/UNITLESS
+    allowedValues:
+    - 0
+    - 1
+    source: rules/g36.fcu/fc04/card.yaml
+    interpretation: Preserve the declared source encoding and explicit occupied/run/suppression meaning
+      in this rule card. Numeric 0 and 1 remain numbers; a status class does not coerce them to Boolean.
+- currentName: fan_coil_discharge_air_temperature
+  newName: supply_air_temperature_sensor
+  inputKind: measured-point
+  pointClass: brick:Supply_Air_Temperature_Sensor
+  equipmentClass: brick:Fan_Coil_Unit
+  equipmentPath: []
+  note: Own FCU path and current target; preserve qualified sensor/fan placement and exclude AHU propagation.
+- currentName: fan_coil_return_air_temperature
+  newName: return_air_temperature_sensor
+  inputKind: measured-point
+  pointClass: brick:Return_Air_Temperature_Sensor
+  equipmentClass: brick:Fan_Coil_Unit
+  equipmentPath: []
+  note: Own FCU path and current target; preserve qualified sensor/fan placement and exclude AHU propagation.
+- currentName: fan_coil_discharge_air_temperature_setpoint
+  newName: supply_air_temperature_setpoint
+  inputKind: setpoint
+  pointClass: brick:Supply_Air_Temperature_Setpoint
+  equipmentClass: brick:Fan_Coil_Unit
+  equipmentPath: []
+  note: Own FCU path and current target; preserve qualified sensor/fan placement and exclude AHU propagation.
+- currentName: fan_coil_heating_valve_position_command
+  newName: heating_valve__valve_position_command
+  inputKind: command
+  pointClass: brick:Valve_Position_Command
+  equipmentClass: brick:Fan_Coil_Unit
+  equipmentPath:
+  - relation: brick:hasPart
+    class: brick:Heating_Valve
+  scopePrefix: heating_valve
+  note: Own FCU hydronic valve command in percent; no feedback or terminal-reheat substitution.
+- currentName: fan_coil_cooling_valve_position_command
+  newName: cooling_valve__valve_position_command
+  inputKind: command
+  pointClass: brick:Valve_Position_Command
+  equipmentClass: brick:Fan_Coil_Unit
+  equipmentPath:
+  - relation: brick:hasPart
+    class: brick:Cooling_Valve
+  scopePrefix: cooling_valve
+  note: Own FCU hydronic valve command in percent; no feedback or terminal-reheat substitution.
+- currentName: single_zone_heating_economizer_discharge_air_temperature_setpoint
+  newName: heating_economizer_supply_air_temperature_setpoint
+  inputKind: setpoint
+  pointClass: oawg:Heating_Economizer_Supply_Air_Temperature_Setpoint
+  equipmentClass: oawg:Single_Zone_AHU
+  equipmentPath: []
+  note: Current heating/economizer branch target; the separate cooling target cannot substitute.
+- currentName: single_zone_cooling_discharge_air_temperature_setpoint
+  newName: cooling_supply_air_temperature_setpoint
+  inputKind: setpoint
+  pointClass: oawg:Cooling_Supply_Air_Temperature_Setpoint
+  equipmentClass: oawg:Single_Zone_AHU
+  equipmentPath: []
+  note: Current cooling branch target; the heating/economizer target cannot substitute.
+- currentName: single_zone_total_supply_air_volume_flow_rate
+  newName: supply_air_flow_sensor
+  inputKind: measured-point
+  pointClass: brick:Supply_Air_Flow_Sensor
+  equipmentClass: oawg:Single_Zone_AHU
+  equipmentPath: []
+  note: Measured own-unit total flow. A qualified fan-speed estimate requires a separate binding variant.
+  bindingGaps:
+  - The separately qualified fan-speed estimate needs an explicit derivation and source binding.
+- currentName: outdoor_air_volume_flow_rate
+  newName: outside_air_flow_sensor
+  inputKind: measured-point
+  pointClass: brick:Outside_Air_Flow_Sensor
+  equipmentClass: brick:AHU
+  equipmentPath: []
+  note: Actual own outside-intake flow station; damper position is not a flow measurement.
+- currentName: single_zone_minimum_outdoor_air_damper_position_command
+  newName: minimum_outside_damper_command_position
+  inputKind: configuration-value
+  configuration:
+    property: oawg:minimum_outside_damper_command_position
+    source: spec/unitary/README.md
+    description: Current active outside-air damper minimum command endpoint.
+  note: Preserve the supplied source value and percent scale; do not replace with current actuator feedback.
+- currentName: single_zone_maximum_cooling_fan_speed_command
+  newName: maximum_cooling_fan_speed_reference
+  inputKind: configuration-value
+  configuration:
+    property: oawg:maximum_cooling_fan_speed_reference
+    source: spec/unitary/README.md
+    description: Explicit maximum-cooling fan-speed reference in the source percent scale.
+  note: Preserve the supplied source value and percent scale; do not replace with current actuator feedback.

@@ -1,4 +1,4 @@
-.PHONY: lint test conformance conformance-profiles conformance-cw-primary conformance-utility-si conformance-terminal-setback conformance-full web wasm python rust sql cards axon cdl
+.PHONY: lint test conformance conformance-profiles conformance-cw-primary conformance-utility-si conformance-terminal-setback conformance-full web wasm python rust sql cards axon cdl kb-roles
 
 OBA_CDL_CLI ?= cdl
 # Byte-pinned zone source/evidence is checked by custody validators, not reformatted.
@@ -43,9 +43,14 @@ cards:
 	uv run python scripts/quiz_review.py --check
 	uv run python scripts/validate_classifier_fixtures.py
 	uv run python scripts/validate_roles.py
+	$(MAKE) kb-roles
 	uv run python scripts/check_sources.py
 	uv run python scripts/build_rule_index.py --check
 	uv run python scripts/check_lbnl_sources.py
+
+kb-roles:
+	uv run python -m scripts.validate_kb_roles --check
+	uv run python -m scripts.audit_kb_roles --check
 
 test:
 	uv run python scripts/vectors/mutants.py

@@ -1,0 +1,83 @@
+# Draft semantic mappings; source values are preserved independently.
+mappings:
+- currentName: terminal_air_volume_flow_rate
+  newName: supply_air_flow_sensor
+  inputKind: measured-point
+  pointClass: brick:Supply_Air_Flow_Sensor
+  equipmentClass: brick:VAV
+  equipmentPath: []
+  note: Own terminal's qualified airflow, with the source pressure-independent tracking requirement.
+- currentName: terminal_active_air_volume_flow_rate_setpoint
+  newName: supply_air_flow_setpoint
+  inputKind: setpoint
+  pointClass: brick:Supply_Air_Flow_Setpoint
+  equipmentClass: brick:VAV
+  equipmentPath: []
+  note: Current active own-terminal target, not a design flow or an AHU total.
+- currentName: terminal_occupied_operation_status
+  newName: occupied_mode_status
+  inputKind: status
+  pointClass: brick:Occupied_Mode_Status
+  equipmentClass: brick:VAV
+  equipmentPath: []
+  note: Explicit qualified occupied operation; preserve Boolean or numeric-zero-one encoding.
+  representation:
+    valueType: boolean
+    canonicalUnit: http://qudt.org/vocab/unit/UNITLESS
+    source: rules/vpacc/zone-temperature/card.yaml
+    interpretation: Explicit source operating/occupied proof with the unchanged registry carrier and rule-card
+      binding. Missing is not assumed OFF. The ontology class does not change the value type.
+- currentName: zone_air_temperature
+  newName: zone_air_temperature_sensor
+  inputKind: measured-point
+  pointClass: brick:Zone_Air_Temperature_Sensor
+  equipmentClass: brick:VAV
+  equipmentPath:
+  - relation: brick:feeds
+    class: rec:HVACZone
+  note: A point of the explicitly served zone; a point from another zone cannot match.
+- currentName: zone_heating_temperature_setpoint
+  newName: effective_heating_zone_air_temperature_setpoint
+  inputKind: setpoint
+  pointClass: brick:Effective_Heating_Zone_Air_Temperature_Setpoint
+  equipmentClass: brick:VAV
+  equipmentPath:
+  - relation: brick:feeds
+    class: rec:HVACZone
+  note: Current qualified heating target of the served zone, not an AHU or supply-air target.
+- currentName: zone_cooling_temperature_setpoint
+  newName: effective_cooling_zone_air_temperature_setpoint
+  inputKind: setpoint
+  pointClass: brick:Effective_Cooling_Zone_Air_Temperature_Setpoint
+  equipmentClass: brick:VAV
+  equipmentPath:
+  - relation: brick:feeds
+    class: rec:HVACZone
+  note: Current qualified cooling target of the served zone, not an AHU or supply-air target.
+- currentName: terminal_reheat_entering_air_temperature_reference
+  newName: heating_coil_entering_air_temperature_sensor
+  inputKind: measured-point
+  pointClass: oawg:Heating_Coil_Entering_Air_Temperature_Sensor
+  equipmentClass: brick:VAV
+  equipmentPath:
+  - relation: brick:hasPart
+    class: brick:Heating_Coil
+  note: Qualified entering-side air station; serving-AHU approximation needs explicit path provenance.
+- currentName: terminal_reheat_leaving_air_temperature_reference
+  newName: heating_coil_leaving_air_temperature_sensor
+  inputKind: measured-point
+  pointClass: oawg:Heating_Coil_Leaving_Air_Temperature_Sensor
+  equipmentClass: brick:VAV
+  equipmentPath:
+  - relation: brick:hasPart
+    class: brick:Heating_Coil
+  note: Qualified leaving-side air station; it is not an assertion of an exact coil port.
+- currentName: terminal_reheat_position_command
+  newName: reheat_command
+  inputKind: command
+  pointClass: brick:Reheat_Command
+  equipmentClass: brick:VAV
+  equipmentPath:
+  - relation: brick:hasPart
+    class: brick:Heating_Coil
+  note: Preserve the explicit percent command; infer neither a hydronic valve nor feedback.

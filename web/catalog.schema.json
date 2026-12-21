@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "catalog.schema.json",
-  "title": "Open Building Analytics static catalog v1",
+  "title": "Open Building Analytics static catalog v1.1",
   "type": "object",
   "required": [
     "schemaVersion",
@@ -13,12 +13,14 @@
     "families",
     "roles",
     "sources",
-    "rules"
+    "rules",
+    "equipmentVocabulary",
+    "pointVocabulary"
   ],
   "additionalProperties": false,
   "properties": {
     "schemaVersion": {
-      "const": "1.0.0"
+      "const": "1.1.0"
     },
     "specVersion": {
       "type": "string"
@@ -93,6 +95,29 @@
       "type": "array",
       "items": {
         "$ref": "#/$defs/rule"
+      }
+    },
+    "equipmentVocabulary": {
+      "$ref": "#/$defs/equipmentVocabulary"
+    },
+    "pointVocabulary": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "sourceRoles"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uri"
+          },
+          "label": {
+            "type": "string"
+          },
+          "sourceRoles": {
+            "$ref": "#/$defs/strings"
+          }
+        },
+        "additionalProperties": false
       }
     }
   },
@@ -178,7 +203,11 @@
         "browserExampleDeclared",
         "vectorCount",
         "source",
-        "links"
+        "links",
+        "equipmentConceptIds",
+        "equipmentFilterIds",
+        "equipmentSearchTerms",
+        "pointRequirements"
       ],
       "additionalProperties": false,
       "properties": {
@@ -256,6 +285,108 @@
               "type": "string",
               "minLength": 1
             }
+          }
+        },
+        "equipmentConceptIds": {
+          "$ref": "#/$defs/strings"
+        },
+        "equipmentFilterIds": {
+          "$ref": "#/$defs/strings"
+        },
+        "equipmentSearchTerms": {
+          "$ref": "#/$defs/strings"
+        },
+        "pointRequirements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "role",
+              "pointClass",
+              "label",
+              "ownerClass",
+              "collection",
+              "completeMembershipRequired",
+              "shape",
+              "reviewState"
+            ]
+          }
+        }
+      }
+    },
+    "equipmentStrings": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "equipmentUris": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "format": "uri"
+      }
+    },
+    "equipmentConcept": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "kind", "aliases", "broader", "basis"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uri"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": ["equipment", "system", "location", "source-scope"]
+        },
+        "aliases": {
+          "$ref": "#/$defs/equipmentStrings"
+        },
+        "broader": {
+          "$ref": "#/$defs/equipmentUris"
+        },
+        "ontologyAliases": {
+          "$ref": "#/$defs/equipmentUris"
+        },
+        "basis": {
+          "type": "string",
+          "minLength": 1
+        },
+        "equipmentClass": {
+          "type": "string",
+          "format": "uri"
+        },
+        "shape": {
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    },
+    "equipmentVocabulary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scope", "matching", "provenance", "concepts"],
+      "properties": {
+        "scope": {
+          "const": "discovery-only"
+        },
+        "matching": {
+          "const": "broader-or-narrower"
+        },
+        "provenance": {
+          "type": "object"
+        },
+        "concepts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/equipmentConcept"
           }
         }
       }

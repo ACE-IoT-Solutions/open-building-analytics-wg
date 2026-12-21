@@ -1,0 +1,180 @@
+# Draft explicit source bindings; no native adapter or numerical change.
+mappings:
+- currentName: zone_comfort_zone_air_co2
+  newName: co2_level_sensor
+  inputKind: measured-point
+  semantic:
+    source: spec/zone-comfort/v1/role-bindings.json
+    description: CO2 mole fraction in the explicitly bound comfort zone.
+    scope: Same explicitly commissioned comfort-zone/equipment boundary; originating physical station
+      and relationships must be independently identified.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/UNITLESS
+    carrierKinds:
+    - number
+    - missing
+    source: spec/zone-comfort/v1/role-bindings.json
+    interpretation: Canonical dimensionless fraction, not a displayed ppm number; preserve the declared
+      source-PPM conversion.
+  note: Draft physical-zone point requirement with explicit source carrier/unit interpretation; site
+    equivalence still requires review.
+  pointClass: brick:CO2_Level_Sensor
+  locationClass: rec:HVACZone
+  equipmentPath: []
+  sourceBinding:
+    source: spec/zone-comfort/v1/role-bindings.json
+    pointer: /bindings/0
+    sourceRole: zone_air_co2
+    sourceUnit: unit:PPM
+    sha256: 4fa6763ec0c237fb981cc48d9fb39c991b73b1e776cc465455a2bf590c8ddc73
+- currentName: zone_comfort_zone_air_relative_humidity
+  newName: zone_air_humidity_sensor
+  inputKind: measured-point
+  semantic:
+    source: spec/zone-comfort/v1/role-bindings.json
+    description: Relative humidity in the explicitly bound comfort zone.
+    scope: Same explicitly commissioned comfort-zone/equipment boundary; originating physical station
+      and relationships must be independently identified.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/UNITLESS
+    carrierKinds:
+    - number
+    - missing
+    source: spec/zone-comfort/v1/role-bindings.json
+    interpretation: Canonical fraction, not source percent RH; preserve missing-RH assessment branches.
+  note: Draft physical-zone point requirement with explicit source carrier/unit interpretation; site
+    equivalence still requires review.
+  pointClass: brick:Zone_Air_Humidity_Sensor
+  locationClass: rec:HVACZone
+  equipmentPath: []
+  sourceBinding:
+    source: spec/zone-comfort/v1/role-bindings.json
+    pointer: /bindings/1
+    sourceRole: zone_air_relative_humidity
+    sourceUnit: unit:PERCENT_RH
+    sha256: 4fa6763ec0c237fb981cc48d9fb39c991b73b1e776cc465455a2bf590c8ddc73
+- currentName: zone_comfort_return_air_relative_humidity
+  newName: zone_comfort_return_air_relative_humidity
+  inputKind: measured-point
+  semantic:
+    source: spec/zone-comfort/v1/role-bindings.json
+    description: Relative humidity at the explicitly associated return-air station.
+    scope: Same explicitly commissioned comfort-zone/equipment boundary; originating physical station
+      and relationships must be independently identified.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/UNITLESS
+    carrierKinds:
+    - number
+    - missing
+    source: spec/zone-comfort/v1/role-bindings.json
+    interpretation: Canonical fraction; a return-air station is not automatically the zone sensor.
+  note: Source-defined proposal. No exact Brick class, equipment topology or automatic interchangeability
+    is asserted.
+  sourceBinding:
+    source: spec/zone-comfort/v1/role-bindings.json
+    pointer: /bindings/2
+    sourceRole: return_air_relative_humidity
+    sourceUnit: unit:PERCENT_RH
+    sha256: 4fa6763ec0c237fb981cc48d9fb39c991b73b1e776cc465455a2bf590c8ddc73
+- currentName: zone_comfort_chiller_electric_current
+  newName: zone_comfort_chiller_electric_current
+  inputKind: measured-point
+  semantic:
+    source: spec/zone-comfort/v1/role-bindings.json
+    description: Explicit chiller electric-current evidence associated with the comfort evaluation.
+    scope: Same explicitly commissioned comfort-zone/equipment boundary; originating physical station
+      and relationships must be independently identified.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/A
+    carrierKinds:
+    - number
+    - missing
+    source: spec/zone-comfort/v1/role-bindings.json
+    interpretation: Canonical amperes; source proof/quality reachability remains conditional.
+  note: Source-defined proposal. No exact Brick class, equipment topology or automatic interchangeability
+    is asserted.
+  sourceBinding:
+    source: spec/zone-comfort/v1/role-bindings.json
+    pointer: /bindings/21
+    sourceRole: chiller_electric_current
+    sourceUnit: unit:A
+    sha256: 4fa6763ec0c237fb981cc48d9fb39c991b73b1e776cc465455a2bf590c8ddc73
+- currentName: zone_comfort_chiller_electric_power
+  newName: zone_comfort_chiller_electric_power
+  inputKind: measured-point
+  semantic:
+    source: spec/zone-comfort/v1/role-bindings.json
+    description: Explicit chiller electric-power evidence associated with the comfort evaluation.
+    scope: Same explicitly commissioned comfort-zone/equipment boundary; originating physical station
+      and relationships must be independently identified.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/W
+    carrierKinds:
+    - number
+    - missing
+    source: spec/zone-comfort/v1/role-bindings.json
+    interpretation: Canonical watts; source kW conversion is explicit and occurs only in the existing
+      adapter.
+  note: Source-defined proposal. No exact Brick class, equipment topology or automatic interchangeability
+    is asserted.
+  sourceBinding:
+    source: spec/zone-comfort/v1/role-bindings.json
+    pointer: /bindings/23
+    sourceRole: chiller_electric_power
+    sourceUnit: unit:KiloW
+    sha256: 4fa6763ec0c237fb981cc48d9fb39c991b73b1e776cc465455a2bf590c8ddc73
+- currentName: zone_comfort_chilled_water_volume_flow_rate
+  newName: zone_comfort_chilled_water_volume_flow_rate
+  inputKind: measured-point
+  semantic:
+    source: spec/zone-comfort/v1/role-bindings.json
+    description: Explicit chilled-water volume-flow evidence associated with the comfort evaluation.
+    scope: Same explicitly commissioned comfort-zone/equipment boundary; originating physical station
+      and relationships must be independently identified.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/M3-PER-SEC
+    carrierKinds:
+    - number
+    - missing
+    source: spec/zone-comfort/v1/role-bindings.json
+    interpretation: Canonical m3/s; source L/s conversion is explicit. Do not infer water flow from
+      a Boolean status.
+  note: Source-defined proposal. No exact Brick class, equipment topology or automatic interchangeability
+    is asserted.
+  sourceBinding:
+    source: spec/zone-comfort/v1/role-bindings.json
+    pointer: /bindings/24
+    sourceRole: chilled_water_volume_flow_rate
+    sourceUnit: unit:L-PER-SEC
+    sha256: 4fa6763ec0c237fb981cc48d9fb39c991b73b1e776cc465455a2bf590c8ddc73
+- currentName: zone_comfort_outdoor_air_intake_temperature
+  newName: zone_comfort_outdoor_air_intake_temperature
+  inputKind: measured-point
+  semantic:
+    source: spec/zone-comfort/v1/role-bindings.json
+    description: Temperature at the explicitly associated outside-air intake station.
+    scope: Same explicitly commissioned comfort-zone/equipment boundary; originating physical station
+      and relationships must be independently identified.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/DEG_C
+    carrierKinds:
+    - number
+    - missing
+    source: spec/zone-comfort/v1/role-bindings.json
+    interpretation: Degrees Celsius; weather-provider temperature is a distinct observation, not an
+      intake substitute.
+  note: Source-defined proposal. No exact Brick class, equipment topology or automatic interchangeability
+    is asserted.
+  sourceBinding:
+    source: spec/zone-comfort/v1/role-bindings.json
+    pointer: /bindings/36
+    sourceRole: outdoor_air_intake_temperature
+    sourceUnit: unit:DEG_C
+    sha256: 4fa6763ec0c237fb981cc48d9fb39c991b73b1e776cc465455a2bf590c8ddc73

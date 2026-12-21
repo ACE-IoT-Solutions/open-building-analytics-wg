@@ -1,0 +1,271 @@
+# Draft explicit source bindings; no native adapter or numerical change.
+mappings:
+- currentName: condenser_water_primary_supply_condenser_water_temperature
+  newName: condenser_water_primary_supply_condenser_water_temperature
+  inputKind: measured-point
+  semantic:
+    source: spec/cw-primary/v1/role-bindings.json
+    description: Supply condenser-water temperature at the declared screening boundary.
+    scope: Explicit originating equipment, point and relationship in the condenser-water screening
+      boundary; no tower/chiller/pump topology is inferred.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/K
+    source: spec/cw-primary/v1/role-bindings.json
+    interpretation: "Source channel supply_condenser_water_temperature; canonical-to-source adapter\
+      \ is subtract273.15 (K to \xB0C). Preserve whole-column physical-proof selection, separate resolved\
+      \ proof and rule-specific thresholds; do not merge channels merely because the same hardware\
+      \ supplies them."
+  note: Source-defined proposal. No exact Brick class, equipment topology or automatic interchangeability
+    is asserted.
+  sourceBinding:
+    source: spec/cw-primary/v1/role-bindings.json
+    pointer: /roles/0
+    sourceRole: supply_condenser_water_temperature
+    sourceUnit: "\xB0C"
+    canonicalToSource: subtract273.15
+    sha256: 5f2defa8874510be383b930cb937dcb291dba3b76c94bb64c3d3eb37824597c9
+- currentName: condenser_water_primary_fan_speed_feedback
+  newName: condenser_water_primary_fan_speed_feedback
+  inputKind: measured-point
+  semantic:
+    source: spec/cw-primary/v1/role-bindings.json
+    description: Observed fan speed feedback; distinct from the tower command used by the equation.
+    scope: Explicit originating equipment, point and relationship in the condenser-water screening
+      boundary; no tower/chiller/pump topology is inferred.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/UNITLESS
+    source: spec/cw-primary/v1/role-bindings.json
+    interpretation: Source channel fan-speed-feedback; canonical-to-source adapter is multiply100
+      (1 to %). Explicit position ratio-to-percent extension; source0.05percent proof is ratio0.0005,
+      not5percent. Preserve whole-column physical-proof selection, separate resolved proof and rule-specific
+      thresholds; do not merge channels merely because the same hardware supplies them.
+  note: Source-defined proposal. No exact Brick class, equipment topology or automatic interchangeability
+    is asserted.
+  sourceBinding:
+    source: spec/cw-primary/v1/role-bindings.json
+    pointer: /roles/8
+    sourceRole: fan-speed-feedback
+    sourceUnit: '%'
+    canonicalToSource: multiply100
+    sha256: 5f2defa8874510be383b930cb937dcb291dba3b76c94bb64c3d3eb37824597c9
+- currentName: condenser_water_primary_fan_current
+  newName: condenser_water_primary_fan_current
+  inputKind: measured-point
+  semantic:
+    source: spec/cw-primary/v1/role-bindings.json
+    description: Observed electric current of the explicitly bound fan.
+    scope: Explicit originating equipment, point and relationship in the condenser-water screening
+      boundary; no tower/chiller/pump topology is inferred.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/A
+    source: spec/cw-primary/v1/role-bindings.json
+    interpretation: Source channel fan-current; canonical-to-source adapter is identity (A to A).
+      Preserve whole-column physical-proof selection, separate resolved proof and rule-specific thresholds;
+      do not merge channels merely because the same hardware supplies them.
+  note: Source-defined proposal. No exact Brick class, equipment topology or automatic interchangeability
+    is asserted.
+  sourceBinding:
+    source: spec/cw-primary/v1/role-bindings.json
+    pointer: /roles/9
+    sourceRole: fan-current
+    sourceUnit: A
+    canonicalToSource: identity
+    sha256: 5f2defa8874510be383b930cb937dcb291dba3b76c94bb64c3d3eb37824597c9
+- currentName: condenser_water_primary_fan_power
+  newName: condenser_water_primary_fan_power
+  inputKind: measured-point
+  semantic:
+    source: spec/cw-primary/v1/role-bindings.json
+    description: Observed electric power of the explicitly bound fan.
+    scope: Explicit originating equipment, point and relationship in the condenser-water screening
+      boundary; no tower/chiller/pump topology is inferred.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/W
+    source: spec/cw-primary/v1/role-bindings.json
+    interpretation: Source channel fan-power; canonical-to-source adapter is divide1000 (W to kW).
+      Preserve whole-column physical-proof selection, separate resolved proof and rule-specific thresholds;
+      do not merge channels merely because the same hardware supplies them.
+  note: Source-defined proposal. No exact Brick class, equipment topology or automatic interchangeability
+    is asserted.
+  sourceBinding:
+    source: spec/cw-primary/v1/role-bindings.json
+    pointer: /roles/10
+    sourceRole: fan-power
+    sourceUnit: kW
+    canonicalToSource: divide1000
+    sha256: 5f2defa8874510be383b930cb937dcb291dba3b76c94bb64c3d3eb37824597c9
+- currentName: condenser_water_primary_pump_speed_feedback
+  newName: condenser_water_primary_pump_speed_feedback
+  inputKind: measured-point
+  semantic:
+    source: spec/cw-primary/v1/role-bindings.json
+    description: Observed speed feedback of the explicitly bound pump.
+    scope: Explicit originating equipment, point and relationship in the condenser-water screening
+      boundary; no tower/chiller/pump topology is inferred.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/UNITLESS
+    source: spec/cw-primary/v1/role-bindings.json
+    interpretation: Source channel pump-speed-feedback; canonical-to-source adapter is multiply100
+      (1 to %). Explicit position ratio-to-percent extension; source0.05percent proof is ratio0.0005,
+      not5percent. Preserve whole-column physical-proof selection, separate resolved proof and rule-specific
+      thresholds; do not merge channels merely because the same hardware supplies them.
+  note: Source-defined proposal. No exact Brick class, equipment topology or automatic interchangeability
+    is asserted.
+  sourceBinding:
+    source: spec/cw-primary/v1/role-bindings.json
+    pointer: /roles/17
+    sourceRole: pump-speed-feedback
+    sourceUnit: '%'
+    canonicalToSource: multiply100
+    sha256: 5f2defa8874510be383b930cb937dcb291dba3b76c94bb64c3d3eb37824597c9
+- currentName: condenser_water_primary_pump_current
+  newName: condenser_water_primary_pump_current
+  inputKind: measured-point
+  semantic:
+    source: spec/cw-primary/v1/role-bindings.json
+    description: Observed pump electric current under the reviewed project-A extension.
+    scope: Explicit originating equipment, point and relationship in the condenser-water screening
+      boundary; no tower/chiller/pump topology is inferred.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/A
+    source: spec/cw-primary/v1/role-bindings.json
+    interpretation: Source channel pump-current; canonical-to-source adapter is identity (A to A).
+      Reviewed project current-A extension; source has current branch but no pump-specific published
+      unit declaration. Preserve whole-column physical-proof selection, separate resolved proof and
+      rule-specific thresholds; do not merge channels merely because the same hardware supplies them.
+  note: Source-defined proposal. No exact Brick class, equipment topology or automatic interchangeability
+    is asserted.
+  sourceBinding:
+    source: spec/cw-primary/v1/role-bindings.json
+    pointer: /roles/18
+    sourceRole: pump-current
+    sourceUnit: A
+    canonicalToSource: identity
+    sha256: 5f2defa8874510be383b930cb937dcb291dba3b76c94bb64c3d3eb37824597c9
+- currentName: condenser_water_primary_chiller_electric_current
+  newName: condenser_water_primary_chiller_electric_current
+  inputKind: measured-point
+  semantic:
+    source: spec/cw-primary/v1/role-bindings.json
+    description: Observed chiller electric-current evidence.
+    scope: Explicit originating equipment, point and relationship in the condenser-water screening
+      boundary; no tower/chiller/pump topology is inferred.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/A
+    source: spec/cw-primary/v1/role-bindings.json
+    interpretation: Source channel chiller_electric_current; canonical-to-source adapter is identity
+      (A to A). Preserve whole-column physical-proof selection, separate resolved proof and rule-specific
+      thresholds; do not merge channels merely because the same hardware supplies them.
+  note: Source-defined proposal. No exact Brick class, equipment topology or automatic interchangeability
+    is asserted.
+  sourceBinding:
+    source: spec/cw-primary/v1/role-bindings.json
+    pointer: /roles/19
+    sourceRole: chiller_electric_current
+    sourceUnit: A
+    canonicalToSource: identity
+    sha256: 5f2defa8874510be383b930cb937dcb291dba3b76c94bb64c3d3eb37824597c9
+- currentName: condenser_water_primary_pump_power
+  newName: condenser_water_primary_pump_power
+  inputKind: measured-point
+  semantic:
+    source: spec/cw-primary/v1/role-bindings.json
+    description: Observed pump electric-power evidence.
+    scope: Explicit originating equipment, point and relationship in the condenser-water screening
+      boundary; no tower/chiller/pump topology is inferred.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/W
+    source: spec/cw-primary/v1/role-bindings.json
+    interpretation: Source channel pump-power; canonical-to-source adapter is divide1000 (W to kW).
+      Preserve whole-column physical-proof selection, separate resolved proof and rule-specific thresholds;
+      do not merge channels merely because the same hardware supplies them.
+  note: Source-defined proposal. No exact Brick class, equipment topology or automatic interchangeability
+    is asserted.
+  sourceBinding:
+    source: spec/cw-primary/v1/role-bindings.json
+    pointer: /roles/20
+    sourceRole: pump-power
+    sourceUnit: kW
+    canonicalToSource: divide1000
+    sha256: 5f2defa8874510be383b930cb937dcb291dba3b76c94bb64c3d3eb37824597c9
+- currentName: condenser_water_primary_chiller_electric_power
+  newName: condenser_water_primary_chiller_electric_power
+  inputKind: measured-point
+  semantic:
+    source: spec/cw-primary/v1/role-bindings.json
+    description: Observed chiller electric-power evidence.
+    scope: Explicit originating equipment, point and relationship in the condenser-water screening
+      boundary; no tower/chiller/pump topology is inferred.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/W
+    source: spec/cw-primary/v1/role-bindings.json
+    interpretation: Source channel chiller_electric_power; canonical-to-source adapter is divide1000
+      (W to kW). Preserve whole-column physical-proof selection, separate resolved proof and rule-specific
+      thresholds; do not merge channels merely because the same hardware supplies them.
+  note: Source-defined proposal. No exact Brick class, equipment topology or automatic interchangeability
+    is asserted.
+  sourceBinding:
+    source: spec/cw-primary/v1/role-bindings.json
+    pointer: /roles/21
+    sourceRole: chiller_electric_power
+    sourceUnit: kW
+    canonicalToSource: divide1000
+    sha256: 5f2defa8874510be383b930cb937dcb291dba3b76c94bb64c3d3eb37824597c9
+- currentName: condenser_water_primary_chilled_water_volume_flow_rate
+  newName: condenser_water_primary_chilled_water_volume_flow_rate
+  inputKind: measured-point
+  semantic:
+    source: spec/cw-primary/v1/role-bindings.json
+    description: Observed chilled-water volume-flow evidence, not condenser-water flow by association.
+    scope: Explicit originating equipment, point and relationship in the condenser-water screening
+      boundary; no tower/chiller/pump topology is inferred.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/M3-PER-SEC
+    source: spec/cw-primary/v1/role-bindings.json
+    interpretation: Source channel chilled_water_volume_flow_rate; canonical-to-source adapter is
+      multiply1000 (m3/s to L/s). Preserve whole-column physical-proof selection, separate resolved
+      proof and rule-specific thresholds; do not merge channels merely because the same hardware supplies
+      them.
+  note: Source-defined proposal. No exact Brick class, equipment topology or automatic interchangeability
+    is asserted.
+  sourceBinding:
+    source: spec/cw-primary/v1/role-bindings.json
+    pointer: /roles/22
+    sourceRole: chilled_water_volume_flow_rate
+    sourceUnit: L/s
+    canonicalToSource: multiply1000
+    sha256: 5f2defa8874510be383b930cb937dcb291dba3b76c94bb64c3d3eb37824597c9
+- currentName: condenser_water_primary_water_flow
+  newName: condenser_water_primary_water_flow
+  inputKind: measured-point
+  semantic:
+    source: spec/cw-primary/v1/role-bindings.json
+    description: Observed water volume-flow evidence with explicitly declared fluid and boundary.
+    scope: Explicit originating equipment, point and relationship in the condenser-water screening
+      boundary; no tower/chiller/pump topology is inferred.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/M3-PER-SEC
+    source: spec/cw-primary/v1/role-bindings.json
+    interpretation: Source channel water-flow; canonical-to-source adapter is multiply1000 (m3/s to
+      L/s). Preserve whole-column physical-proof selection, separate resolved proof and rule-specific
+      thresholds; do not merge channels merely because the same hardware supplies them.
+  note: Source-defined proposal. No exact Brick class, equipment topology or automatic interchangeability
+    is asserted.
+  sourceBinding:
+    source: spec/cw-primary/v1/role-bindings.json
+    pointer: /roles/23
+    sourceRole: water-flow
+    sourceUnit: L/s
+    canonicalToSource: multiply1000
+    sha256: 5f2defa8874510be383b930cb937dcb291dba3b76c94bb64c3d3eb37824597c9
