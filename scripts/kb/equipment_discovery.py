@@ -183,4 +183,4 @@ class EquipmentDiscovery:
             graph.add((document, DCTERMS.identifier, Literal(entry["id"])))
             for identifier in entry["equipmentConceptIds"]:
                 graph.add((document, DCTERMS.subject, URIRef(identifier)))
-        return graph.serialize(format="turtle")
+        return graph.serialize(format="turtle").rstrip() + "\n"
