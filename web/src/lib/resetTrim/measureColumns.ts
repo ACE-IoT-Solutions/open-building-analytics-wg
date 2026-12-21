@@ -8,8 +8,9 @@ export function measureColumns(
 ): number[] {
   if (!table) return [];
   const cacheable = cache?.refreshFonts() ?? false;
-  const canvas = document.createElement("canvas"),
-    context = canvas.getContext("2d");
+  const context = cache
+    ? cache.context()
+    : document.createElement("canvas").getContext("2d");
   if (!context) return [];
   function font(style: CSSStyleDeclaration) {
     const letterSpacing = style.letterSpacing;

@@ -1,5 +1,6 @@
 /** Bounded presentation widths only. Never retains native rows or assessed values. */
 export class TextMetricCache {
+  private canvasContext: CanvasRenderingContext2D | null | undefined;
   private widths = new Map<string, number>();
   private bytes = 0;
   private fontState = "";
@@ -22,6 +23,11 @@ export class TextMetricCache {
   }
   get size() {
     return this.widths.size;
+  }
+  context() {
+    if (this.canvasContext === undefined)
+      this.canvasContext = document.createElement("canvas").getContext("2d");
+    return this.canvasContext;
   }
   get estimatedBytes() {
     return this.bytes;
@@ -91,6 +97,7 @@ export class TextMetricCache {
   }
   dispose() {
     this.clear();
+    this.canvasContext = undefined;
     for (const event of ["loading", "loadingdone", "loadingerror"])
       this.fonts?.removeEventListener(event, this.changed);
     this.viewport?.removeEventListener("resize", this.changed);
