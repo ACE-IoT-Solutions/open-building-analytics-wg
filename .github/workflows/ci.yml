@@ -16,6 +16,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   changes:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on:
       - hyperenv:${{ github.run_id }}
       - hyperenv-config:instance=m7a.4xlarge,spot=true
@@ -312,6 +313,7 @@ jobs:
       - run: uv run python scripts/check_sql_portability.py
         env: {OBA_POSTGRES_DSN: 'postgresql://oba:oba@localhost:5432/oba'}
   cards:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on:
       - hyperenv:${{ github.run_id }}
       - hyperenv-config:instance=m7a.4xlarge,spot=true
