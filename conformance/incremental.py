@@ -135,6 +135,10 @@ def run_global(
         for artifact in artifacts:
             owned_output(root, language, artifact)
     cards = {}
+    sql_engine = None
+    if language == "sql":
+        sql_engine = command[command.index("--engine") + 1] if "--engine" in command else "duckdb"
+    excluded = []
     for path in sorted((root / "rules").rglob("card.yaml")):
         card = json.loads(path.read_bytes())
         impl = card["implementations"][language]
@@ -143,9 +147,17 @@ def run_global(
             and impl["status"] != "not_implemented"
             and not (language == "cdl" and not impl["expressible"])
         ):
+            if sql_engine is not None:
+                from conformance.sql_engines import supported
+
+                if not supported(card, sql_engine):
+                    excluded.append(card["id"])
+                    continue
             if card["id"] in cards:
                 raise ValueError("Duplicate rule identity")
             cards[card["id"]] = (path, card)
+    if excluded:
+        print(f"sql ({sql_engine}): {len(excluded)} PostgreSQL-only contracts excluded")
     if not cards:
         raise ValueError("Selector has no supported native implementation")
     if batch and pattern != "*":

@@ -2,11 +2,33 @@
 
 import argparse
 import hashlib
+import os
 from pathlib import Path
 import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def verify(root: Path, env_file: Path) -> None:
+    values: dict[str, str] = {}
+    for line in env_file.read_text().splitlines():
+        key, value = line.split("=", 1)
+        if key in values:
+            raise ValueError("Duplicate SQL artifact environment key")
+        values[key] = value
+    expected = {"OBA_" + name + "_SQL_PYTHON" for name in ("APAR", "VPACC", "AIRCX", "SOURCE")}
+    expected |= {"OBA_SOURCE_SQL_PROJECTION", "OBA_SOURCE_SQL_PROJECTION_SHA256"}
+    if set(values) != expected or not all(values.values()):
+        raise ValueError("Require the complete six-key SQL artifact environment")
+    environment = dict(os.environ)
+    environment.update(values)
+    subprocess.run(
+        [sys.executable, "scripts/check_sql_portability.py"],
+        cwd=root,
+        env=environment,
+        check=True,
+    )
 
 
 def prepare(root: Path, out: Path, source: str) -> dict[str, str]:
@@ -95,9 +117,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--source", default="HEAD")
-    parser.add_argument("--out", type=Path, required=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--out", type=Path)
+    mode.add_argument("--verify-env", type=Path)
     parser.add_argument("--env-out", type=Path)
     args = parser.parse_args()
+    if args.verify_env:
+        verify(args.root.resolve(), args.verify_env)
+        return
     values = prepare(args.root.resolve(), args.out.resolve(), args.source)
     text = "".join(f"{key}={value}\n" for key, value in values.items())
     if args.env_out:
