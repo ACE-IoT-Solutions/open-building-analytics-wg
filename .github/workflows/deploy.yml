@@ -27,7 +27,7 @@ jobs:
           --health-interval 5s --health-retries 10
     env:
       OBA_POSTGRES_DSN: postgresql://oba:oba@localhost:5432/oba
-      OBA_SQL_FAILURE_DIR: ${{ runner.temp }}/oba-sql-failures
+      OBA_SQL_FAILURE_DIR: /tmp/oba-sql-failures-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 0}
@@ -101,7 +101,7 @@ jobs:
         if: always()
         with:
           name: sql-failure-diagnostics
-          path: ${{ runner.temp }}/oba-sql-failures/
+          path: ${{ env.OBA_SQL_FAILURE_DIR }}/
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         if: always()
