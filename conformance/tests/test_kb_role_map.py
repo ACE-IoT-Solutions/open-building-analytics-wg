@@ -30,17 +30,17 @@ def test_checked_in_extension_matches_typed_source_and_round_trips(sources):
     rendered = render_extension(graph)
     assert rendered == (ROOT / "spec/ontology/oawg-brick-ext.ttl").read_text()
     assert isomorphic(graph, Graph().parse(data=rendered, format="turtle"))
-    assert len(set(graph.subjects(RDF.type, OWL.Class))) == 10
+    assert len(set(graph.subjects(RDF.type, OWL.Class))) == 16
 
 
 def test_draft_is_structurally_valid_but_migration_remains_blocked(sources):
     brick, extension, mapping = sources
     result = validate_map(ROOT, mapping, brick + compile_extension(extension, brick))
     assert result["errors"] == []
-    assert result["mappedRoles"] == 92
+    assert result["mappedRoles"] == 169
     assert result["registeredRoles"] == 169
-    assert len(result["unmappedRoles"]) == 77
-    assert len(migration_errors(result)) == 3
+    assert len(result["unmappedRoles"]) == 0
+    assert len(migration_errors(result)) == 2
 
 
 @pytest.mark.parametrize(

@@ -1,0 +1,197 @@
+# Draft explicit source bindings; no native adapter or numerical change.
+mappings:
+- currentName: supply_chilled_water_temperature
+  newName: supply_chilled_water_temperature
+  inputKind: measured-point
+  semantic:
+    source: spec/chw-low-delta/v1/role-bindings.json
+    description: Absolute chilled-water supply temperature at the explicitly qualified water boundary.
+    scope: Explicit same-water-boundary station or proof provenance; no inferred feeder or equipment
+      port.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/K
+    source: spec/chw-low-delta/v1/role-bindings.json
+    interpretation: Canonical Kelvin; the selected existing adapter converts to source Celsius. Supply
+      and return must identify the same water boundary, not assumed chiller ports.
+  note: Source-defined proposal. No exact Brick class, equipment topology or automatic interchangeability
+    is asserted.
+  sourceBinding:
+    source: spec/chw-low-delta/v1/role-bindings.json
+    pointer: /records/0
+    sourceRole: supply_chilled_water_temperature
+    sourceUnit: DEG_C
+    sha256: b42bb3058143d1b139b5b80116ae6a59eff4dff64b2a8b2d2742221760e1c57d
+- currentName: return_chilled_water_temperature
+  newName: return_chilled_water_temperature
+  inputKind: measured-point
+  semantic:
+    source: spec/chw-low-delta/v1/role-bindings.json
+    description: Absolute chilled-water return temperature at the same qualified boundary as supply.
+    scope: Explicit same-water-boundary station or proof provenance; no inferred feeder or equipment
+      port.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/K
+    source: spec/chw-low-delta/v1/role-bindings.json
+    interpretation: Canonical Kelvin; source Celsius conversion is explicit. No universal cancellation
+      of offsets is assumed in the binary64 source calculation.
+  note: Source-defined proposal. No exact Brick class, equipment topology or automatic interchangeability
+    is asserted.
+  sourceBinding:
+    source: spec/chw-low-delta/v1/role-bindings.json
+    pointer: /records/1
+    sourceRole: return_chilled_water_temperature
+    sourceUnit: DEG_C
+    sha256: b42bb3058143d1b139b5b80116ae6a59eff4dff64b2a8b2d2742221760e1c57d
+- currentName: chilled_water_screening_pump_command
+  newName: chilled_water_screening_pump_command
+  inputKind: command
+  semantic:
+    source: spec/chw-low-delta/v1/role-bindings.json
+    description: Numeric pump-command operating evidence.
+    scope: Explicit same-water-boundary station or proof provenance; no inferred feeder or equipment
+      port.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/UNITLESS
+    source: spec/chw-low-delta/v1/role-bindings.json
+    interpretation: Strict >0.5 source test; not the old Boolean pump command and not a percent scale.
+  note: Source-defined proposal. No exact Brick class, equipment topology or automatic interchangeability
+    is asserted.
+  sourceBinding:
+    source: spec/chw-low-delta/v1/role-bindings.json
+    pointer: /records/2
+    sourceRole: chilled_water_pump_command
+    sourceUnit: '1'
+    sha256: b42bb3058143d1b139b5b80116ae6a59eff4dff64b2a8b2d2742221760e1c57d
+- currentName: chilled_water_screening_pump_operating_status
+  newName: chilled_water_screening_pump_operating_status
+  inputKind: status
+  semantic:
+    source: spec/chw-low-delta/v1/role-bindings.json
+    description: Numeric pump operating evidence in the ordered proof chain.
+    scope: Explicit same-water-boundary station or proof provenance; no inferred feeder or equipment
+      port.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/UNITLESS
+    source: spec/chw-low-delta/v1/role-bindings.json
+    interpretation: Strict >0.05 source test; a known OFF prevents fallback to lower-priority proof.
+  note: Source-defined proposal. No exact Brick class, equipment topology or automatic interchangeability
+    is asserted.
+  sourceBinding:
+    source: spec/chw-low-delta/v1/role-bindings.json
+    pointer: /records/3
+    sourceRole: pump_operating_status
+    sourceUnit: '1'
+    sha256: b42bb3058143d1b139b5b80116ae6a59eff4dff64b2a8b2d2742221760e1c57d
+- currentName: chilled_water_screening_chiller_operating_status
+  newName: chilled_water_screening_chiller_operating_status
+  inputKind: status
+  semantic:
+    source: spec/chw-low-delta/v1/role-bindings.json
+    description: Numeric chiller operating evidence in the ordered proof chain.
+    scope: Explicit same-water-boundary station or proof provenance; no inferred feeder or equipment
+      port.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/UNITLESS
+    source: spec/chw-low-delta/v1/role-bindings.json
+    interpretation: Strict >0.05 source test; no replacement by a Boolean ontology property.
+  note: Source-defined proposal. No exact Brick class, equipment topology or automatic interchangeability
+    is asserted.
+  sourceBinding:
+    source: spec/chw-low-delta/v1/role-bindings.json
+    pointer: /records/4
+    sourceRole: chiller_operating_status
+    sourceUnit: '1'
+    sha256: b42bb3058143d1b139b5b80116ae6a59eff4dff64b2a8b2d2742221760e1c57d
+- currentName: chiller_electric_current
+  newName: chiller_electric_current
+  inputKind: measured-point
+  semantic:
+    source: spec/chw-low-delta/v1/role-bindings.json
+    description: Explicit chiller electric-current evidence for this boundary.
+    scope: Explicit same-water-boundary station or proof provenance; no inferred feeder or equipment
+      port.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/A
+    source: spec/chw-low-delta/v1/role-bindings.json
+    interpretation: Canonical amperes; preserve the source current threshold, proof order and missing-value
+      behavior.
+  note: Source-defined proposal. No exact Brick class, equipment topology or automatic interchangeability
+    is asserted.
+  sourceBinding:
+    source: spec/chw-low-delta/v1/role-bindings.json
+    pointer: /records/5
+    sourceRole: chiller_electric_current
+    sourceUnit: A
+    sha256: b42bb3058143d1b139b5b80116ae6a59eff4dff64b2a8b2d2742221760e1c57d
+- currentName: chiller_electric_power
+  newName: chiller_electric_power
+  inputKind: measured-point
+  semantic:
+    source: spec/chw-low-delta/v1/role-bindings.json
+    description: Explicit chiller electric-power evidence for this boundary.
+    scope: Explicit same-water-boundary station or proof provenance; no inferred feeder or equipment
+      port.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/W
+    source: spec/chw-low-delta/v1/role-bindings.json
+    interpretation: Canonical watts are divided by exactly 1000 once for source kW; retain signed-underflow
+      behavior.
+  note: Source-defined proposal. No exact Brick class, equipment topology or automatic interchangeability
+    is asserted.
+  sourceBinding:
+    source: spec/chw-low-delta/v1/role-bindings.json
+    pointer: /records/6
+    sourceRole: chiller_electric_power
+    sourceUnit: kW
+    sha256: b42bb3058143d1b139b5b80116ae6a59eff4dff64b2a8b2d2742221760e1c57d
+- currentName: chilled_water_volume_flow_rate
+  newName: chilled_water_volume_flow_rate
+  inputKind: measured-point
+  semantic:
+    source: spec/chw-low-delta/v1/role-bindings.json
+    description: Chilled-water volume flow explicitly associated with the evaluated water boundary.
+    scope: Explicit same-water-boundary station or proof provenance; no inferred feeder or equipment
+      port.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/M3-PER-SEC
+    source: spec/chw-low-delta/v1/role-bindings.json
+    interpretation: Canonical m3/s is multiplied by exactly 1000 once for source L/s. Overflow is
+      adapter refusal, not an inferred operating state.
+  note: Source-defined proposal. No exact Brick class, equipment topology or automatic interchangeability
+    is asserted.
+  sourceBinding:
+    source: spec/chw-low-delta/v1/role-bindings.json
+    pointer: /records/7
+    sourceRole: chilled_water_volume_flow_rate
+    sourceUnit: L/s
+    sha256: b42bb3058143d1b139b5b80116ae6a59eff4dff64b2a8b2d2742221760e1c57d
+- currentName: chilled_water_screening_resolved_operating_status
+  newName: chilled_water_screening_resolved_operating_status
+  inputKind: status
+  semantic:
+    source: spec/chw-low-delta/v1/role-bindings.json
+    description: Separately supplied resolved numeric run proof, independent of physical startup evidence.
+    scope: Explicit same-water-boundary station or proof provenance; no inferred feeder or equipment
+      port.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/UNITLESS
+    source: spec/chw-low-delta/v1/role-bindings.json
+    interpretation: Retain numeric source comparison and last-priority physical-proof use. This role
+      is distinct from the old Boolean operating_status.
+  note: Source-defined proposal. No exact Brick class, equipment topology or automatic interchangeability
+    is asserted.
+  sourceBinding:
+    source: spec/chw-low-delta/v1/role-bindings.json
+    pointer: /records/8
+    sourceRole: operating_status
+    sourceUnit: '1'
+    sha256: b42bb3058143d1b139b5b80116ae6a59eff4dff64b2a8b2d2742221760e1c57d

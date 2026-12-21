@@ -95,7 +95,7 @@ def test_fragment_aliases_are_rejected(sources, tmp_path):
 def test_configuration_is_a_declared_property_with_source_units_not_a_point(sources):
     brick, extension, mapping = sources
     graph = compile_extension(extension, brick)
-    assert len(set(graph.subjects(RDF.type, OWL.DatatypeProperty))) == 4
+    assert len(set(graph.subjects(RDF.type, OWL.DatatypeProperty))) == 5
     changed = deepcopy(extension)
     changed["entityProperties"][0]["unit"] = "http://qudt.org/vocab/unit/UNITLESS"
     result = validate_map(ROOT, mapping, brick + compile_extension(changed, brick))
@@ -241,6 +241,7 @@ def test_review_cannot_bypass_known_unmodeled_binding_variants(sources):
     assert result["unresolvedBindingRoles"] == [
         "air_handling_unit_total_air_volume_flow_rate",
         "single_zone_total_supply_air_volume_flow_rate",
+        "terminal_unit_discharge_air_total_volume_flow_rate",
     ]
     result.update(unmappedRoles=[], reviewState="reviewed")
     assert migration_errors(result) == [

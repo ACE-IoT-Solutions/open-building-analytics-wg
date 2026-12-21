@@ -9,6 +9,13 @@ from typing import Any
 def render_coverage(root: Path, mapping: dict[str, Any]) -> str:
     names = {row["currentName"] for row in mapping["mappings"]}
     gaps = {row["currentName"] for row in mapping["mappings"] if row.get("bindingGaps")}
+    classified = {row["currentName"] for row in mapping["mappings"] if "pointClass" in row}
+    source_defined = {
+        row["currentName"]
+        for row in mapping["mappings"]
+        if row["inputKind"] in {"measured-point", "command", "setpoint", "status"}
+        and "pointClass" not in row
+    }
     registry = json.loads((root / mapping["sourceRegistry"]).read_text())["roles"]
     families: dict[str, list[set[str]]] = defaultdict(list)
     for path in sorted((root / "rules").glob("*/*/card.yaml")):
@@ -26,14 +33,20 @@ def render_coverage(root: Path, mapping: dict[str, Any]) -> str:
         f"{len(registry) - len(names)} remain. There are "
         f"{len({row['newName'] for row in mapping['mappings']})} proposed names.",
         "Sharing a proposed name is a collapse candidate, not approval to merge source contracts.",
+        f"{len(classified)} roles have a proposed point class; {len(source_defined)} retain "
+        "source-defined signal semantics without an exact class proposal. The remaining "
+        f"{len(names - classified - source_defined)} are configuration, derived or observation inputs.",
+        "Class proposals and source-defined requirements both need domain review. Full row coverage "
+        "does not establish class-based selection coverage or complete KG1 acceptance.",
         "",
-        "| Family | Input roles with proposals | Cards with every input proposed | Open binding variants |",
-        "|---|---:|---:|---:|",
+        "| Family | Inputs represented | Class proposals | Source-defined signals | Cards with all inputs represented | Open binding variants |",
+        "|---|---:|---:|---:|---:|---:|",
     ]
     for family, cards in sorted(families.items()):
         inputs = set().union(*cards)
         lines.append(
             f"| {family} | {len(inputs & names)} / {len(inputs)} | "
+            f"{len(inputs & classified)} | {len(inputs & source_defined)} | "
             f"{sum(roles <= names for roles in cards)} / {len(cards)} | {len(inputs & gaps)} |"
         )
     lines += [

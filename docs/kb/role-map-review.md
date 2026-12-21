@@ -1,8 +1,9 @@
 # G36 role-map draft for domain review
 
 This covers all 19 roles used across the 15 `g36.mzvav` cards. It is the first portion of
-KG1, not completed catalog-wide mapping or permission to start KG1R. The remaining 77
-registered roles still need reviewable mappings. All rows are **draft**.
+KG1, not completed catalog-wide acceptance or permission to start KG1R. All 169 roles
+now have draft rows; [source-specific requirements](source-map-review.md) distinguish
+class proposals from source-defined signals. All rows are **draft**.
 
 ```mermaid
 flowchart LR
@@ -66,5 +67,5 @@ fraction inference, feedback substitution or using a terminal reheat valve.
 - The latest served-zone-group mode-change timestamp requires all groups' actual histories.
   Missing history remains unknown. A physical status point cannot replace it.
 
-No sign-off is recorded. Complete the remaining families' mappings before the workplan's
+No sign-off is recorded. Resolve the remaining binding and matching questions before the workplan's
 catalog-wide KG1 acceptance review; follow the separately required pilot review after KG1R.

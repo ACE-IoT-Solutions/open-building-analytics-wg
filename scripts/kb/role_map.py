@@ -11,6 +11,7 @@ import yaml
 
 from scripts.kb.brick_extension import expand, read_typed
 from scripts.kb.role_audit import BRICK, class_kind
+from scripts.kb.signal_binding import binding_errors
 
 POINT_KINDS = {"measured-point", "command", "setpoint", "status"}
 
@@ -53,6 +54,7 @@ def validate_map(root: Path, body: dict[str, Any], graph: Graph) -> dict[str, An
         if name in names:
             errors.append(f"duplicate current role: {name}")
         names.add(name)
+        errors.extend(binding_errors(root, row))
         for contract in ("semantic", "representation"):
             if contract in row and not (root / row[contract]["source"]).is_file():
                 errors.append(f"{name}: missing {contract} source")
@@ -150,6 +152,14 @@ def validate_map(root: Path, body: dict[str, Any], graph: Graph) -> dict[str, An
         "mappedRoles": len(names),
         "registeredRoles": len(registry),
         "distinctProposedNames": len({row["newName"] for row in body["mappings"]}),
+        "classProposedRoles": sorted(
+            row["currentName"] for row in body["mappings"] if "pointClass" in row
+        ),
+        "sourceDefinedSignalRoles": sorted(
+            row["currentName"]
+            for row in body["mappings"]
+            if row["inputKind"] in POINT_KINDS and "pointClass" not in row
+        ),
         "unmappedRoles": sorted(set(registry) - names),
         "unresolvedBindingRoles": sorted(
             row["currentName"] for row in body["mappings"] if row.get("bindingGaps")

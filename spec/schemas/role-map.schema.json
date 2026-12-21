@@ -4,97 +4,37 @@
   "title": "Draft Brick role mapping",
   "type": "object",
   "additionalProperties": false,
-  "required": [
-    "version",
-    "namespace",
-    "reviewState",
-    "pilotFamily",
-    "sourceRegistry",
-    "mappings"
-  ],
+  "required": ["version", "namespace", "reviewState", "pilotFamily", "sourceRegistry", "mappings"],
   "properties": {
-    "version": {
-      "const": 1
-    },
-    "namespace": {
-      "const": "urn:oba:ontology:draft:"
-    },
-    "reviewState": {
-      "enum": [
-        "draft",
-        "reviewed"
-      ]
-    },
-    "reviewer": {
-      "type": "string",
-      "minLength": 1
-    },
-    "reviewedAt": {
-      "type": "string",
-      "format": "date"
-    },
-    "pilotFamily": {
-      "type": "string",
-      "minLength": 1
-    },
-    "sourceRegistry": {
-      "const": "spec/roles/oba-roles.json"
-    },
+    "version": {"const": 1},
+    "namespace": {"const": "urn:oba:ontology:draft:"},
+    "reviewState": {"enum": ["draft", "reviewed"]},
+    "reviewer": {"type": "string", "minLength": 1},
+    "reviewedAt": {"type": "string", "format": "date"},
+    "pilotFamily": {"type": "string", "minLength": 1},
+    "sourceRegistry": {"const": "spec/roles/oba-roles.json"},
     "mappingFiles": {
       "type": "array",
       "uniqueItems": true,
-      "items": {
-        "type": "string",
-        "pattern": "^role-maps/[a-z][a-z0-9-]*\\.yaml$"
-      }
+      "items": {"type": "string", "pattern": "^role-maps/[a-z][a-z0-9-]*\\.yaml$"}
     },
-    "mappings": {
-      "type": "array",
-      "minItems": 1,
-      "items": {
-        "$ref": "#/$defs/mapping"
-      }
-    }
+    "mappings": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/mapping"}}
   },
   "allOf": [
     {
-      "if": {
-        "properties": {
-          "reviewState": {
-            "const": "reviewed"
-          }
-        }
-      },
-      "then": {
-        "required": [
-          "reviewer",
-          "reviewedAt"
-        ]
-      }
+      "if": {"properties": {"reviewState": {"const": "reviewed"}}},
+      "then": {"required": ["reviewer", "reviewedAt"]}
     }
   ],
   "$defs": {
-    "term": {
-      "type": "string",
-      "pattern": "^(brick|oawg):[A-Za-z][A-Za-z0-9_]*$"
-    },
+    "term": {"type": "string", "pattern": "^(brick|oawg):[A-Za-z][A-Za-z0-9_]*$"},
     "mapping": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "currentName",
-        "newName",
-        "inputKind"
-      ],
+      "required": ["currentName", "newName", "inputKind"],
       "properties": {
-        "currentName": {
-          "type": "string",
-          "minLength": 1
-        },
-        "newName": {
-          "type": "string",
-          "pattern": "^[a-z][a-z0-9_]*$"
-        },
+        "currentName": {"type": "string", "minLength": 1},
+        "newName": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
         "inputKind": {
           "enum": [
             "measured-point",
@@ -108,147 +48,70 @@
             "observation-collection"
           ]
         },
-        "pointClass": {
-          "$ref": "#/$defs/term"
-        },
-        "equipmentClass": {
-          "$ref": "#/$defs/scopeTerm"
-        },
-        "scopePrefix": {
-          "type": "string",
-          "pattern": "^[a-z][a-z0-9_]*$"
-        },
+        "pointClass": {"$ref": "#/$defs/term"},
+        "equipmentClass": {"$ref": "#/$defs/scopeTerm"},
+        "scopePrefix": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
         "equipmentPath": {
           "type": "array",
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": [
-              "relation",
-              "class"
-            ],
+            "required": ["relation", "class"],
             "properties": {
-              "relation": {
-                "enum": [
-                  "brick:hasPart",
-                  "brick:isFedBy",
-                  "brick:feeds"
-                ]
-              },
-              "class": {
-                "$ref": "#/$defs/scopeTerm"
-              }
+              "relation": {"enum": ["brick:hasPart", "brick:isFedBy", "brick:feeds"]},
+              "class": {"$ref": "#/$defs/scopeTerm"}
             }
           }
         },
-        "note": {
-          "type": "string",
-          "minLength": 1
-        },
+        "note": {"type": "string", "minLength": 1},
         "derivation": {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "source",
-            "description",
-            "inputs",
-            "note"
-          ],
+          "required": ["source", "description", "inputs", "note"],
           "properties": {
-            "source": {
-              "type": "string",
-              "minLength": 1
-            },
-            "description": {
-              "type": "string",
-              "minLength": 1
-            },
-            "inputs": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              },
-              "uniqueItems": true
-            },
-            "note": {
-              "type": "string",
-              "minLength": 1
-            }
+            "source": {"type": "string", "minLength": 1},
+            "description": {"type": "string", "minLength": 1},
+            "inputs": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+            "note": {"type": "string", "minLength": 1}
           }
         },
         "configuration": {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "property",
-            "source",
-            "description"
-          ],
+          "required": ["property", "source", "description"],
           "properties": {
-            "property": {
-              "$ref": "#/$defs/term"
-            },
-            "source": {
-              "type": "string",
-              "minLength": 1
-            },
-            "description": {
-              "type": "string",
-              "minLength": 1
-            }
+            "property": {"$ref": "#/$defs/term"},
+            "source": {"type": "string", "minLength": 1},
+            "description": {"type": "string", "minLength": 1}
           }
         },
         "observation": {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "source",
-            "description",
-            "requiresExplicitBinding"
-          ],
+          "required": ["source", "description", "requiresExplicitBinding"],
           "properties": {
-            "source": {
-              "type": "string",
-              "minLength": 1
-            },
-            "description": {
-              "type": "string",
-              "minLength": 1
-            },
-            "requiresExplicitBinding": {
-              "const": true
-            },
-            "completeMembershipRequired": {
-              "const": true
-            }
+            "source": {"type": "string", "minLength": 1},
+            "description": {"type": "string", "minLength": 1},
+            "requiresExplicitBinding": {"const": true},
+            "completeMembershipRequired": {"const": true}
           }
         },
         "equipmentAnyOf": {
           "type": "array",
           "minItems": 1,
           "uniqueItems": true,
-          "items": {
-            "$ref": "#/$defs/scopeTerm"
-          }
+          "items": {"$ref": "#/$defs/scopeTerm"}
         },
         "bindingGaps": {
           "type": "array",
           "minItems": 1,
           "uniqueItems": true,
-          "items": {
-            "type": "string",
-            "minLength": 1
-          }
+          "items": {"type": "string", "minLength": 1}
         },
-        "locationClass": {
-          "$ref": "#/$defs/scopeTerm"
-        },
-        "semantic": {
-          "$ref": "#/$defs/semantic"
-        },
-        "representation": {
-          "$ref": "#/$defs/representation"
-        }
+        "locationClass": {"$ref": "#/$defs/scopeTerm"},
+        "semantic": {"$ref": "#/$defs/semantic"},
+        "representation": {"$ref": "#/$defs/representation"},
+        "sourceBinding": {"$ref": "#/$defs/sourceBinding"}
       },
       "allOf": [
         {
@@ -257,202 +120,56 @@
         },
         {
           "if": {
-            "properties": {
-              "inputKind": {
-                "enum": [
-                  "measured-point",
-                  "command",
-                  "setpoint",
-                  "status"
-                ]
-              }
-            }
+            "properties": {"inputKind": {"enum": ["measured-point", "command", "setpoint", "status"]}}
           },
           "then": {
-            "not": {
-              "required": [
-                "derivation"
-              ]
-            },
+            "not": {"required": ["derivation"]},
             "oneOf": [
               {
-                "required": [
-                  "pointClass",
-                  "equipmentPath"
-                ],
-                "oneOf": [
-                  {
-                    "required": [
-                      "equipmentClass"
-                    ]
-                  },
-                  {
-                    "required": [
-                      "locationClass"
-                    ]
-                  }
-                ]
+                "required": ["pointClass", "equipmentPath"],
+                "oneOf": [{"required": ["equipmentClass"]}, {"required": ["locationClass"]}]
               },
               {
-                "required": [
-                  "semantic",
-                  "representation"
-                ],
+                "required": ["semantic", "representation"],
                 "not": {
                   "anyOf": [
-                    {
-                      "required": [
-                        "pointClass"
-                      ]
-                    },
-                    {
-                      "required": [
-                        "equipmentClass"
-                      ]
-                    },
-                    {
-                      "required": [
-                        "locationClass"
-                      ]
-                    },
-                    {
-                      "required": [
-                        "equipmentPath"
-                      ]
-                    },
-                    {
-                      "required": [
-                        "equipmentAnyOf"
-                      ]
-                    },
-                    {
-                      "required": [
-                        "scopePrefix"
-                      ]
-                    }
+                    {"required": ["pointClass"]},
+                    {"required": ["equipmentClass"]},
+                    {"required": ["locationClass"]},
+                    {"required": ["equipmentPath"]},
+                    {"required": ["equipmentAnyOf"]},
+                    {"required": ["scopePrefix"]}
                   ]
                 }
               }
             ]
           },
-          "else": {
-            "not": {
-              "anyOf": [
-                {
-                  "required": [
-                    "pointClass"
-                  ]
-                },
-                {
-                  "required": [
-                    "scopePrefix"
-                  ]
-                }
-              ]
-            }
-          }
+          "else": {"not": {"anyOf": [{"required": ["pointClass"]}, {"required": ["scopePrefix"]}]}}
+        },
+        {
+          "if": {"properties": {"inputKind": {"const": "derived-value"}}},
+          "then": {"required": ["derivation"]},
+          "else": {"not": {"required": ["derivation"]}}
+        },
+        {
+          "if": {"properties": {"inputKind": {"const": "configuration-value"}}},
+          "then": {"required": ["configuration"]},
+          "else": {"not": {"required": ["configuration"]}}
         },
         {
           "if": {
-            "properties": {
-              "inputKind": {
-                "const": "derived-value"
-              }
-            }
+            "properties": {"inputKind": {"enum": ["supplied-observation", "observation-collection"]}}
           },
-          "then": {
-            "required": [
-              "derivation"
-            ]
-          },
-          "else": {
-            "not": {
-              "required": [
-                "derivation"
-              ]
-            }
-          }
+          "then": {"required": ["observation"]},
+          "else": {"not": {"required": ["observation"]}}
         },
         {
-          "if": {
-            "properties": {
-              "inputKind": {
-                "const": "configuration-value"
-              }
-            }
-          },
-          "then": {
-            "required": [
-              "configuration"
-            ]
-          },
-          "else": {
-            "not": {
-              "required": [
-                "configuration"
-              ]
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "inputKind": {
-                "enum": [
-                  "supplied-observation",
-                  "observation-collection"
-                ]
-              }
-            }
-          },
-          "then": {
-            "required": [
-              "observation"
-            ]
-          },
-          "else": {
-            "not": {
-              "required": [
-                "observation"
-              ]
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "inputKind": {
-                "const": "observation-collection"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "observation": {
-                "required": [
-                  "completeMembershipRequired"
-                ]
-              }
-            }
-          },
-          "else": {
-            "properties": {
-              "observation": {
-                "not": {
-                  "required": [
-                    "completeMembershipRequired"
-                  ]
-                }
-              }
-            }
-          }
+          "if": {"properties": {"inputKind": {"const": "observation-collection"}}},
+          "then": {"properties": {"observation": {"required": ["completeMembershipRequired"]}}},
+          "else": {"properties": {"observation": {"not": {"required": ["completeMembershipRequired"]}}}}
         }
       ],
-      "dependentRequired": {
-        "equipmentAnyOf": [
-          "equipmentClass"
-        ]
-      }
+      "dependentRequired": {"equipmentAnyOf": ["equipmentClass"]}
     },
     "semantic": {
       "type": "object",
@@ -472,7 +189,9 @@
         "valueType": {"type": "string", "minLength": 1},
         "canonicalUnit": {"type": "string", "minLength": 1},
         "carrierKinds": {
-          "type": "array", "minItems": 1, "uniqueItems": true,
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
           "items": {"type": "string", "minLength": 1}
         },
         "allowedValues": {"type": "array", "minItems": 1, "uniqueItems": true},
@@ -480,9 +199,19 @@
         "interpretation": {"type": "string", "minLength": 1}
       }
     },
-    "scopeTerm": {
-      "type": "string",
-      "pattern": "^(brick|oawg|rec):[A-Za-z][A-Za-z0-9_]*$"
+    "scopeTerm": {"type": "string", "pattern": "^(brick|oawg|rec):[A-Za-z][A-Za-z0-9_]*$"},
+    "sourceBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "sha256", "pointer", "sourceRole"],
+      "properties": {
+        "source": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "pointer": {"type": "string", "pattern": "^/"},
+        "sourceRole": {"type": "string", "minLength": 1},
+        "sourceUnit": {"type": ["string", "null"]},
+        "canonicalToSource": {"enum": ["identity", "subtract273.15", "multiply100", "divide1000", "multiply1000"]}
+      }
     }
   }
 }

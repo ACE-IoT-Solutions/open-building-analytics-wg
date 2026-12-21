@@ -21,7 +21,7 @@ statuses do not acquire a fabricated physical quantity.
 
 `brick-extensions.yaml` authors only gaps in point classes, with original definitions,
 an existing nondeprecated Brick parent, existing Brick tags, QUDT quantity and Brick
-substance, plus a specific `brickGap` explanation. The nine point-class proposals, one equipment class and four numeric entity properties are not approved
+substance, plus a specific `brickGap` explanation. The 14 point-class proposals, two equipment classes and five numeric entity properties are not approved
 or submitted upstream. Entity properties describe supplied settings, without creating Point
 classes or mandatory telemetry. Their declared units must match the original registry. `oawg-brick-ext.ttl` is generated; never edit it directly.
 The separate rule model in KG2 will own methods, concepts and comparison relations.
@@ -29,8 +29,10 @@ The separate rule model in KG2 will own methods, concepts and comparison relatio
 ## Proposed role map
 
 `role-map.yaml` joins the pilot rows and explicitly listed `role-maps/` domain fragments.
-The 92 draft rows cover the G36 families, APAR, VPACC and several source observation
-contracts; 77 registry entries still need proposals. Fragments cannot change review state. This is not the KG1R migration.
+All 169 registry inputs have draft rows. There are 53 point-class proposals, 71 source-defined
+signals without exact class proposals, and 45 configuration, derived or observation inputs.
+Source-defined signals still need reviewed matching strategies. Fragments cannot change
+review state. This is not the KG1R migration.
 Each row joins the unchanged source registry by `currentName`; canonical unit, quantity kind,
 Haystack tags, grounded 223 property and Open-FDD upstream alias come from that row of
 `spec/roles/oba-roles.json`. We avoid maintaining contradictory copies of those fields.
@@ -59,6 +61,12 @@ requirements. Different canonical names may not describe an identical binding. N
 have no `pointClass`: their derivation/configuration must be declared separately. A documented
 derivation is not an implemented or automatically available derivation. In particular, the
 zone-group timestamp still needs complete histories for all served groups.
+
+`sourceBinding` links a requirement to a hash-pinned source-contract record using a JSON
+Pointer, source role, source unit and declared conversion where available. The validator
+checks that these describe the selected canonical role exactly. This metadata describes
+the existing adapter; it performs no conversion. See the
+[source-specific review](../../docs/kb/source-map-review.md).
 
 ## Commands and limits
 

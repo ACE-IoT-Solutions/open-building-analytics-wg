@@ -1,0 +1,195 @@
+# Draft shared source and retained vocabulary requirements.
+mappings:
+- currentName: supply_fan_command
+  newName: on_off_command
+  inputKind: command
+  pointClass: brick:On_Off_Command
+  equipmentClass: brick:AHU
+  equipmentPath:
+  - relation: brick:hasPart
+    class: brick:Supply_Fan
+  representation:
+    valueType: boolean
+    canonicalUnit: http://qudt.org/vocab/unit/UNITLESS
+    source: rules/openfdd/reset-1/card.yaml
+    interpretation: Binary own-fan request. It is command evidence, not observed running, and does
+      not replace numeric speed command.
+  note: Own supply-fan binding; exact source proof priority and missing behavior remain rule-specific.
+- currentName: operating_status
+  newName: operating_status
+  inputKind: status
+  semantic:
+    source: rules/openfdd/reset-1/card.yaml
+    description: Explicitly supplied Boolean resolved run proof, separate from own fan startup evidence.
+    scope: Own or explicitly feeding equipment under the exact selected source profile; its provenance
+      must be declared.
+  representation:
+    valueType: boolean
+    canonicalUnit: http://qudt.org/vocab/unit/UNITLESS
+    source: rules/openfdd/reset-1/card.yaml
+    interpretation: Preserve Boolean/null and explicit resolved-proof provenance; do not collapse
+      with any numeric screening status.
+  note: Exact Brick class remains a domain-review question; no generic status equivalence asserted.
+- currentName: operating_mode_status
+  newName: operating_mode_status
+  inputKind: status
+  semantic:
+    source: rules/openfdd/fc4/card.yaml
+    description: Source Boolean mode gate, not the numbered G36 operating-state classifier.
+    scope: Own evaluated equipment and source as-of mode history.
+  representation:
+    valueType: boolean
+    canonicalUnit: http://qudt.org/vocab/unit/UNITLESS
+    source: rules/openfdd/fc4/card.yaml
+    interpretation: Preserve Boolean/null values and the original profile-specific gate. FC4 globally
+      unbound mode is treated ON; a missing prefix before later known mode remains unknown.
+  note: Exact Brick class remains a domain-review question; no generic status equivalence asserted.
+- currentName: terminal_unit_discharge_air_total_volume_flow_rate
+  newName: supplied_terminal_discharge_air_total_volume_flow_rate
+  inputKind: derived-value
+  derivation:
+    source: rules/openfdd/fc6/card.yaml
+    description: Effective current summed terminal discharge-air flow supplied to source FC6.
+    inputs: []
+    note: The source wire may resolve a current measurement or an explicit tuner; neither an average
+      nor the measured AHU minimum-flow setpoint. Caller must establish complete served-terminal membership
+      when providing an aggregate.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/M3-PER-SEC
+    source: rules/openfdd/fc6/card.yaml
+    interpretation: Canonical m3/s; source FC6 wire is L/s under the declared adapter. Preserve source
+      current-value and explicit-tuner resolution.
+  bindingGaps:
+  - The complete served-terminal aggregate and explicit source-tuner alternative require distinct
+    qualified site bindings before migration.
+- currentName: discharge_air_static_pressure_reset_request_count
+  newName: supply_air_static_pressure_reset_request_count
+  inputKind: derived-value
+  derivation:
+    source: rules/openfdd/trim-1/card.yaml
+    description: Already-derived own-AHU numeric static-pressure reset request count.
+    inputs: []
+    note: Caller provides the aggregation and missing-box policy. No per-VAV request algorithm or
+      automatic aggregation is implemented.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/UNITLESS
+    source: rules/openfdd/trim-1/card.yaml
+    interpretation: Nonnegative numeric count; fractional source values are valid. No integer narrowing
+      or reinterpretation as pressure/setpoint.
+- currentName: cooling_coil_inlet_air_temperature
+  newName: cooling_coil_inlet_air_temperature_sensor
+  inputKind: measured-point
+  pointClass: oawg:Cooling_Coil_Inlet_Air_Temperature_Sensor
+  equipmentClass: brick:AHU
+  equipmentPath:
+  - relation: brick:hasPart
+    class: brick:Cooling_Coil
+  semantic:
+    source: spec/roles/upstream/openfdd-roles.json
+    description: Actual air-side inlet connection measurement of the same cooling coil.
+    scope: Connection-point identity and same-coil evidence are explicit requirements; MAT/SAT or
+      qualified reference stations are not automatic aliases.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/DEG_C
+    source: spec/roles/oba-roles.json
+    interpretation: Canonical degrees Celsius; no source-scale inference.
+  note: Retained source-vocabulary role; a class proposal does not make this input required by a current
+    rule.
+- currentName: heating_coil_inlet_air_temperature
+  newName: heating_coil_inlet_air_temperature_sensor
+  inputKind: measured-point
+  pointClass: oawg:Heating_Coil_Inlet_Air_Temperature_Sensor
+  equipmentClass: brick:AHU
+  equipmentPath:
+  - relation: brick:hasPart
+    class: brick:Heating_Coil
+  semantic:
+    source: spec/roles/upstream/openfdd-roles.json
+    description: Actual air-side inlet connection measurement of the same heating coil.
+    scope: Connection-point identity and same-coil evidence are explicit requirements; MAT/SAT or
+      qualified reference stations are not automatic aliases.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/DEG_C
+    source: spec/roles/oba-roles.json
+    interpretation: Canonical degrees Celsius; no source-scale inference.
+  note: Retained source-vocabulary role; a class proposal does not make this input required by a current
+    rule.
+- currentName: cooling_coil_outlet_air_temperature
+  newName: cooling_coil_outlet_air_temperature_sensor
+  inputKind: measured-point
+  pointClass: oawg:Cooling_Coil_Outlet_Air_Temperature_Sensor
+  equipmentClass: brick:AHU
+  equipmentPath:
+  - relation: brick:hasPart
+    class: brick:Cooling_Coil
+  semantic:
+    source: spec/roles/upstream/openfdd-roles.json
+    description: Actual air-side outlet connection measurement of the same cooling coil.
+    scope: Connection-point identity and same-coil evidence are explicit requirements; MAT/SAT or
+      qualified reference stations are not automatic aliases.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/DEG_C
+    source: spec/roles/oba-roles.json
+    interpretation: Canonical degrees Celsius; no source-scale inference.
+  note: Retained source-vocabulary role; a class proposal does not make this input required by a current
+    rule.
+- currentName: heating_coil_outlet_air_temperature
+  newName: heating_coil_outlet_air_temperature_sensor
+  inputKind: measured-point
+  pointClass: oawg:Heating_Coil_Outlet_Air_Temperature_Sensor
+  equipmentClass: brick:AHU
+  equipmentPath:
+  - relation: brick:hasPart
+    class: brick:Heating_Coil
+  semantic:
+    source: spec/roles/upstream/openfdd-roles.json
+    description: Actual air-side outlet connection measurement of the same heating coil.
+    scope: Connection-point identity and same-coil evidence are explicit requirements; MAT/SAT or
+      qualified reference stations are not automatic aliases.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/DEG_C
+    source: spec/roles/oba-roles.json
+    interpretation: Canonical degrees Celsius; no source-scale inference.
+  note: Retained source-vocabulary role; a class proposal does not make this input required by a current
+    rule.
+- currentName: preheat_heating_coil_outlet_air_temperature
+  newName: preheat_coil_outlet_air_temperature_sensor
+  inputKind: measured-point
+  pointClass: oawg:Preheat_Coil_Outlet_Air_Temperature_Sensor
+  equipmentClass: brick:AHU
+  equipmentPath:
+  - relation: brick:hasPart
+    class: oawg:Preheat_Heating_Coil
+  semantic:
+    source: rules/openfdd/econ-5/card.yaml
+    description: Outlet temperature of the same preheat heating coil identified by the source ECON-5
+      binding.
+    scope: The source heating-valve command and preheat outlet must identify this same preheat coil.
+      A general heating-coil or AHU SAT association is insufficient.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/DEG_C
+    source: rules/openfdd/econ-5/card.yaml
+    interpretation: Degrees Celsius. Preserve the exact same-preheat-coil source qualification.
+  note: Same-coil relationship is an additional binding requirement, not inferred from role spelling.
+- currentName: outdoor_air_intake_minimum
+  newName: minimum_outside_air_percentage
+  inputKind: configuration-value
+  configuration:
+    property: oawg:minimum_outside_air_percentage
+    source: rules/openfdd/econ-4/card.yaml
+    description: Supplied minimum outside-air percentage, distinct from minimum damper position or
+      flow.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/PERCENT
+    source: rules/openfdd/econ-4/card.yaml
+    interpretation: Percent, not fraction. ECON-4 treats bound zero as NULL threshold, missing/out-of-range
+      as unreduced fallback, and positive in-range as minimum-minus-margin bounded below at zero.
+      OA-1 remains a separate source contract.

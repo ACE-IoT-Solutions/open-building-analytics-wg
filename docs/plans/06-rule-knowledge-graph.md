@@ -22,12 +22,13 @@ work. BuildingMOTIF, Mortar and fault ontologies such as FSBrick are prior art; 
 
 KG0 is documented and owner decisions are recorded in the roadmap. KG1 now has the full
 hash-verified Brick 1.5.0 release, explicit deprecation inventory, typed draft mappings for
-92 inputs across G36, APAR, VPACC and source-specific observation contracts, nine
-point-class proposals, one equipment class and four numeric configuration properties. `make kb-roles` validates these
-offline and runs through `make cards` in CI. The 169-role inventory identifies 146 roles in use. Two flow-binding variants remain
+all 169 inputs: 53 point-class proposals, 71 source-defined signals and 45 other inputs.
+The extension has 14 point classes, two equipment classes and five numeric properties. `make kb-roles` validates these
+offline and runs through `make cards` in CI. The 169-role inventory identifies 146 roles in use. Three flow-binding variants remain
 explicitly unresolved. See the [draft coverage](../kb/mapping-coverage.md).
-**KG1 remains incomplete:** 77 registry entries need proposed mappings, all mappings need
-domain approval, and no role migration has started. KG2–KG12 are not implemented by this change.
+**KG1 remains incomplete:** 71 source-defined signals need reviewed matching strategies,
+three flow alternatives need distinct bindings, and all mappings need domain approval.
+No role migration has started. KG2–KG12 are not implemented by this change.
 See [the foundation guide](../kb/README.md) and [pilot review](../kb/role-map-review.md).
 
 ## Starting point (measured 2026-12-19)

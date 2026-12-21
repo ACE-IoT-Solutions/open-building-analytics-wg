@@ -45,6 +45,8 @@ def main() -> int:
             )
             return 1
     summary = {key: value for key, value in result.items() if key != "unmappedRoles"}
+    for key in ("classProposedRoles", "sourceDefinedSignalRoles"):
+        summary[key + "Count"] = len(summary.pop(key))
     summary["unmappedRoleCount"] = len(result["unmappedRoles"])
     summary["extensionClasses"] = len(extension["classes"])
     summary["entityProperties"] = len(extension.get("entityProperties", []))

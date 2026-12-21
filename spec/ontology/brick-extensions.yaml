@@ -4,8 +4,8 @@ namespace: 'urn:oba:ontology:draft:'
 classes:
 - name: Cooling_Coil_Entering_Air_Temperature_Sensor
   parent: brick:Air_Temperature_Sensor
-  definition: Measures air temperature at a qualified entering-side reference station for the target cooling
-    coil.
+  definition: Measures air temperature at a qualified entering-side reference station for the target
+    cooling coil.
   tags:
   - Point
   - Sensor
@@ -19,8 +19,8 @@ classes:
   brickGap: Supply and return classes do not identify the entering side of a particular coil.
 - name: Cooling_Coil_Leaving_Air_Temperature_Sensor
   parent: brick:Air_Temperature_Sensor
-  definition: Measures air temperature at a qualified leaving-side reference station for the target cooling
-    coil.
+  definition: Measures air temperature at a qualified leaving-side reference station for the target
+    cooling coil.
   tags:
   - Point
   - Sensor
@@ -34,8 +34,8 @@ classes:
   brickGap: Supply and return classes do not identify the leaving side of a particular coil.
 - name: Heating_Coil_Entering_Air_Temperature_Sensor
   parent: brick:Air_Temperature_Sensor
-  definition: Measures air temperature at a qualified entering-side reference station for the target heating
-    coil.
+  definition: Measures air temperature at a qualified entering-side reference station for the target
+    heating coil.
   tags:
   - Point
   - Sensor
@@ -49,8 +49,8 @@ classes:
   brickGap: Supply and return classes do not identify the entering side of a particular coil.
 - name: Heating_Coil_Leaving_Air_Temperature_Sensor
   parent: brick:Air_Temperature_Sensor
-  definition: Measures air temperature at a qualified leaving-side reference station for the target heating
-    coil.
+  definition: Measures air temperature at a qualified leaving-side reference station for the target
+    heating coil.
   tags:
   - Point
   - Sensor
@@ -89,7 +89,8 @@ classes:
   brickGap: The generic outside-air class does not require a local equipment intake station.
 - name: Heating_Economizer_Supply_Air_Temperature_Setpoint
   parent: brick:Supply_Air_Temperature_Setpoint
-  definition: Current supply-air temperature target selected for the heating or economizer control branch.
+  definition: Current supply-air temperature target selected for the heating or economizer control
+    branch.
   tags:
   - Point
   - Setpoint
@@ -115,11 +116,94 @@ classes:
   brickGap: A generic supply-air target does not identify the separately supplied cooling target.
 - name: Diagnostic_Suppression_Status
   parent: brick:Status
-  definition: Reports whether output from the specifically bound diagnostic is suppressed for this equipment.
+  definition: Reports whether output from the specifically bound diagnostic is suppressed for this
+    equipment.
   tags:
   - Point
   - Status
-  brickGap: Equipment operating status and general alarms do not identify suppression of one named diagnostic.
+  brickGap: Equipment operating status and general alarms do not identify suppression of one named
+    diagnostic.
+- name: Cooling_Coil_Inlet_Air_Temperature_Sensor
+  parent: brick:Air_Temperature_Sensor
+  definition: Measures air temperature at the actual air-side inlet connection of the specifically
+    bound cooling coil.
+  tags:
+  - Point
+  - Sensor
+  - Air
+  - Temperature
+  - Cooling
+  - Coil
+  - Entering
+  quantity: http://qudt.org/vocab/quantitykind/Temperature
+  substance: brick:Air
+  brickGap: A qualified thermal reference station does not establish an actual coil connection. This
+    class preserves the stricter source inlet/outlet requirement.
+- name: Heating_Coil_Inlet_Air_Temperature_Sensor
+  parent: brick:Air_Temperature_Sensor
+  definition: Measures air temperature at the actual air-side inlet connection of the specifically
+    bound heating coil.
+  tags:
+  - Point
+  - Sensor
+  - Air
+  - Temperature
+  - Heating
+  - Coil
+  - Entering
+  quantity: http://qudt.org/vocab/quantitykind/Temperature
+  substance: brick:Air
+  brickGap: A qualified thermal reference station does not establish an actual coil connection. This
+    class preserves the stricter source inlet/outlet requirement.
+- name: Cooling_Coil_Outlet_Air_Temperature_Sensor
+  parent: brick:Air_Temperature_Sensor
+  definition: Measures air temperature at the actual air-side outlet connection of the specifically
+    bound cooling coil.
+  tags:
+  - Point
+  - Sensor
+  - Air
+  - Temperature
+  - Cooling
+  - Coil
+  - Leaving
+  quantity: http://qudt.org/vocab/quantitykind/Temperature
+  substance: brick:Air
+  brickGap: A qualified thermal reference station does not establish an actual coil connection. This
+    class preserves the stricter source inlet/outlet requirement.
+- name: Heating_Coil_Outlet_Air_Temperature_Sensor
+  parent: brick:Air_Temperature_Sensor
+  definition: Measures air temperature at the actual air-side outlet connection of the specifically
+    bound heating coil.
+  tags:
+  - Point
+  - Sensor
+  - Air
+  - Temperature
+  - Heating
+  - Coil
+  - Leaving
+  quantity: http://qudt.org/vocab/quantitykind/Temperature
+  substance: brick:Air
+  brickGap: A qualified thermal reference station does not establish an actual coil connection. This
+    class preserves the stricter source inlet/outlet requirement.
+- name: Preheat_Coil_Outlet_Air_Temperature_Sensor
+  parent: brick:Air_Temperature_Sensor
+  definition: Measures air temperature at the outlet of the specifically identified preheat heating
+    coil.
+  tags:
+  - Point
+  - Sensor
+  - Air
+  - Temperature
+  - Preheat
+  - Heating
+  - Coil
+  - Leaving
+  quantity: http://qudt.org/vocab/quantitykind/Temperature
+  substance: brick:Air
+  brickGap: Brick preheat supply-air temperature is defined before heating; a generic AHU supply sensor
+    does not establish the outlet of the same preheat coil.
 entityProperties:
 - name: effective_minimum_mixing_command_position
   domain: brick:AHU
@@ -138,13 +222,23 @@ entityProperties:
   definition: Current declared minimum outside-air damper command endpoint for the single-zone sequence.
   quantity: http://qudt.org/vocab/quantitykind/DimensionlessRatio
   unit: http://qudt.org/vocab/unit/PERCENT
-  brickGap: This supplied controller endpoint is distinct from current damper command or measured position.
+  brickGap: This supplied controller endpoint is distinct from current damper command or measured
+    position.
 - name: maximum_cooling_fan_speed_reference
   domain: brick:AHU
   definition: Declared maximum-cooling fan-speed reference used by the single-zone sequence.
   quantity: http://qudt.org/vocab/quantitykind/DimensionlessRatio
   unit: http://qudt.org/vocab/unit/PERCENT
-  brickGap: The reference is a supplied controller setting, not current fan command or measured fan speed.
+  brickGap: The reference is a supplied controller setting, not current fan command or measured fan
+    speed.
+- name: minimum_outside_air_percentage
+  domain: brick:AHU
+  definition: Declared minimum outside-air percentage supplied to the evaluated mixing-box screening
+    boundary.
+  quantity: http://qudt.org/vocab/quantitykind/DimensionlessRatio
+  unit: http://qudt.org/vocab/unit/PERCENT
+  brickGap: An outside-air percentage is neither a damper command endpoint nor an outside-air volume-flow
+    target; the source accepts a supplied setting.
 equipmentClasses:
 - name: Single_Zone_AHU
   parent: brick:AHU
@@ -155,3 +249,13 @@ equipmentClasses:
   - AHU
   brickGap: Generic AHU classification does not establish a single served control zone or its commissioned
     sequence.
+- name: Preheat_Heating_Coil
+  parent: brick:Heating_Coil
+  definition: A heating coil explicitly identified as the preheat stage in the declared air-handling
+    path.
+  tags:
+  - Equipment
+  - Heating
+  - Coil
+  - Preheat
+  brickGap: A generic heating coil does not establish its preheat-stage identity.

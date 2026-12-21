@@ -73,8 +73,10 @@ as path containers. No additional ontology is fetched.
 - Cohorts, utility tables, provider weather feeds and opaque occupancy now have explicit
   non-point draft kinds. Their source names do not establish physical sensor classes.
 
-No domain sign-off is recorded. There are still 77 registry roles without draft rows,
-and KG1R remains blocked. Sharing a proposed name does not establish interchangeable
+No domain sign-off is recorded. All 169 registry roles now have draft rows, with
+53 point-class proposals and 71 source-defined signals still needing reviewed matching
+strategies; [details](source-map-review.md). KG1R remains blocked. Sharing a proposed
+name does not establish interchangeable
 bindings or numerical equivalence.
 
 ## Unitary and source-observation additions
