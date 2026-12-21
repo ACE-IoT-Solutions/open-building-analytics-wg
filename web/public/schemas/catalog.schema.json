@@ -14,7 +14,8 @@
     "roles",
     "sources",
     "rules",
-    "equipmentVocabulary"
+    "equipmentVocabulary",
+    "pointVocabulary"
   ],
   "additionalProperties": false,
   "properties": {
@@ -98,6 +99,26 @@
     },
     "equipmentVocabulary": {
       "$ref": "#/$defs/equipmentVocabulary"
+    },
+    "pointVocabulary": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "sourceRoles"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uri"
+          },
+          "label": {
+            "type": "string"
+          },
+          "sourceRoles": {
+            "$ref": "#/$defs/strings"
+          }
+        },
+        "additionalProperties": false
+      }
     }
   },
   "$defs": {
@@ -185,7 +206,8 @@
         "links",
         "equipmentConceptIds",
         "equipmentFilterIds",
-        "equipmentSearchTerms"
+        "equipmentSearchTerms",
+        "pointRequirements"
       ],
       "additionalProperties": false,
       "properties": {
@@ -273,6 +295,22 @@
         },
         "equipmentSearchTerms": {
           "$ref": "#/$defs/strings"
+        },
+        "pointRequirements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "role",
+              "pointClass",
+              "label",
+              "ownerClass",
+              "collection",
+              "completeMembershipRequired",
+              "shape",
+              "reviewState"
+            ]
+          }
         }
       }
     },
@@ -320,6 +358,14 @@
         "basis": {
           "type": "string",
           "minLength": 1
+        },
+        "equipmentClass": {
+          "type": "string",
+          "format": "uri"
+        },
+        "shape": {
+          "type": "string",
+          "format": "uri"
         }
       }
     },

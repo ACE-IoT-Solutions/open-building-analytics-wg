@@ -1,0 +1,97 @@
+@prefix p: <urn:oba:ontology:draft:equipment-profile:> .
+@prefix e: <urn:oba:ontology:draft:equipment:> .
+@prefix brick: <https://brickschema.org/schema/Brick#> .
+@prefix s223: <http://data.ashrae.org/standard223#> .
+@prefix g36: <http://data.ashrae.org/standard223/1.0/extensions/g36#> .
+@prefix rec: <https://w3id.org/rec#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+p: a owl:Ontology ;
+    rdfs:comment "Original draft OBA application profiles using Brick classes and S223 topology. These are not the complete normative S223 or G36 shapes." .
+
+# Explicit application bridges, not upstream ontology edits or class equivalences.
+brick:Air_Handling_Unit rdfs:subClassOf s223:AirHandlingUnit .
+brick:Terminal_Unit rdfs:subClassOf s223:TerminalUnit .
+brick:Fan_Coil_Unit rdfs:subClassOf s223:FanCoilUnit .
+brick:Boiler rdfs:subClassOf s223:Boiler .
+brick:Chiller rdfs:subClassOf s223:Chiller .
+brick:Cooling_Tower rdfs:subClassOf s223:CoolingTower .
+g36:MultipleZoneVAVAirHandlingUnit rdfs:subClassOf brick:Air_Handling_Unit .
+g36:SingleZoneVAVAirHandlingUnit rdfs:subClassOf brick:Air_Handling_Unit .
+
+e:single_duct_hydronic_ahu a owl:Class ;
+    rdfs:subClassOf brick:Air_Handling_Unit ;
+    rdfs:label "Single-duct hydronic air handling unit" .
+e:pressure_independent_terminal a owl:Class ;
+    rdfs:subClassOf brick:Terminal_Unit, s223:SingleDuctTerminal ;
+    rdfs:label "Pressure-independent terminal" .
+e:chilled_water_plant a owl:Class ; rdfs:subClassOf s223:System .
+e:condenser_water_plant a owl:Class ; rdfs:subClassOf s223:System .
+p:PressureIndependentFlowControl a owl:Class ;
+    rdfs:subClassOf s223:Function ;
+    rdfs:label "Pressure-independent airflow control function" .
+
+# Zone service is explicit, complete application binding information. It is not
+# inferred from arbitrary connectedTo reachability, which can include return loops.
+p:servesZone a owl:ObjectProperty ;
+    rdfs:domain s223:AirHandlingUnit ; rdfs:range s223:Zone ;
+    rdfs:comment "Complete declared inventory of HVAC control zones served by this AHU's supply system, each grounded in S223 DomainSpaces. Physical airflow connections remain modeled separately." .
+
+p:AirInlet a sh:NodeShape ; sh:class s223:InletConnectionPoint ;
+    sh:property [ sh:path s223:hasMedium ; sh:minCount 1 ; sh:maxCount 1 ; sh:hasValue s223:Fluid-Air ] .
+p:AirOutlet a sh:NodeShape ; sh:class s223:OutletConnectionPoint ;
+    sh:property [ sh:path s223:hasMedium ; sh:minCount 1 ; sh:maxCount 1 ; sh:hasValue s223:Fluid-Air ] .
+p:WaterInlet a sh:NodeShape ; sh:class s223:InletConnectionPoint ;
+    sh:property [ sh:path s223:hasMedium ; sh:minCount 1 ; sh:hasValue s223:Fluid-Water ] .
+p:SupplyFan a sh:NodeShape ; sh:class s223:Fan ;
+    sh:property [ sh:path s223:hasRole ; sh:hasValue s223:Role-Supply ] .
+p:HvacZone a sh:NodeShape ; sh:class s223:Zone ;
+    sh:property [ sh:path s223:hasDomain ; sh:hasValue s223:Domain-HVAC ],
+        [ sh:path s223:hasDomainSpace ; sh:minCount 1 ; sh:class s223:DomainSpace ] .
+
+p:Ahu a sh:NodeShape ; sh:class s223:AirHandlingUnit ;
+    sh:property [ sh:path s223:hasConnectionPoint ; sh:qualifiedValueShape p:AirInlet ; sh:qualifiedMinCount 1 ],
+        [ sh:path s223:hasConnectionPoint ; sh:qualifiedValueShape p:AirOutlet ; sh:qualifiedMinCount 1 ],
+        [ sh:path s223:contains ; sh:qualifiedValueShape p:SupplyFan ; sh:qualifiedMinCount 1 ] .
+p:VariableSupplyFan a sh:NodeShape ; sh:node p:SupplyFan ;
+    sh:property [ sh:path brick:hasPoint ; sh:qualifiedValueShape [ sh:class brick:Fan_Speed_Command ] ; sh:qualifiedMinCount 1 ] .
+p:VavAhu a sh:NodeShape ; sh:node p:Ahu ;
+    sh:property [ sh:path s223:contains ; sh:qualifiedValueShape p:VariableSupplyFan ; sh:qualifiedMinCount 1 ],
+        [ sh:path p:servesZone ; sh:minCount 1 ; sh:node p:HvacZone ] .
+p:SingleZoneVavAhu a sh:NodeShape ; sh:node p:VavAhu ;
+    sh:property [ sh:path p:servesZone ; sh:minCount 1 ; sh:maxCount 1 ] .
+p:MultiZoneVavAhu a sh:NodeShape ; sh:node p:VavAhu ;
+    sh:property [ sh:path p:servesZone ; sh:minCount 2 ] .
+
+# Hydronic construction is orthogonal to the served-zone count. Its shape may
+# overlap a single-/multi-zone shape; it is not declared owl:disjointWith either.
+p:WaterHeatingCoil a sh:NodeShape ; sh:class s223:HeatingCoil ;
+    sh:property [ sh:path s223:hasConnectionPoint ; sh:qualifiedValueShape p:WaterInlet ; sh:qualifiedMinCount 1 ] .
+p:WaterCoolingCoil a sh:NodeShape ; sh:class s223:CoolingCoil ;
+    sh:property [ sh:path s223:hasConnectionPoint ; sh:qualifiedValueShape p:WaterInlet ; sh:qualifiedMinCount 1 ] .
+p:HydronicAhu a sh:NodeShape ; sh:node p:Ahu ;
+    sh:property [ sh:path s223:hasConnectionPoint ; sh:qualifiedValueShape p:AirOutlet ; sh:qualifiedMaxCount 1 ],
+        [ sh:path s223:contains ; sh:qualifiedValueShape p:WaterHeatingCoil ; sh:qualifiedMinCount 1 ],
+        [ sh:path s223:contains ; sh:qualifiedValueShape p:WaterCoolingCoil ; sh:qualifiedMinCount 1 ] .
+
+p:Terminal a sh:NodeShape ; sh:class s223:TerminalUnit .
+p:Vav a sh:NodeShape ; sh:class brick:Variable_Air_Volume_Box .
+p:PressureIndependentTerminal a sh:NodeShape ; sh:class s223:SingleDuctTerminal ;
+    sh:property [ sh:path s223:executes ; sh:qualifiedValueShape [ sh:class p:PressureIndependentFlowControl ] ; sh:qualifiedMinCount 1 ],
+        [ sh:path brick:hasPoint ; sh:qualifiedValueShape [ sh:class brick:Supply_Air_Flow_Sensor ] ; sh:qualifiedMinCount 1 ],
+        [ sh:path brick:hasPoint ; sh:qualifiedValueShape [ sh:class brick:Supply_Air_Flow_Setpoint ] ; sh:qualifiedMinCount 1 ] .
+p:FanCoil a sh:NodeShape ; sh:class s223:FanCoilUnit .
+p:Boiler a sh:NodeShape ; sh:class s223:Boiler .
+p:Chiller a sh:NodeShape ; sh:class s223:Chiller .
+p:CoolingTower a sh:NodeShape ; sh:class s223:CoolingTower .
+p:Baseboard a sh:NodeShape ; sh:class brick:Baseboard_Radiator .
+p:HeatPump a sh:NodeShape ; sh:class s223:HeatPump .
+p:Meter a sh:NodeShape ; sh:class brick:Meter .
+p:HotWaterLoop a sh:NodeShape ; sh:class brick:Hot_Water_Loop .
+p:ChilledWaterPlant a sh:NodeShape ; sh:class s223:System ;
+    sh:property [ sh:path s223:contains ; sh:qualifiedValueShape [ sh:class s223:Chiller ] ; sh:qualifiedMinCount 1 ] .
+p:CondenserWaterPlant a sh:NodeShape ; sh:class s223:System ;
+    sh:property [ sh:path s223:contains ; sh:qualifiedValueShape [ sh:class s223:CoolingTower ] ; sh:qualifiedMinCount 1 ] .
+p:Zone a sh:NodeShape ; sh:or ( [ sh:class rec:HVACZone ] [ sh:node p:HvacZone ] ) .
