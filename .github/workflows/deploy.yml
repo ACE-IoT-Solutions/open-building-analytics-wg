@@ -15,14 +15,19 @@ jobs:
     runs-on: ubuntu-24.04
     services:
       postgres:
-        image: postgres:17
-        env: {POSTGRES_PASSWORD: oba, POSTGRES_USER: oba, POSTGRES_DB: oba}
+        image: postgres:17.12
+        env:
+          POSTGRES_PASSWORD: oba
+          POSTGRES_USER: oba
+          POSTGRES_DB: oba
+          POSTGRES_INITDB_ARGS: --encoding=UTF8 --locale=C
         ports: ['5432:5432']
         options: >-
           --health-cmd "pg_isready -U oba -d oba"
           --health-interval 5s --health-retries 10
     env:
       OBA_POSTGRES_DSN: postgresql://oba:oba@localhost:5432/oba
+      OBA_SQL_FAILURE_DIR: ${{ runner.temp }}/oba-sql-failures
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 0}
@@ -55,6 +60,8 @@ jobs:
       - run: cd web && npm ci && npx playwright install --with-deps chromium
       - name: Validate source and cards
         run: make lint cards
+      - name: Check PostgreSQL qualification runtime
+        run: uv run python scripts/check_sql_portability.py --preflight-only
       - name: Build and install production SQL distributions
         run: >-
           uv run python scripts/prepare_sql_ci.py
@@ -90,6 +97,12 @@ jobs:
               'run': os.environ['GITHUB_RUN_ID'],
           }) + '\n')
           PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sql-failure-diagnostics
+          path: ${{ runner.temp }}/oba-sql-failures/
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         if: always()
         with:

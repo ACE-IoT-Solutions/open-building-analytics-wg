@@ -50,3 +50,30 @@ artifact variables scoped to that subprocess. Missing-artifact unit controls ret
 their original environment. The later complete conformance gate validates and reuses
 current evidence under the existing content/runtime checks. This catches selection
 regressions before the long unit suite without removing any qualification gate.
+
+## PostgreSQL qualification locale
+
+Run 50722754971 passed all four production artifact builds, 76 DuckDB rules and
+the PostgreSQL AIRCx/APAR/G36/fixed-AHU batches. The first Source SQL child then
+exited without a report. Its stderr was hidden by the bridge and its raw case
+directory was removed with the enclosing temporary campaign.
+
+The hosted service log records PostgreSQL 17.12 initialized with `en_US.utf8`.
+The unchanged Source SQL runtime guard requires exactly PostgreSQL 17.12,
+UTF-8 encoding, and `C` character classification and collation. A real local
+PostgreSQL 17.12 cluster with separate `en_US.UTF-8` and `C` databases reproduced
+the refusal on the former and matched the first economizer case's independent
+expected output on the latter, using the same installed production artifact.
+
+The deployment service now pins `postgres:17.12` and initializes with
+`--encoding=UTF8 --locale=C`. Portability verification invokes the evaluator's
+existing runtime guard before either engine campaign; a dedicated workflow step
+also runs this check before packaging. Runtime requirements are unchanged.
+Failed Source SQL children now expose bounded stderr with the full DSN redacted;
+CI copies their case diagnostics outside the temporary campaign and uploads them
+even on failure. Successful observations and expected values are unchanged.
+
+Validation: 57 focused bridge/environment/preflight/incremental/engine-selection
+tests pass, including failure retention after campaign deletion and DSN redaction.
+The real two-locale database reproduction passed. Full source lint/types/cards
+and the hosted release gate remain part of the repair verification.

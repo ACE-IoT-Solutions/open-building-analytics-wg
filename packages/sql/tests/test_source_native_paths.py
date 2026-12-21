@@ -50,3 +50,37 @@ def test_relative_output_keeps_request_and_diagnostics_absolute(
     with pytest.raises(FileExistsError, match="existing native source case output"):
         source_native.run_case(**arguments)
     assert len(observed) == 1
+
+
+def test_child_failure_survives_campaign_cleanup_and_redacts_dsn(tmp_path, monkeypatch):
+    import shutil
+
+    diagnostics = tmp_path / "retained"
+    campaign = tmp_path / "temporary-campaign"
+    dsn = "postgresql://private:secret@localhost/owned"
+    monkeypatch.setenv("OBA_SQL_FAILURE_DIR", str(diagnostics))
+
+    def child(command, **kwargs):
+        (kwargs["cwd"] / "raw-fetch.jsonl").write_bytes(b'{"runtime":"wrong-locale"}\n')
+        return subprocess.CompletedProcess(
+            command, 1, b"", ("Qualification requires PostgreSQL17.12/UTF8/C/C " + dsn).encode()
+        )
+
+    monkeypatch.setattr(source_native.subprocess, "run", child)
+    with pytest.raises(ValueError, match="openfdd.econ-1/postgres, exit 1") as error:
+        source_native.run_case(
+            python="owned-python",
+            rule="openfdd.econ-1",
+            backend="postgres",
+            request_bytes=b"{}",
+            directory=campaign,
+            dsn=dsn,
+        )
+    assert "Qualification requires PostgreSQL17.12/UTF8/C/C" in str(error.value)
+    assert dsn not in str(error.value)
+    shutil.rmtree(campaign)
+    (retained,) = diagnostics.iterdir()
+    assert (retained / "request.json").read_bytes() == b"{}"
+    assert json.loads((retained / "exit.json").read_bytes()) == {"exit": 1}
+    assert (retained / "raw-fetch.jsonl").read_bytes() == b'{"runtime":"wrong-locale"}\n'
+    assert all(dsn.encode() not in path.read_bytes() for path in retained.iterdir())

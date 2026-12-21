@@ -8,6 +8,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 DENIED = {
     "QUALIFY": "use a subquery for portable window filtering",
     "IFF": "use CASE",
@@ -17,9 +18,19 @@ DENIED = {
 }
 
 
+def preflight(dsn):
+    """Use the evaluator's exact runtime gate before starting any vector campaign."""
+    from packages.sql.source_transport.native import connect
+
+    with connect("postgres", dsn):
+        pass
+    print("PostgreSQL qualification runtime: 17.12 / UTF8 / C / C", flush=True)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dsn", default=os.environ.get("OBA_POSTGRES_DSN"))
+    parser.add_argument("--preflight-only", action="store_true")
     args = parser.parse_args()
     errors = []
     for path in (ROOT / "packages/sql").rglob("*.sql"):
@@ -32,6 +43,9 @@ def main() -> int:
         return 1
     if not args.dsn:
         parser.error("both-engine verification requires --dsn or OBA_POSTGRES_DSN")
+    preflight(args.dsn)
+    if args.preflight_only:
+        return 0
     for engine in ("duckdb", "postgres"):
         command = [
             sys.executable,
