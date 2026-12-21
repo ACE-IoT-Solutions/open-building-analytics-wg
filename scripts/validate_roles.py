@@ -5,7 +5,8 @@ import json
 import re
 from pathlib import Path
 
-from rdflib import Graph, URIRef
+from rdflib import Graph, Literal, URIRef
+from rdflib.namespace import OWL, RDF
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -13,13 +14,16 @@ ROOT = Path(__file__).resolve().parents[1]
 def validate():
     errors = []
     lock = json.loads((ROOT / "spec/ontologies/lock.json").read_text())
-    subjects, markers = set(), set()
+    subjects, markers, classes, deprecated = set(), set(), set(), set()
     for entry in lock["files"]:
         path = ROOT / entry["path"]
         if hashlib.sha256(path.read_bytes()).hexdigest() != entry["sha256"]:
             errors.append(f"ontology hash mismatch: {entry['path']}")
         if path.suffix == ".ttl":
-            subjects.update(str(s) for s in Graph().parse(path).subjects())
+            graph = Graph().parse(path)
+            subjects.update(str(s) for s in graph.subjects())
+            classes.update(str(s) for s in graph.subjects(RDF.type, OWL.Class))
+            deprecated.update(str(s) for s in graph.subjects(OWL.deprecated, Literal(True)))
         else:
             markers.update(re.findall(r"^def: \^(\S+)", path.read_text(), re.MULTILINE))
     upstream = {
@@ -47,8 +51,10 @@ def validate():
         if brick["class"] is None:
             if not brick["reason"]:
                 errors.append(f"{name}: null Brick mapping needs reason")
-        elif brick["class"] not in subjects:
-            errors.append(f"{name}: Brick class not witnessed: {brick['class']}")
+        elif brick["class"] not in classes:
+            errors.append(f"{name}: Brick class not declared: {brick['class']}")
+        elif brick["class"] in deprecated:
+            errors.append(f"{name}: deprecated Brick class: {brick['class']}")
         haystack = role["haystack"]
         if haystack["markers"] is None:
             if not haystack["reason"]:

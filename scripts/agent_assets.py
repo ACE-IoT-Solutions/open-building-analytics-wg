@@ -132,6 +132,13 @@ def build_agent_assets(root: Path, catalog, site):
                 "supported": True,
                 "scope": "Declared history column names only; multi-relation utility inputs are excluded from header-ready matches. Qualified bindings, utility relations, scope, units, temporal support, proof and assessment require separate review.",
             },
+            "equipmentDiscovery": {
+                "supported": True,
+                "vocabulary": "./equipment.json",
+                "graph": "./equipment.ttl",
+                "matching": "Explicit aliases and broader/narrower declared card scopes; sibling scopes remain distinct.",
+                "siteApplicability": False,
+            },
             "authoredBrowserExamples": {
                 "supported": bool(examples),
                 "execution": "Local Rust/WASM worker on authored examples",
@@ -173,10 +180,15 @@ def build_agent_assets(root: Path, catalog, site):
 - [Check provenance](./catalog-provenance.json): exact card hashes, source paths and matrix build provenance.
 - [Resolve sources](./sources.json) and [roles](./roles.json): public witness records and binding scopes.
 - [Browse the library](./#rules): human-facing filters and family guides.
+- [Equipment concepts](./equipment.json) and [their RDF graph](./equipment.ttl): aliases and broader/narrower discovery scopes, not qualified site matches.
 
 ## Fetch contract
 
-Catalog version: 1.0.0. Rule semantics version: {catalog["specVersion"]}.
+Catalog version: {catalog["schemaVersion"]}. Rule semantics version: {catalog["specVersion"]}.
+`equipment` retains source labels. `equipmentConceptIds` identifies their discovery concepts;
+`equipmentFilterIds` includes related broader/narrower choices, without sibling matches.
+The equipment vocabulary records its pinned ontology and authoring-file hashes.
+Equipment discovery does not establish usable points, equipment bindings or rule applicability.
 Resolve a catalog entry's definition and vector-index links relative to rules.json.
 Per-rule definitions preserve rule-card JSON at rules/<id>.json. The pipeline selects canonical stages, an explicit source profile or a separately specified procedural policy.
 Vector-index links resolve relative to their own rule-vectors/<id>.json document.
@@ -198,7 +210,7 @@ The static site has no remote evaluation API; do not send building data to a gue
 <h2>Capabilities in this build</h2><p><a href="./capabilities.json">capabilities.json</a> is the machine-readable authority for supported tasks and language evidence.</p><table><caption>Cards with fresh vector evidence by language</caption><thead><tr><th scope="col">Language</th><th scope="col">Evidence</th></tr></thead><tbody>{rows}</tbody></table>
 <h2>A column name is not a qualified point</h2><p>The library's column checklist compares declared required names only. It does not establish qualified equipment bindings, units, fan proof, operating-state evidence, complete windows or an assessment. Canonical role units are SI; source-specific placement and provenance remain part of the binding contract.</p>
 <h2>Keep the boundaries explicit</h2><p>Authored examples run locally in the Rust/WASM browser worker. The CSV playground parses and evaluates locally with explicit SI and equipment bindings. The site has no remote evaluation endpoint. Do not upload building data to a guessed API. Vector verification does not establish guideline compliance or replace commissioned controls.</p>
-<h2>Provenance and versions</h2><p>Catalog version 1.0.0; rule semantics {esc(catalog["specVersion"])}. <a href="./catalog-provenance.json">Exact card hashes and matrix provenance</a> identify this snapshot. A source commit is supplied only when the corresponding committed card bytes match; otherwise the public card asset and SHA256 identify the definition. Repository-relative source paths belong to the <a href="{esc(site["sourceRepository"])}">source repository</a>.</p></main>
+<h2>Provenance and versions</h2><p>Catalog version {esc(catalog["schemaVersion"])}; rule semantics {esc(catalog["specVersion"])}. <a href="./catalog-provenance.json">Exact card hashes and matrix provenance</a> identify this snapshot. A source commit is supplied only when the corresponding committed card bytes match; otherwise the public card asset and SHA256 identify the definition. Repository-relative source paths belong to the <a href="{esc(site["sourceRepository"])}">source repository</a>.</p></main>
 <footer><a href="./llms.txt">Task index</a> · <a href="./#rules">Rule library</a> · <a href="./licenses/THIRD_PARTY_NOTICES.md">Licenses and notices</a></footer></body></html>
 """.encode()
     base = site["canonicalUrl"]

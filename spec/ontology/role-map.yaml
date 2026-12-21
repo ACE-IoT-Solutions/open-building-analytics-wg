@@ -1,0 +1,174 @@
+# Draft semantic mappings; source values are preserved independently.
+version: 1
+namespace: 'urn:oba:ontology:draft:'
+reviewState: draft
+pilotFamily: g36.mzvav
+sourceRegistry: spec/roles/oba-roles.json
+mappingFiles:
+- role-maps/apar.yaml
+- role-maps/vpacc.yaml
+- role-maps/unitary.yaml
+- role-maps/zone-temperature.yaml
+- role-maps/aircx.yaml
+- role-maps/supplied-observations.yaml
+- role-maps/source-status.yaml
+- role-maps/schedule-inputs.yaml
+- role-maps/chilled-water.yaml
+- role-maps/shared-source.yaml
+- role-maps/condenser-water-measurements.yaml
+- role-maps/condenser-water-signals.yaml
+- role-maps/zone-inputs-measurements.yaml
+- role-maps/zone-inputs-signals.yaml
+mappings:
+- currentName: discharge_air_static_pressure
+  newName: supply_air_static_pressure_sensor
+  inputKind: measured-point
+  pointClass: brick:Supply_Air_Static_Pressure_Sensor
+  equipmentClass: brick:AHU
+  equipmentPath: []
+- currentName: discharge_air_static_pressure_setpoint
+  newName: supply_air_static_pressure_setpoint
+  inputKind: setpoint
+  pointClass: brick:Supply_Air_Static_Pressure_Setpoint
+  equipmentClass: brick:AHU
+  equipmentPath: []
+- currentName: supply_fan_speed_command
+  newName: fan_speed_command
+  inputKind: command
+  pointClass: brick:Fan_Speed_Command
+  equipmentClass: brick:AHU
+  equipmentPath:
+  - relation: brick:hasPart
+    class: brick:Supply_Fan
+- currentName: supply_fan_operating_status
+  newName: fan_status
+  inputKind: status
+  pointClass: brick:Fan_Status
+  equipmentClass: brick:AHU
+  equipmentPath:
+  - relation: brick:hasPart
+    class: brick:Supply_Fan
+  note: Run proof must satisfy the existing status binding; any fan status is insufficient.
+  representation:
+    valueType: boolean
+    canonicalUnit: http://qudt.org/vocab/unit/UNITLESS
+    source: rules/openfdd/ahu-ducthi/card.yaml
+    interpretation: Explicit source operating/occupied proof with the unchanged registry carrier and
+      rule-card binding. Missing is not assumed OFF. The ontology class does not change the value
+      type.
+- currentName: operating_state
+  newName: diagnostic_operating_state
+  inputKind: derived-value
+  derivation:
+    source: spec/operating-state.md
+    description: Five-state AHU diagnostic classification with explicit classifier configuration.
+    inputs: []
+    note: Requires the explicit supplied/derived and topology-specific binding in the source, including
+      status-or-command fan proof and applicable coil/damper/endpoint inputs. This draft does not
+      enable automatic derivation or infer absent coils.
+- currentName: zone_group_mode_last_changed_at
+  newName: served_zone_groups_last_mode_change_time
+  inputKind: derived-value
+  derivation:
+    source: spec/semantics.md
+    description: Maximum actual mode-change timestamp of every zone group served by the AHU.
+    inputs: []
+    note: Per-group mode histories need a new input model; no automatic derivation is available.
+- currentName: mixed_air_temperature
+  newName: mixed_air_temperature_sensor
+  inputKind: measured-point
+  pointClass: brick:Mixed_Air_Temperature_Sensor
+  equipmentClass: brick:AHU
+  equipmentPath: []
+- currentName: return_air_temperature
+  newName: return_air_temperature_sensor
+  inputKind: measured-point
+  pointClass: brick:Return_Air_Temperature_Sensor
+  equipmentClass: brick:AHU
+  equipmentPath: []
+- currentName: outdoor_air_temperature_reference
+  newName: outside_air_temperature_sensor
+  inputKind: measured-point
+  pointClass: brick:Outside_Air_Temperature_Sensor
+  equipmentClass: brick:AHU
+  equipmentPath: []
+  note: Qualified physical outdoor reference; a weather-service value is a distinct binding.
+- currentName: discharge_air_temperature
+  newName: supply_air_temperature_sensor
+  inputKind: measured-point
+  pointClass: brick:Supply_Air_Temperature_Sensor
+  equipmentClass: brick:AHU
+  equipmentPath: []
+- currentName: discharge_air_temperature_setpoint
+  newName: supply_air_temperature_setpoint
+  inputKind: setpoint
+  pointClass: brick:Supply_Air_Temperature_Setpoint
+  equipmentClass: brick:AHU
+  equipmentPath: []
+- currentName: active_minimum_outdoor_air_volume_flow_rate_setpoint
+  newName: active_minimum_outside_air_flow_setpoint
+  inputKind: setpoint
+  pointClass: oawg:Active_Minimum_Outside_Air_Flow_Setpoint
+  equipmentClass: brick:AHU
+  equipmentPath: []
+- currentName: air_handling_unit_total_air_volume_flow_rate
+  bindingGaps:
+  - The complete served-terminal aggregate variant still needs an explicit non-point binding.
+  newName: supply_air_flow_sensor
+  inputKind: measured-point
+  pointClass: brick:Supply_Air_Flow_Sensor
+  equipmentClass: brick:AHU
+  equipmentPath: []
+  note: Total own-AHU supply volume flow; terminal or outside flow is insufficient.
+- currentName: heating_valve_position_command
+  newName: heating_valve__valve_position_command
+  inputKind: command
+  pointClass: brick:Valve_Position_Command
+  equipmentClass: brick:AHU
+  equipmentPath:
+  - relation: brick:hasPart
+    class: brick:Heating_Valve
+  scopePrefix: heating_valve
+  note: Own-AHU coil valve command in percent; feedback and terminal reheat are excluded.
+- currentName: cooling_valve_position_command
+  newName: cooling_valve__valve_position_command
+  inputKind: command
+  pointClass: brick:Valve_Position_Command
+  equipmentClass: brick:AHU
+  equipmentPath:
+  - relation: brick:hasPart
+    class: brick:Cooling_Valve
+  scopePrefix: cooling_valve
+  note: Own-AHU hydronic coil command; no feedback or generic cooling-enable fallback.
+- currentName: cooling_coil_entering_air_temperature_reference
+  newName: cooling_coil_entering_air_temperature_sensor
+  inputKind: measured-point
+  pointClass: oawg:Cooling_Coil_Entering_Air_Temperature_Sensor
+  equipmentClass: brick:AHU
+  equipmentPath:
+  - relation: brick:hasPart
+    class: brick:Cooling_Coil
+- currentName: cooling_coil_leaving_air_temperature_reference
+  newName: cooling_coil_leaving_air_temperature_sensor
+  inputKind: measured-point
+  pointClass: oawg:Cooling_Coil_Leaving_Air_Temperature_Sensor
+  equipmentClass: brick:AHU
+  equipmentPath:
+  - relation: brick:hasPart
+    class: brick:Cooling_Coil
+- currentName: heating_coil_entering_air_temperature_reference
+  newName: heating_coil_entering_air_temperature_sensor
+  inputKind: measured-point
+  pointClass: oawg:Heating_Coil_Entering_Air_Temperature_Sensor
+  equipmentClass: brick:AHU
+  equipmentPath:
+  - relation: brick:hasPart
+    class: brick:Heating_Coil
+- currentName: heating_coil_leaving_air_temperature_reference
+  newName: heating_coil_leaving_air_temperature_sensor
+  inputKind: measured-point
+  pointClass: oawg:Heating_Coil_Leaving_Air_Temperature_Sensor
+  equipmentClass: brick:AHU
+  equipmentPath:
+  - relation: brick:hasPart
+    class: brick:Heating_Coil

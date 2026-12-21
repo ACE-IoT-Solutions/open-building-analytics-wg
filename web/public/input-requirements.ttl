@@ -1,0 +1,615 @@
+@prefix brick: <https://brickschema.org/schema/Brick#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:oba:ontology:draft:input:active_minimum_outdoor_air_volume_flow_rate_setpoint> a sh:NodeShape ;
+    rdfs:label "active_minimum_outdoor_air_volume_flow_rate_setpoint" ;
+    sh:class <urn:oba:ontology:draft:Active_Minimum_Outside_Air_Flow_Setpoint> ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class brick:AHU ] ] .
+
+<urn:oba:ontology:draft:input:ahu_occupied_operation_status> a sh:NodeShape ;
+    rdfs:label "ahu_occupied_operation_status" ;
+    sh:class brick:Occupied_Mode_Status ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class brick:AHU ] ] .
+
+<urn:oba:ontology:draft:input:air_handling_unit_total_air_volume_flow_rate> a sh:NodeShape ;
+    rdfs:label "air_handling_unit_total_air_volume_flow_rate" ;
+    sh:class brick:Supply_Air_Flow_Sensor ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class brick:AHU ] ] .
+
+<urn:oba:ontology:draft:input:aircx_cooling_command_cohort> a sh:NodeShape ;
+    rdfs:label "aircx_cooling_command_cohort" ;
+    sh:property [ sh:minCount 1 ;
+            sh:node [ a sh:NodeShape ;
+                    sh:class brick:Cooling_Command ;
+                    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+                            sh:qualifiedMinCount 1 ;
+                            sh:qualifiedValueShape [ sh:class brick:Air_Handling_Unit ] ] ] ;
+            sh:path ( [ sh:zeroOrMorePath rdf:rest ] rdf:first ) ] .
+
+<urn:oba:ontology:draft:input:aircx_duct_pressure_cohort> a sh:NodeShape ;
+    rdfs:label "aircx_duct_pressure_cohort" ;
+    sh:property [ sh:minCount 1 ;
+            sh:node [ a sh:NodeShape ;
+                    sh:class brick:Supply_Air_Static_Pressure_Sensor ;
+                    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+                            sh:qualifiedMinCount 1 ;
+                            sh:qualifiedValueShape [ sh:class brick:Air_Handling_Unit ] ] ] ;
+            sh:path ( [ sh:zeroOrMorePath rdf:rest ] rdf:first ) ] .
+
+<urn:oba:ontology:draft:input:aircx_duct_pressure_target_cohort> a sh:NodeShape ;
+    rdfs:label "aircx_duct_pressure_target_cohort" ;
+    sh:property [ sh:minCount 1 ;
+            sh:node [ a sh:NodeShape ;
+                    sh:class brick:Supply_Air_Static_Pressure_Setpoint ;
+                    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+                            sh:qualifiedMinCount 1 ;
+                            sh:qualifiedValueShape [ sh:class brick:Air_Handling_Unit ] ] ] ;
+            sh:path ( [ sh:zeroOrMorePath rdf:rest ] rdf:first ) ] .
+
+<urn:oba:ontology:draft:input:aircx_hot_water_pressure_cohort> a sh:NodeShape ;
+    rdfs:label "aircx_hot_water_pressure_cohort" ;
+    sh:property [ sh:minCount 1 ;
+            sh:node [ a sh:NodeShape ;
+                    sh:class brick:Hot_Water_Differential_Pressure_Sensor ;
+                    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+                            sh:qualifiedMinCount 1 ;
+                            sh:qualifiedValueShape [ sh:class brick:Hot_Water_Loop ] ] ] ;
+            sh:path ( [ sh:zeroOrMorePath rdf:rest ] rdf:first ) ] .
+
+<urn:oba:ontology:draft:input:aircx_hot_water_pressure_target_cohort> a sh:NodeShape ;
+    rdfs:label "aircx_hot_water_pressure_target_cohort" ;
+    sh:property [ sh:minCount 1 ;
+            sh:node [ a sh:NodeShape ;
+                    sh:class brick:Hot_Water_Differential_Pressure_Setpoint ;
+                    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+                            sh:qualifiedMinCount 1 ;
+                            sh:qualifiedValueShape [ sh:class brick:Hot_Water_Loop ] ] ] ;
+            sh:path ( [ sh:zeroOrMorePath rdf:rest ] rdf:first ) ] .
+
+<urn:oba:ontology:draft:input:aircx_mixed_air_temperature_cohort> a sh:NodeShape ;
+    rdfs:label "aircx_mixed_air_temperature_cohort" ;
+    sh:property [ sh:minCount 1 ;
+            sh:node [ a sh:NodeShape ;
+                    sh:class brick:Mixed_Air_Temperature_Sensor ;
+                    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+                            sh:qualifiedMinCount 1 ;
+                            sh:qualifiedValueShape [ sh:class brick:Air_Handling_Unit ] ] ] ;
+            sh:path ( [ sh:zeroOrMorePath rdf:rest ] rdf:first ) ] .
+
+<urn:oba:ontology:draft:input:aircx_outdoor_air_temperature_cohort> a sh:NodeShape ;
+    rdfs:label "aircx_outdoor_air_temperature_cohort" ;
+    sh:property [ sh:minCount 1 ;
+            sh:node [ a sh:NodeShape ;
+                    sh:class brick:Outside_Air_Temperature_Sensor ;
+                    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+                            sh:qualifiedMinCount 1 ;
+                            sh:qualifiedValueShape [ sh:class brick:Air_Handling_Unit ] ] ] ;
+            sh:path ( [ sh:zeroOrMorePath rdf:rest ] rdf:first ) ] .
+
+<urn:oba:ontology:draft:input:aircx_outdoor_damper_command_cohort> a sh:NodeShape ;
+    rdfs:label "aircx_outdoor_damper_command_cohort" ;
+    sh:property [ sh:minCount 1 ;
+            sh:node [ a sh:NodeShape ;
+                    sh:class brick:Damper_Position_Command ;
+                    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+                            sh:qualifiedMinCount 1 ;
+                            sh:qualifiedValueShape [ sh:class brick:Outside_Damper ] ] ] ;
+            sh:path ( [ sh:zeroOrMorePath rdf:rest ] rdf:first ) ] .
+
+<urn:oba:ontology:draft:input:aircx_pump_command_cohort> a sh:NodeShape ;
+    rdfs:label "aircx_pump_command_cohort" ;
+    sh:property [ sh:minCount 1 ;
+            sh:node [ a sh:NodeShape ;
+                    sh:class brick:Pump_Command ;
+                    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+                            sh:qualifiedMinCount 1 ;
+                            sh:qualifiedValueShape [ sh:class brick:Pump ] ] ] ;
+            sh:path ( [ sh:zeroOrMorePath rdf:rest ] rdf:first ) ] .
+
+<urn:oba:ontology:draft:input:aircx_return_air_temperature_cohort> a sh:NodeShape ;
+    rdfs:label "aircx_return_air_temperature_cohort" ;
+    sh:property [ sh:minCount 1 ;
+            sh:node [ a sh:NodeShape ;
+                    sh:class brick:Return_Air_Temperature_Sensor ;
+                    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+                            sh:qualifiedMinCount 1 ;
+                            sh:qualifiedValueShape [ sh:class brick:Air_Handling_Unit ] ] ] ;
+            sh:path ( [ sh:zeroOrMorePath rdf:rest ] rdf:first ) ] .
+
+<urn:oba:ontology:draft:input:aircx_return_water_temperature_cohort> a sh:NodeShape ;
+    rdfs:label "aircx_return_water_temperature_cohort" ;
+    sh:property [ sh:minCount 1 ;
+            sh:node [ a sh:NodeShape ;
+                    sh:class brick:Hot_Water_Return_Temperature_Sensor ;
+                    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+                            sh:qualifiedMinCount 1 ;
+                            sh:qualifiedValueShape [ sh:class brick:Hot_Water_Loop ] ] ] ;
+            sh:path ( [ sh:zeroOrMorePath rdf:rest ] rdf:first ) ] .
+
+<urn:oba:ontology:draft:input:aircx_supply_air_temperature_cohort> a sh:NodeShape ;
+    rdfs:label "aircx_supply_air_temperature_cohort" ;
+    sh:property [ sh:minCount 1 ;
+            sh:node [ a sh:NodeShape ;
+                    sh:class brick:Supply_Air_Temperature_Sensor ;
+                    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+                            sh:qualifiedMinCount 1 ;
+                            sh:qualifiedValueShape [ sh:class brick:Air_Handling_Unit ] ] ] ;
+            sh:path ( [ sh:zeroOrMorePath rdf:rest ] rdf:first ) ] .
+
+<urn:oba:ontology:draft:input:aircx_supply_air_temperature_target_cohort> a sh:NodeShape ;
+    rdfs:label "aircx_supply_air_temperature_target_cohort" ;
+    sh:property [ sh:minCount 1 ;
+            sh:node [ a sh:NodeShape ;
+                    sh:class brick:Supply_Air_Temperature_Setpoint ;
+                    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+                            sh:qualifiedMinCount 1 ;
+                            sh:qualifiedValueShape [ sh:class brick:Air_Handling_Unit ] ] ] ;
+            sh:path ( [ sh:zeroOrMorePath rdf:rest ] rdf:first ) ] .
+
+<urn:oba:ontology:draft:input:aircx_supply_water_temperature_cohort> a sh:NodeShape ;
+    rdfs:label "aircx_supply_water_temperature_cohort" ;
+    sh:property [ sh:minCount 1 ;
+            sh:node [ a sh:NodeShape ;
+                    sh:class brick:Hot_Water_Supply_Temperature_Sensor ;
+                    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+                            sh:qualifiedMinCount 1 ;
+                            sh:qualifiedValueShape [ sh:class brick:Hot_Water_Loop ] ] ] ;
+            sh:path ( [ sh:zeroOrMorePath rdf:rest ] rdf:first ) ] .
+
+<urn:oba:ontology:draft:input:aircx_supply_water_temperature_target_cohort> a sh:NodeShape ;
+    rdfs:label "aircx_supply_water_temperature_target_cohort" ;
+    sh:property [ sh:minCount 1 ;
+            sh:node [ a sh:NodeShape ;
+                    sh:class brick:Supply_Hot_Water_Temperature_Setpoint ;
+                    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+                            sh:qualifiedMinCount 1 ;
+                            sh:qualifiedValueShape [ sh:class brick:Hot_Water_Loop ] ] ] ;
+            sh:path ( [ sh:zeroOrMorePath rdf:rest ] rdf:first ) ] .
+
+<urn:oba:ontology:draft:input:aircx_zone_damper_command_cohort> a sh:NodeShape ;
+    rdfs:label "aircx_zone_damper_command_cohort" ;
+    sh:property [ sh:minCount 1 ;
+            sh:node [ a sh:NodeShape ;
+                    sh:class brick:Damper_Position_Command ;
+                    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+                            sh:qualifiedMinCount 1 ;
+                            sh:qualifiedValueShape [ sh:class brick:Variable_Air_Volume_Box ] ] ] ;
+            sh:path ( [ sh:zeroOrMorePath rdf:rest ] rdf:first ) ] .
+
+<urn:oba:ontology:draft:input:aircx_zone_reheat_command_cohort> a sh:NodeShape ;
+    rdfs:label "aircx_zone_reheat_command_cohort" ;
+    sh:property [ sh:minCount 1 ;
+            sh:node [ a sh:NodeShape ;
+                    sh:class brick:Heating_Command ;
+                    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+                            sh:qualifiedMinCount 1 ;
+                            sh:qualifiedValueShape [ sh:class brick:Variable_Air_Volume_Box ] ] ] ;
+            sh:path ( [ sh:zeroOrMorePath rdf:rest ] rdf:first ) ] .
+
+<urn:oba:ontology:draft:input:cooling_coil_entering_air_temperature_reference> a sh:NodeShape ;
+    rdfs:label "cooling_coil_entering_air_temperature_reference" ;
+    sh:class <urn:oba:ontology:draft:Cooling_Coil_Entering_Air_Temperature_Sensor> ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class brick:Cooling_Coil ;
+                    sh:property [ sh:path [ sh:inversePath brick:hasPart ] ;
+                            sh:qualifiedMinCount 1 ;
+                            sh:qualifiedValueShape [ sh:class brick:AHU ] ] ] ] .
+
+<urn:oba:ontology:draft:input:cooling_coil_inlet_air_temperature> a sh:NodeShape ;
+    rdfs:label "cooling_coil_inlet_air_temperature" ;
+    sh:class <urn:oba:ontology:draft:Cooling_Coil_Inlet_Air_Temperature_Sensor> ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class brick:Cooling_Coil ;
+                    sh:property [ sh:path [ sh:inversePath brick:hasPart ] ;
+                            sh:qualifiedMinCount 1 ;
+                            sh:qualifiedValueShape [ sh:class brick:AHU ] ] ] ] .
+
+<urn:oba:ontology:draft:input:cooling_coil_leaving_air_temperature_reference> a sh:NodeShape ;
+    rdfs:label "cooling_coil_leaving_air_temperature_reference" ;
+    sh:class <urn:oba:ontology:draft:Cooling_Coil_Leaving_Air_Temperature_Sensor> ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class brick:Cooling_Coil ;
+                    sh:property [ sh:path [ sh:inversePath brick:hasPart ] ;
+                            sh:qualifiedMinCount 1 ;
+                            sh:qualifiedValueShape [ sh:class brick:AHU ] ] ] ] .
+
+<urn:oba:ontology:draft:input:cooling_coil_outlet_air_temperature> a sh:NodeShape ;
+    rdfs:label "cooling_coil_outlet_air_temperature" ;
+    sh:class <urn:oba:ontology:draft:Cooling_Coil_Outlet_Air_Temperature_Sensor> ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class brick:Cooling_Coil ;
+                    sh:property [ sh:path [ sh:inversePath brick:hasPart ] ;
+                            sh:qualifiedMinCount 1 ;
+                            sh:qualifiedValueShape [ sh:class brick:AHU ] ] ] ] .
+
+<urn:oba:ontology:draft:input:cooling_valve_position_command> a sh:NodeShape ;
+    rdfs:label "cooling_valve_position_command" ;
+    sh:class brick:Valve_Position_Command ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class brick:Cooling_Valve ;
+                    sh:property [ sh:path [ sh:inversePath brick:hasPart ] ;
+                            sh:qualifiedMinCount 1 ;
+                            sh:qualifiedValueShape [ sh:class brick:AHU ] ] ] ] .
+
+<urn:oba:ontology:draft:input:discharge_air_static_pressure> a sh:NodeShape ;
+    rdfs:label "discharge_air_static_pressure" ;
+    sh:class brick:Supply_Air_Static_Pressure_Sensor ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class brick:AHU ] ] .
+
+<urn:oba:ontology:draft:input:discharge_air_static_pressure_setpoint> a sh:NodeShape ;
+    rdfs:label "discharge_air_static_pressure_setpoint" ;
+    sh:class brick:Supply_Air_Static_Pressure_Setpoint ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class brick:AHU ] ] .
+
+<urn:oba:ontology:draft:input:discharge_air_temperature> a sh:NodeShape ;
+    rdfs:label "discharge_air_temperature" ;
+    sh:class brick:Supply_Air_Temperature_Sensor ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class brick:AHU ] ] .
+
+<urn:oba:ontology:draft:input:discharge_air_temperature_setpoint> a sh:NodeShape ;
+    rdfs:label "discharge_air_temperature_setpoint" ;
+    sh:class brick:Supply_Air_Temperature_Setpoint ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class brick:AHU ] ] .
+
+<urn:oba:ontology:draft:input:fan_coil_cooling_valve_position_command> a sh:NodeShape ;
+    rdfs:label "fan_coil_cooling_valve_position_command" ;
+    sh:class brick:Valve_Position_Command ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class brick:Cooling_Valve ;
+                    sh:property [ sh:path [ sh:inversePath brick:hasPart ] ;
+                            sh:qualifiedMinCount 1 ;
+                            sh:qualifiedValueShape [ sh:class brick:Fan_Coil_Unit ] ] ] ] .
+
+<urn:oba:ontology:draft:input:fan_coil_discharge_air_temperature> a sh:NodeShape ;
+    rdfs:label "fan_coil_discharge_air_temperature" ;
+    sh:class brick:Supply_Air_Temperature_Sensor ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class brick:Fan_Coil_Unit ] ] .
+
+<urn:oba:ontology:draft:input:fan_coil_discharge_air_temperature_setpoint> a sh:NodeShape ;
+    rdfs:label "fan_coil_discharge_air_temperature_setpoint" ;
+    sh:class brick:Supply_Air_Temperature_Setpoint ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class brick:Fan_Coil_Unit ] ] .
+
+<urn:oba:ontology:draft:input:fan_coil_heating_valve_position_command> a sh:NodeShape ;
+    rdfs:label "fan_coil_heating_valve_position_command" ;
+    sh:class brick:Valve_Position_Command ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class brick:Heating_Valve ;
+                    sh:property [ sh:path [ sh:inversePath brick:hasPart ] ;
+                            sh:qualifiedMinCount 1 ;
+                            sh:qualifiedValueShape [ sh:class brick:Fan_Coil_Unit ] ] ] ] .
+
+<urn:oba:ontology:draft:input:fan_coil_return_air_temperature> a sh:NodeShape ;
+    rdfs:label "fan_coil_return_air_temperature" ;
+    sh:class brick:Return_Air_Temperature_Sensor ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class brick:Fan_Coil_Unit ] ] .
+
+<urn:oba:ontology:draft:input:heating_coil_entering_air_temperature_reference> a sh:NodeShape ;
+    rdfs:label "heating_coil_entering_air_temperature_reference" ;
+    sh:class <urn:oba:ontology:draft:Heating_Coil_Entering_Air_Temperature_Sensor> ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class brick:Heating_Coil ;
+                    sh:property [ sh:path [ sh:inversePath brick:hasPart ] ;
+                            sh:qualifiedMinCount 1 ;
+                            sh:qualifiedValueShape [ sh:class brick:AHU ] ] ] ] .
+
+<urn:oba:ontology:draft:input:heating_coil_inlet_air_temperature> a sh:NodeShape ;
+    rdfs:label "heating_coil_inlet_air_temperature" ;
+    sh:class <urn:oba:ontology:draft:Heating_Coil_Inlet_Air_Temperature_Sensor> ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class brick:Heating_Coil ;
+                    sh:property [ sh:path [ sh:inversePath brick:hasPart ] ;
+                            sh:qualifiedMinCount 1 ;
+                            sh:qualifiedValueShape [ sh:class brick:AHU ] ] ] ] .
+
+<urn:oba:ontology:draft:input:heating_coil_leaving_air_temperature_reference> a sh:NodeShape ;
+    rdfs:label "heating_coil_leaving_air_temperature_reference" ;
+    sh:class <urn:oba:ontology:draft:Heating_Coil_Leaving_Air_Temperature_Sensor> ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class brick:Heating_Coil ;
+                    sh:property [ sh:path [ sh:inversePath brick:hasPart ] ;
+                            sh:qualifiedMinCount 1 ;
+                            sh:qualifiedValueShape [ sh:class brick:AHU ] ] ] ] .
+
+<urn:oba:ontology:draft:input:heating_coil_outlet_air_temperature> a sh:NodeShape ;
+    rdfs:label "heating_coil_outlet_air_temperature" ;
+    sh:class <urn:oba:ontology:draft:Heating_Coil_Outlet_Air_Temperature_Sensor> ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class brick:Heating_Coil ;
+                    sh:property [ sh:path [ sh:inversePath brick:hasPart ] ;
+                            sh:qualifiedMinCount 1 ;
+                            sh:qualifiedValueShape [ sh:class brick:AHU ] ] ] ] .
+
+<urn:oba:ontology:draft:input:heating_valve_position_command> a sh:NodeShape ;
+    rdfs:label "heating_valve_position_command" ;
+    sh:class brick:Valve_Position_Command ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class brick:Heating_Valve ;
+                    sh:property [ sh:path [ sh:inversePath brick:hasPart ] ;
+                            sh:qualifiedMinCount 1 ;
+                            sh:qualifiedValueShape [ sh:class brick:AHU ] ] ] ] .
+
+<urn:oba:ontology:draft:input:mixed_air_temperature> a sh:NodeShape ;
+    rdfs:label "mixed_air_temperature" ;
+    sh:class brick:Mixed_Air_Temperature_Sensor ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class brick:AHU ] ] .
+
+<urn:oba:ontology:draft:input:outdoor_air_intake_damper_position_command> a sh:NodeShape ;
+    rdfs:label "outdoor_air_intake_damper_position_command" ;
+    sh:class brick:Damper_Position_Command ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class brick:Outside_Damper ;
+                    sh:property [ sh:path [ sh:inversePath brick:hasPart ] ;
+                            sh:qualifiedMinCount 1 ;
+                            sh:qualifiedValueShape [ sh:class brick:AHU ] ] ] ] .
+
+<urn:oba:ontology:draft:input:outdoor_air_intake_temperature> a sh:NodeShape ;
+    rdfs:label "outdoor_air_intake_temperature" ;
+    sh:class <urn:oba:ontology:draft:Outside_Air_Intake_Temperature_Sensor> ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class brick:AHU ] ] .
+
+<urn:oba:ontology:draft:input:outdoor_air_temperature_reference> a sh:NodeShape ;
+    rdfs:label "outdoor_air_temperature_reference" ;
+    sh:class brick:Outside_Air_Temperature_Sensor ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class brick:AHU ] ] .
+
+<urn:oba:ontology:draft:input:outdoor_air_volume_flow_rate> a sh:NodeShape ;
+    rdfs:label "outdoor_air_volume_flow_rate" ;
+    sh:class brick:Outside_Air_Flow_Sensor ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class brick:AHU ] ] .
+
+<urn:oba:ontology:draft:input:preheat_heating_coil_outlet_air_temperature> a sh:NodeShape ;
+    rdfs:label "preheat_heating_coil_outlet_air_temperature" ;
+    sh:class <urn:oba:ontology:draft:Preheat_Coil_Outlet_Air_Temperature_Sensor> ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class <urn:oba:ontology:draft:Preheat_Heating_Coil> ;
+                    sh:property [ sh:path [ sh:inversePath brick:hasPart ] ;
+                            sh:qualifiedMinCount 1 ;
+                            sh:qualifiedValueShape [ sh:class brick:AHU ] ] ] ] .
+
+<urn:oba:ontology:draft:input:return_air_temperature> a sh:NodeShape ;
+    rdfs:label "return_air_temperature" ;
+    sh:class brick:Return_Air_Temperature_Sensor ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class brick:AHU ] ] .
+
+<urn:oba:ontology:draft:input:single_zone_cooling_discharge_air_temperature_setpoint> a sh:NodeShape ;
+    rdfs:label "single_zone_cooling_discharge_air_temperature_setpoint" ;
+    sh:class <urn:oba:ontology:draft:Cooling_Supply_Air_Temperature_Setpoint> ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class <urn:oba:ontology:draft:Single_Zone_AHU> ] ] .
+
+<urn:oba:ontology:draft:input:single_zone_heating_economizer_discharge_air_temperature_setpoint> a sh:NodeShape ;
+    rdfs:label "single_zone_heating_economizer_discharge_air_temperature_setpoint" ;
+    sh:class <urn:oba:ontology:draft:Heating_Economizer_Supply_Air_Temperature_Setpoint> ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class <urn:oba:ontology:draft:Single_Zone_AHU> ] ] .
+
+<urn:oba:ontology:draft:input:single_zone_total_supply_air_volume_flow_rate> a sh:NodeShape ;
+    rdfs:label "single_zone_total_supply_air_volume_flow_rate" ;
+    sh:class brick:Supply_Air_Flow_Sensor ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class <urn:oba:ontology:draft:Single_Zone_AHU> ] ] .
+
+<urn:oba:ontology:draft:input:supply_fan_command> a sh:NodeShape ;
+    rdfs:label "supply_fan_command" ;
+    sh:class brick:On_Off_Command ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class brick:Supply_Fan ;
+                    sh:property [ sh:path [ sh:inversePath brick:hasPart ] ;
+                            sh:qualifiedMinCount 1 ;
+                            sh:qualifiedValueShape [ sh:class brick:AHU ] ] ] ] .
+
+<urn:oba:ontology:draft:input:supply_fan_operating_status> a sh:NodeShape ;
+    rdfs:label "supply_fan_operating_status" ;
+    sh:class brick:Fan_Status ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class brick:Supply_Fan ;
+                    sh:property [ sh:path [ sh:inversePath brick:hasPart ] ;
+                            sh:qualifiedMinCount 1 ;
+                            sh:qualifiedValueShape [ sh:class brick:AHU ] ] ] ] .
+
+<urn:oba:ontology:draft:input:supply_fan_speed_command> a sh:NodeShape ;
+    rdfs:label "supply_fan_speed_command" ;
+    sh:class brick:Fan_Speed_Command ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class brick:Supply_Fan ;
+                    sh:property [ sh:path [ sh:inversePath brick:hasPart ] ;
+                            sh:qualifiedMinCount 1 ;
+                            sh:qualifiedValueShape [ sh:class brick:AHU ] ] ] ] .
+
+<urn:oba:ontology:draft:input:terminal_active_air_volume_flow_rate_setpoint> a sh:NodeShape ;
+    rdfs:label "terminal_active_air_volume_flow_rate_setpoint" ;
+    sh:class brick:Supply_Air_Flow_Setpoint ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class brick:VAV ] ] .
+
+<urn:oba:ontology:draft:input:terminal_air_volume_flow_rate> a sh:NodeShape ;
+    rdfs:label "terminal_air_volume_flow_rate" ;
+    sh:class brick:Supply_Air_Flow_Sensor ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class brick:VAV ] ] .
+
+<urn:oba:ontology:draft:input:terminal_occupied_operation_status> a sh:NodeShape ;
+    rdfs:label "terminal_occupied_operation_status" ;
+    sh:class brick:Occupied_Mode_Status ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class brick:VAV ] ] .
+
+<urn:oba:ontology:draft:input:terminal_reheat_entering_air_temperature_reference> a sh:NodeShape ;
+    rdfs:label "terminal_reheat_entering_air_temperature_reference" ;
+    sh:class <urn:oba:ontology:draft:Heating_Coil_Entering_Air_Temperature_Sensor> ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class brick:Heating_Coil ;
+                    sh:property [ sh:path [ sh:inversePath brick:hasPart ] ;
+                            sh:qualifiedMinCount 1 ;
+                            sh:qualifiedValueShape [ sh:class brick:VAV ] ] ] ] .
+
+<urn:oba:ontology:draft:input:terminal_reheat_leaving_air_temperature_reference> a sh:NodeShape ;
+    rdfs:label "terminal_reheat_leaving_air_temperature_reference" ;
+    sh:class <urn:oba:ontology:draft:Heating_Coil_Leaving_Air_Temperature_Sensor> ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class brick:Heating_Coil ;
+                    sh:property [ sh:path [ sh:inversePath brick:hasPart ] ;
+                            sh:qualifiedMinCount 1 ;
+                            sh:qualifiedValueShape [ sh:class brick:VAV ] ] ] ] .
+
+<urn:oba:ontology:draft:input:terminal_reheat_position_command> a sh:NodeShape ;
+    rdfs:label "terminal_reheat_position_command" ;
+    sh:class brick:Reheat_Command ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class brick:Heating_Coil ;
+                    sh:property [ sh:path [ sh:inversePath brick:hasPart ] ;
+                            sh:qualifiedMinCount 1 ;
+                            sh:qualifiedValueShape [ sh:class brick:VAV ] ] ] ] .
+
+<urn:oba:ontology:draft:input:terminal_setback_zone_air_temperature> a sh:NodeShape ;
+    rdfs:label "terminal_setback_zone_air_temperature" ;
+    sh:class brick:Zone_Air_Temperature_Sensor ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class <https://w3id.org/rec#HVACZone> ] ] .
+
+<urn:oba:ontology:draft:input:unitary_alarm_suppression_status> a sh:NodeShape ;
+    rdfs:label "unitary_alarm_suppression_status" ;
+    sh:class <urn:oba:ontology:draft:Diagnostic_Suppression_Status> ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class brick:HVAC_Equipment ] ] .
+
+<urn:oba:ontology:draft:input:unitary_equipment_operating_status> a sh:NodeShape ;
+    rdfs:label "unitary_equipment_operating_status" ;
+    sh:class brick:Start_Stop_Status ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class brick:HVAC_Equipment ] ] .
+
+<urn:oba:ontology:draft:input:zone_air_temperature> a sh:NodeShape ;
+    rdfs:label "zone_air_temperature" ;
+    sh:class brick:Zone_Air_Temperature_Sensor ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class <https://w3id.org/rec#HVACZone> ;
+                    sh:property [ sh:path [ sh:inversePath brick:feeds ] ;
+                            sh:qualifiedMinCount 1 ;
+                            sh:qualifiedValueShape [ sh:class brick:VAV ] ] ] ] .
+
+<urn:oba:ontology:draft:input:zone_comfort_zone_air_co2> a sh:NodeShape ;
+    rdfs:label "zone_comfort_zone_air_co2" ;
+    sh:class brick:CO2_Level_Sensor ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class <https://w3id.org/rec#HVACZone> ] ] .
+
+<urn:oba:ontology:draft:input:zone_comfort_zone_air_relative_humidity> a sh:NodeShape ;
+    rdfs:label "zone_comfort_zone_air_relative_humidity" ;
+    sh:class brick:Zone_Air_Humidity_Sensor ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class <https://w3id.org/rec#HVACZone> ] ] .
+
+<urn:oba:ontology:draft:input:zone_comfort_zone_air_temperature> a sh:NodeShape ;
+    rdfs:label "zone_comfort_zone_air_temperature" ;
+    sh:class brick:Zone_Air_Temperature_Sensor ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class <https://w3id.org/rec#HVACZone> ] ] .
+
+<urn:oba:ontology:draft:input:zone_comfort_zone_air_temperature_setpoint> a sh:NodeShape ;
+    rdfs:label "zone_comfort_zone_air_temperature_setpoint" ;
+    sh:class brick:Target_Zone_Air_Temperature_Setpoint ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class <https://w3id.org/rec#HVACZone> ] ] .
+
+<urn:oba:ontology:draft:input:zone_comfort_zone_cooling_air_temperature_setpoint> a sh:NodeShape ;
+    rdfs:label "zone_comfort_zone_cooling_air_temperature_setpoint" ;
+    sh:class brick:Cooling_Zone_Air_Temperature_Setpoint ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class <https://w3id.org/rec#HVACZone> ] ] .
+
+<urn:oba:ontology:draft:input:zone_comfort_zone_heating_air_temperature_setpoint> a sh:NodeShape ;
+    rdfs:label "zone_comfort_zone_heating_air_temperature_setpoint" ;
+    sh:class brick:Heating_Zone_Air_Temperature_Setpoint ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class <https://w3id.org/rec#HVACZone> ] ] .
+
+<urn:oba:ontology:draft:input:zone_cooling_temperature_setpoint> a sh:NodeShape ;
+    rdfs:label "zone_cooling_temperature_setpoint" ;
+    sh:class brick:Effective_Cooling_Zone_Air_Temperature_Setpoint ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class <https://w3id.org/rec#HVACZone> ;
+                    sh:property [ sh:path [ sh:inversePath brick:feeds ] ;
+                            sh:qualifiedMinCount 1 ;
+                            sh:qualifiedValueShape [ sh:class brick:VAV ] ] ] ] .
+
+<urn:oba:ontology:draft:input:zone_heating_temperature_setpoint> a sh:NodeShape ;
+    rdfs:label "zone_heating_temperature_setpoint" ;
+    sh:class brick:Effective_Heating_Zone_Air_Temperature_Setpoint ;
+    sh:property [ sh:path [ sh:inversePath brick:hasPoint ] ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class <https://w3id.org/rec#HVACZone> ;
+                    sh:property [ sh:path [ sh:inversePath brick:feeds ] ;
+                            sh:qualifiedMinCount 1 ;
+                            sh:qualifiedValueShape [ sh:class brick:VAV ] ] ] ] .

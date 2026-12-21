@@ -14,6 +14,7 @@ Read this file first, then the workstream file you are picking up.
 | [03-learning-portal.md](03-learning-portal.md) | Vue portal: rule pages, lessons, playground, quiz | W0–W11 |
 | [04-python-rust-sql.md](04-python-rust-sql.md) | Python, Rust/WASM and SQL implementations | PY, RS, SQL |
 | [05-r-axon-cdl.md](05-r-axon-cdl.md) | R, Axon/Fantom and CDL/CXF implementations | R, AX, CDL |
+| [06-rule-knowledge-graph.md](06-rule-knowledge-graph.md) | OBA ontology, fault concepts, rule graph, point-based rule selection | KG0–KG12 |
 | [rule-inventory.md](rule-inventory.md) | Every rule we intend to cover, by source | reference |
 
 ## Context
@@ -44,7 +45,7 @@ package that depends on them starts; the recommended choice is what the plans as
 | D1 | The portal and the packages live in this repository as a monorepo. `../open-building-analytics-portal` (a 2-commit 2023 Streamlit prototype with broken symlinks) is superseded and archived. | Survey of that repo. **owner** to archive. |
 | D2 | The unit of content is the **rule card**: one machine-readable file per rule that drives the rule page, every language's metadata and the conformance vectors. | Prior art: Open-FDD registry, open-control-library fault cards. |
 | D3 | SI units are canonical in the spec and in every implementation. The portal displays imperial as a view. | Matches Open-FDD 5.x, G36 SI tables and `s223-fdd`. |
-| D4 | Rule inputs are named by role, using the Open-FDD role vocabulary (`roles/openfdd-roles.json`, pinned) as the base, with Brick and Haystack bindings recorded per role. | Keeps the "no ontology assumptions" principle while giving one name per signal. |
+| D4 | Rule inputs are named by role. Revised 2026-12-19: each point role is defined by one Brick class, or an `oawg` extension class authored as a Brick extension, and named from that class; Open-FDD role names become an alias table at the oracle boundary. See [06-rule-knowledge-graph.md](06-rule-knowledge-graph.md) KD4, KG1, KG1R. | Originally the pinned Open-FDD vocabulary; changed so rules can be selected by a site's Brick points and gaps can be contributed back to Brick. |
 | D5 | Every rule belongs to exactly one family and has exactly one set of semantics. A G36 fault condition and Open-FDD's version of it are two cards linked as variants, not one card with modes. | Their thresholds, averaging and full-load tests differ (see Facts). |
 | D6 | Each language implementation is native and idiomatic, because the code is shown on the rule page as teaching material. No language wraps another's binary as its primary implementation. | The learning goal; also Axon, SQL and CDL cannot wrap a Rust core. |
 | D7 | The portal's interactive examples run the Rust implementation compiled to WASM in a Web Worker. | House pattern in the S223 and CDL explorers. |
@@ -53,6 +54,22 @@ package that depends on them starts; the recommended choice is what the plans as
 | D10 | Portal stack: Vue 3, TypeScript, Vite, SCSS, static build, hash routing, GitHub Pages from a `deploy` branch. | Sibling majority; SCSS per the global standard. |
 | D11 | Original prose only. No ASHRAE table or clause text is reproduced; licensed PDFs stay local and gitignored. | Sibling content-source policies. |
 | D12 | Plans and authored source files stay under 500 lines. | Repo and sibling rule. |
+
+## Knowledge-graph decisions
+
+Confirmed by the owner on 2026-12-20 for [workstream KG](06-rule-knowledge-graph.md).
+
+| Decision | Current choice | Status |
+|---|---|---|
+| Namespace | `urn:oba:ontology:draft:` during development | Draft URN authorized; public namespace and registration deferred |
+| Brick release | Complete Brick 1.5.0, retaining the already pinned release/source hash | Approved |
+| Domain review | Andrew Rodgers approves role mappings before KG1R; concept review remains required in KG3 | Role-review gate confirmed; no mappings approved yet |
+| Graph renderer | Accessible SVG with equivalent list/table; no renderer dependency | Approved |
+| Role naming | snake_case class local name; equipment prefix only to distinguish equipment bindings | Approved |
+| Publication and outreach | No public namespace publication or upstream contact in this foundation change | Pending separate owner authorization |
+
+Foundation scope and prior art: [docs/kb](../kb/README.md). The Rust sensor-sweeps candidate
+remains postponed; KG's later Rust applicability engine is a separate planned implementation.
 
 ## Facts the plans rely on
 

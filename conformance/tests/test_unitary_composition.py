@@ -62,7 +62,14 @@ def test_machine_policy_link_requires_the_family_document(tmp_path):
         target = tmp_path / name
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes((ROOT / name).read_bytes())
-    catalog = {"specVersion": "0.4.0", "links": {}, "provenance": {}, "languages": [], "rules": []}
+    catalog = {
+        "schemaVersion": "1.1.0",
+        "specVersion": "0.4.0",
+        "links": {},
+        "provenance": {},
+        "languages": [],
+        "rules": [],
+    }
     site = {
         "title": "Fixture",
         "sourceRepository": "https://example.invalid/repo",

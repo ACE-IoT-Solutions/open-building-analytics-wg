@@ -228,7 +228,14 @@ def test_agent_assets_preserve_source_contract_and_compatibility_bytes():
     import json
     from scripts.agent_assets import build_agent_assets
 
-    catalog = {"specVersion": "0.3.0", "rules": [], "languages": [], "links": {}, "provenance": {}}
+    catalog = {
+        "schemaVersion": "1.1.0",
+        "specVersion": "0.3.0",
+        "rules": [],
+        "languages": [],
+        "links": {},
+        "provenance": {},
+    }
     site = {
         "title": "OBA",
         "sourceRepository": "https://example.invalid/source",

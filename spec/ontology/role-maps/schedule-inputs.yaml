@@ -1,0 +1,128 @@
+# Draft source requirements; no runtime conversion or role migration.
+mappings:
+- currentName: schedule_runtime_chilled_water_pump_command
+  newName: schedule_runtime_chilled_water_pump_command
+  inputKind: command
+  semantic:
+    source: docs/evidence/schedule-runtime-python-adoption/_generated/frozen-protocol/semantics.md
+    description: Chilled-water pump command used as an alternative operating proof.
+    scope: One explicitly bound equipment/site/cadence; the caller establishes any served-zone or
+      plant relationship.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/UNITLESS
+    source: docs/evidence/schedule-runtime-python-adoption/_generated/frozen-protocol/semantics.md
+    interpretation: Numeric source command >0.5 means ON in the applicable schedule proof branch;
+      retain lower values and first-non-null priority.
+  note: Source-defined proposal. No exact Brick class, equipment topology or automatic interchangeability
+    is asserted.
+- currentName: schedule_runtime_condenser_water_pump_command
+  newName: schedule_runtime_condenser_water_pump_command
+  inputKind: command
+  semantic:
+    source: docs/evidence/schedule-runtime-python-adoption/_generated/frozen-protocol/semantics.md
+    description: Condenser-water pump command used as an alternative operating proof.
+    scope: One explicitly bound equipment/site/cadence; the caller establishes any served-zone or
+      plant relationship.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/UNITLESS
+    source: docs/evidence/schedule-runtime-python-adoption/_generated/frozen-protocol/semantics.md
+    interpretation: Numeric source command >0.5 means ON in SCHED-MOTOR-OFFHRS; not a percentage or
+      measured pump speed.
+  note: Source-defined proposal. No exact Brick class, equipment topology or automatic interchangeability
+    is asserted.
+- currentName: schedule_runtime_cooling_tower_fan_command
+  newName: schedule_runtime_cooling_tower_fan_command
+  inputKind: command
+  semantic:
+    source: docs/evidence/schedule-runtime-python-adoption/_generated/frozen-protocol/semantics.md
+    description: Tower fan command used as an alternative operating proof.
+    scope: One explicitly bound equipment/site/cadence; the caller establishes any served-zone or
+      plant relationship.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/UNITLESS
+    source: docs/evidence/schedule-runtime-python-adoption/_generated/frozen-protocol/semantics.md
+    interpretation: Numeric command >0.5 means ON; this is distinct from the >0.05 fan-command branch.
+  note: Source-defined proposal. No exact Brick class, equipment topology or automatic interchangeability
+    is asserted.
+- currentName: schedule_runtime_supply_fan_command
+  newName: schedule_runtime_supply_fan_command
+  inputKind: command
+  semantic:
+    source: docs/evidence/schedule-runtime-python-adoption/_generated/frozen-protocol/semantics.md
+    description: Own supply-fan command used as an alternative operating proof.
+    scope: One explicitly bound equipment/site/cadence; the caller establishes any served-zone or
+      plant relationship.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/UNITLESS
+    source: docs/evidence/schedule-runtime-python-adoption/_generated/frozen-protocol/semantics.md
+    interpretation: Numeric source command >0.05 means ON; status-first non-null priority remains
+      rule-specific.
+  note: Source-defined proposal. No exact Brick class, equipment topology or automatic interchangeability
+    is asserted.
+- currentName: schedule_runtime_chiller_electric_current
+  newName: schedule_runtime_chiller_electric_current
+  inputKind: measured-point
+  semantic:
+    source: docs/evidence/schedule-runtime-python-adoption/_generated/frozen-protocol/semantics.md
+    description: Chiller electric current supplied as an alternative operating proof.
+    scope: One explicitly bound equipment/site/cadence; the caller establishes any served-zone or
+      plant relationship.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/A
+    source: docs/evidence/schedule-runtime-python-adoption/_generated/frozen-protocol/semantics.md
+    interpretation: Amperes. SCHED-247 uses >0.05 A; SHORT-CYCLE uses >5 A before candidate selection.
+      These are separate source predicates.
+  note: Source-defined proposal. No exact Brick class, equipment topology or automatic interchangeability
+    is asserted.
+- currentName: schedule_runtime_chiller_electric_power
+  newName: schedule_runtime_chiller_electric_power
+  inputKind: measured-point
+  semantic:
+    source: docs/evidence/schedule-runtime-python-adoption/_generated/frozen-protocol/semantics.md
+    description: Chiller electric power supplied as an alternative operating proof.
+    scope: One explicitly bound equipment/site/cadence; the caller establishes any served-zone or
+      plant relationship.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/W
+    source: docs/evidence/schedule-runtime-python-adoption/_generated/frozen-protocol/semantics.md
+    interpretation: Canonical watts; the existing source adapter divides by 1000 once to kW. SHORT-CYCLE
+      tests source power >1 kW before candidate selection.
+  note: Source-defined proposal. No exact Brick class, equipment topology or automatic interchangeability
+    is asserted.
+- currentName: schedule_runtime_zone_air_temperature
+  newName: schedule_runtime_zone_air_temperature
+  inputKind: measured-point
+  semantic:
+    source: docs/evidence/schedule-runtime-python-adoption/_generated/frozen-protocol/semantics.md
+    description: Zone temperature used by SCHED-1 for its optional comfort-band gate.
+    scope: One explicitly bound equipment/site/cadence; the caller establishes any served-zone or
+      plant relationship.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/DEG_C
+    source: docs/evidence/schedule-runtime-python-adoption/_generated/frozen-protocol/semantics.md
+    interpretation: Degrees Celsius. Inclusive comfort endpoints; a missing optional zone value uses
+      the source no-zone fallback.
+  note: Source-defined proposal. No exact Brick class, equipment topology or automatic interchangeability
+    is asserted.
+- currentName: schedule_runtime_zone_satisfied_fraction
+  newName: schedule_runtime_zone_satisfied_fraction
+  inputKind: derived-value
+  derivation:
+    source: docs/evidence/schedule-runtime-python-adoption/_generated/frozen-protocol/semantics.md
+    description: Caller-supplied percent of included zones satisfying the declared comfort policy.
+    inputs: []
+    note: Requires explicit band, included-zone membership, missing-zone policy, feeder or plant scope
+      and timestamps. No derivation is supplied by this draft.
+  representation:
+    valueType: number
+    canonicalUnit: http://qudt.org/vocab/unit/PERCENT
+    source: docs/evidence/schedule-runtime-python-adoption/_generated/frozen-protocol/semantics.md
+    interpretation: Percent 0..100. Compare to 100*zone_sat_fraction - 1e-9; an input of 0.5 is not
+      silently treated as 50 percent.
