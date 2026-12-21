@@ -3,7 +3,9 @@
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
+import tempfile
 
 SCHEDULE = {
     "openfdd." + slug for slug in ("sched-1", "sched-247", "sched-motor-offhrs", "short-cycle")
@@ -70,7 +72,27 @@ def run_case(*, python, rule, backend, request_bytes, directory, dsn=None):
     save(directory / "stderr", result.stderr)
     save(directory / "exit.json", json.dumps({"exit": result.returncode}).encode() + b"\n")
     if result.returncode:
-        raise ValueError("Native source SQL child failed; raw output retained")
+        retained = directory
+        failure_root = os.environ.get("OBA_SQL_FAILURE_DIR")
+        if failure_root:
+            Path(failure_root).mkdir(parents=True, exist_ok=True)
+            retained = Path(tempfile.mkdtemp(prefix=rule + "-" + backend + "-", dir=failure_root))
+            shutil.copytree(directory, retained, dirs_exist_ok=True)
+            # The fixture DSN is useful to the child, but not part of public diagnostics.
+            redacted = ["[redacted DSN]" if part == dsn else part for part in command]
+            (retained / "command.json").write_text(json.dumps(redacted) + "\n")
+            for name in ("stdout", "stderr"):
+                raw = (retained / name).read_bytes()
+                if dsn:
+                    raw = raw.replace(dsn.encode(), b"[redacted DSN]")
+                (retained / name).write_bytes(raw)
+        detail = result.stderr.decode("utf-8", errors="replace")
+        if dsn:
+            detail = detail.replace(dsn, "[redacted DSN]")
+        raise ValueError(
+            f"Native source SQL child failed: {rule}/{backend}, exit {result.returncode}; "
+            f"raw output at {retained}\n{detail[-4000:]}"
+        )
 
     def invalid_constant(token):
         raise ValueError("Non-JSON native result constant: " + token)
