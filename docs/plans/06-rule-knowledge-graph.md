@@ -233,6 +233,7 @@ preserves exact source card definitions. JSON/RDF exports carry provenance.
 Acceptance covers AHU and heat-pump aliases, sibling isolation, unknown-label and
 invalid-class rejection, keyboard/mobile use and no inferred point eligibility.
 This does not approve KG1 mappings, migrate roles or complete KG7/KG8 applicability.
+Implemented and locally verified; see the [verification report](../reports/2026-12-21-equipment-discovery.md).
 
 ## KG1R — Role migration
 
