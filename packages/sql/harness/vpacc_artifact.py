@@ -25,6 +25,7 @@ print(json.dumps(dict(root=str(root),provenance=json.loads((root/'source-provena
 """
 AUTHORITY = "923b51815bb84fdac71b290e789ca6ad213a9b4e"
 PRIMITIVES = "8dd295d5d9f4fd533820be28bebe149ce6a5123c"
+PRIMITIVE_WITNESS = "cf7b67e80938a7cc7fde54a1bb944213ca13bf97"
 POLICY = "oba-vpacc-6964-corrected-60s-v1"
 
 
@@ -72,6 +73,7 @@ def inspect(root, python) -> dict[str, Any]:
         or prov.get("policyId") != POLICY
         or prov.get("ids") != sorted("vpacc." + n for n in NAMES)
         or prov.get("authorityCommit") != AUTHORITY
+        or prov.get("primitiveWitnessCommit") != PRIMITIVE_WITNESS
         or prov.get("sourceMembers") != source_members(root)
         or prov.get("producerSha256") != sha(root / "packages/sql/tools/prepare_vpacc_artifact.py")
     ):
