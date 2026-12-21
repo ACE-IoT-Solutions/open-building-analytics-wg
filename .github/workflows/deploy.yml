@@ -12,7 +12,9 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
-    runs-on: ubuntu-24.04
+    runs-on:
+      - hyperenv:${{ github.run_id }}
+      - hyperenv-config:instance=m7a.4xlarge,spot=true
     services:
       postgres:
         image: postgres:17.12
@@ -124,7 +126,9 @@ jobs:
         with: {path: web/dist}
   deploy:
     needs: build
-    runs-on: ubuntu-24.04
+    runs-on:
+      - hyperenv:${{ github.run_id }}
+      - hyperenv-config:instance=m7a.4xlarge,spot=true
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

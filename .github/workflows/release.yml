@@ -19,7 +19,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   artifacts:
-    runs-on: ubuntu-24.04-arm
+    runs-on:
+      - hyperenv:${{ github.run_id }}
+      - hyperenv-config:instance=m7a.4xlarge,spot=true
     timeout-minutes: 60
     steps:
       - name: Validate explicit publication opt-in
@@ -49,7 +51,7 @@ jobs:
           targets: wasm32-unknown-unknown
       - run: rustup toolchain install 1.85.0 --profile minimal --target wasm32-unknown-unknown
       - run: cargo install wasm-pack --version 0.15.1 --locked
-      - run: sudo apt-get update && sudo apt-get install -y podman
+      - run: bash scripts/ci/setup-podman.sh
       - run: uv sync --locked
       - name: Verify release payload and publication guard controls
         run: uv run pytest scripts/release -q
@@ -83,7 +85,9 @@ jobs:
       github.repository == 'ACE-IoT-Solutions/open-building-analytics-wg' &&
       vars.OBA_ENABLE_PUBLICATION == 'true' &&
       vars.OBA_PUBLICATION_PREREQUISITES_CONFIRMED == 'true'
-    runs-on: ubuntu-24.04
+    runs-on:
+      - hyperenv:${{ github.run_id }}
+      - hyperenv-config:instance=m7a.4xlarge,spot=true
     environment: release-approval
     permissions:
       contents: read
@@ -118,7 +122,9 @@ jobs:
 
   publish-python:
     needs: publication-preflight
-    runs-on: ubuntu-24.04
+    runs-on:
+      - hyperenv:${{ github.run_id }}
+      - hyperenv-config:instance=m7a.4xlarge,spot=true
     environment:
       name: pypi
       url: https://pypi.org/project/open-building-analytics/
@@ -149,7 +155,9 @@ jobs:
 
   publish-rust:
     needs: publication-preflight
-    runs-on: ubuntu-24.04
+    runs-on:
+      - hyperenv:${{ github.run_id }}
+      - hyperenv-config:instance=m7a.4xlarge,spot=true
     environment: crates-io
     permissions:
       contents: read
@@ -196,7 +204,9 @@ jobs:
 
   register-r-universe:
     needs: publication-preflight
-    runs-on: ubuntu-24.04
+    runs-on:
+      - hyperenv:${{ github.run_id }}
+      - hyperenv-config:instance=m7a.4xlarge,spot=true
     environment: r-universe
     permissions:
       contents: read
@@ -237,7 +247,9 @@ jobs:
   publish-release-archives:
     needs:
       [publication-preflight, publish-python, publish-rust, register-r-universe]
-    runs-on: ubuntu-24.04
+    runs-on:
+      - hyperenv:${{ github.run_id }}
+      - hyperenv-config:instance=m7a.4xlarge,spot=true
     environment: github-release
     permissions:
       contents: write

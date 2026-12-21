@@ -24,7 +24,9 @@ permissions:
   contents: read
 jobs:
   modelica:
-    runs-on: ubuntu-24.04
+    runs-on:
+      - hyperenv:${{ github.run_id }}
+      - hyperenv-config:instance=m7a.4xlarge,spot=true
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
