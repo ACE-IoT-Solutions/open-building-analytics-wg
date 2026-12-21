@@ -62,6 +62,16 @@ jobs:
         run: make lint cards
       - name: Check PostgreSQL qualification runtime
         run: uv run python scripts/check_sql_portability.py --preflight-only
+      - name: Verify editor and rendering regressions before SQL qualification
+        # Catch the previously failing browser paths before the long native gate.
+        # The complete portal build/browser suite still runs after conformance.
+        env:
+          OBA_PLAYWRIGHT_USE_DIST: '1'
+        run: |
+          make wasm
+          npm --prefix web run build
+          cd web
+          npx playwright test schedule-runtime-editor.spec.ts schedule-runtime-performance.spec.ts reset-trim-performance.spec.ts --workers=1
       - name: Build and install production SQL distributions
         run: >-
           uv run python scripts/prepare_sql_ci.py
