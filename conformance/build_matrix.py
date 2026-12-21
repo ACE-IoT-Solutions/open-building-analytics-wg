@@ -138,28 +138,9 @@ def build_matrix(reports, root=ROOT, profile_reports=()) -> dict[str, Any]:
                     errors.append("No non-regression vectors.")
                 if language == "sql":
                     engines = {r.get("engine") for r in evidence}
-                    source_profile = card.get("pipeline", {}).get("profile", {}).get("id")
-                    required_engines = (
-                        {"postgres"}
-                        if source_profile == "openfdd-postgres-16b34032-v1"
-                        or (
-                            card.get("pipeline", {}).get("sourceScreening", {}).get("id")
-                            == "openfdd-ahu-screening-postgres-16b34032-v1"
-                            and card["id"]
-                            in {
-                                "openfdd." + slug
-                                for slug in (
-                                    "ahu-ducthi",
-                                    "ahu-satdev",
-                                    "ahu-simul",
-                                    "cmd-1",
-                                    "dmp-1",
-                                    "vlv-1",
-                                )
-                            }
-                        )
-                        else {"duckdb", "postgres"}
-                    )
+                    from conformance.sql_engines import required_engines as sql_required_engines
+
+                    required_engines = sql_required_engines(card)
                     if not required_engines.issubset(engines):
                         errors.append(
                             "Source SQL requires PostgreSQL evidence."

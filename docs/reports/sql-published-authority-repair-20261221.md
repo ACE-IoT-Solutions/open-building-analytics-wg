@@ -30,3 +30,23 @@ Validation before hosted retry:
   installed-runner results are retained alongside the release validation logs.
 
 The full lint/cards/tests/conformance/web/browser Pages gate remains required.
+
+## Incremental engine selection
+
+Run 50715595746 passed packaging and 11,954 Python/PostgreSQL tests (23 skips),
+followed by Rust checks. Native conformance then exposed a separate mismatch:
+the all-catalogue SQL runner omits PostgreSQL-only contracts on DuckDB, while
+the incremental runner selected each such contract individually and received the
+correct direct-CLI `unsupported_engine` refusal instead of an assessment.
+
+Engine qualification now shares the matrix's required-engine policy: 76 portable
+SQL rules are selected for DuckDB and all 97 active SQL rules for PostgreSQL.
+Excluded PostgreSQL-only contracts are still metadata-validated. Direct unsupported
+CLI requests still refuse, and no passing row is synthesized for an unsupported
+engine. Portable rules still require evidence from both engines.
+
+The workflow verifies SQL portability immediately after artifact installation with
+artifact variables scoped to that subprocess. Missing-artifact unit controls retain
+their original environment. The later complete conformance gate validates and reuses
+current evidence under the existing content/runtime checks. This catches selection
+regressions before the long unit suite without removing any qualification gate.
