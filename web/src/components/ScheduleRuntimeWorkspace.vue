@@ -19,6 +19,15 @@ const rows = shallowRef<Record<string, unknown[]>>({});
 const offset = ref(0);
 let engine: ScheduleRuntimeEngine | undefined;
 let revision = 0;
+function revealStart(event: KeyboardEvent) {
+  const editor = event.target as HTMLTextAreaElement;
+  if (
+    (event.key === "Home" || event.key === "ArrowLeft") &&
+    editor.selectionStart === 0 &&
+    editor.selectionEnd === 0
+  )
+    editor.scrollLeft = 0;
+}
 function invalidate() {
   revision++;
   currentResult.value = false;
@@ -169,6 +178,7 @@ onUnmounted(() => {
           wrap="off"
           spellcheck="false"
           @input="invalidate"
+          @keyup="revealStart"
         />
       </label>
       <p>

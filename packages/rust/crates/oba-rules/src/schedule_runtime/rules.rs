@@ -72,7 +72,14 @@ fn decimal(n: &Numeric) -> Value {
     serde_json::from_str(&n.text()).unwrap()
 }
 fn duration(t: i64) -> Numeric {
-    Numeric::parse(&format!("{}.{:06}", t / 1_000_000, t % 1_000_000)).unwrap()
+    Numeric::parse(&duration_text(t)).unwrap()
+}
+fn duration_text(t: i64) -> String {
+    format!("{}.{:06}", t / 1_000_000, t % 1_000_000)
+}
+fn duration_value(t: i64) -> Value {
+    // Trace values need the exact six-place JSON lexeme, without a BigInt round trip.
+    serde_json::from_str(&duration_text(t)).unwrap()
 }
 fn hours(t: i64) -> Value {
     decimal(&duration(t).div(&Numeric::parse("3600.0").unwrap()).unwrap())
@@ -112,7 +119,7 @@ fn response(
     held: &[i64],
     counted: &[i64],
 ) -> Value {
-    json!({"profile":PROFILE,"ruleId":r.rule,"equipmentId":r.value["equipment"]["id"],"summary":summary,"trace":{"timestampUtc":r.value["timestampsUtc"],"raw":raw,"confirmed":confirmed,"heldSeconds":held.iter().map(|t|decimal(&duration(*t))).collect::<Vec<_>>(),"countedSeconds":counted.iter().map(|t|decimal(&duration(*t))).collect::<Vec<_>>()}})
+    json!({"profile":PROFILE,"ruleId":r.rule,"equipmentId":r.value["equipment"]["id"],"summary":summary,"trace":{"timestampUtc":r.value["timestampsUtc"],"raw":raw,"confirmed":confirmed,"heldSeconds":held.iter().map(|t|duration_value(*t)).collect::<Vec<_>>(),"countedSeconds":counted.iter().map(|t|duration_value(*t)).collect::<Vec<_>>()}})
 }
 pub fn evaluate(r: &Request<'_>) -> Result<Value> {
     if r.rule == "SHORT-CYCLE" {
@@ -220,4 +227,24 @@ pub fn evaluate(r: &Request<'_>) -> Result<Value> {
     summary["covered_hours"] = hours(c);
     summary["fault_pct"] = if assessed { pct(f, c) } else { Value::Null };
     Ok(response(r, summary, raw, confirmed, &held, &counted))
+}
+
+#[cfg(test)]
+mod duration_wire_tests {
+    use super::*;
+
+    #[test]
+    fn microsecond_trace_numbers_keep_exact_six_place_lexemes() {
+        for (tick, expected) in [
+            (0, "0.000000"),
+            (1, "0.000001"),
+            (999_999, "0.999999"),
+            (1_000_000, "1.000000"),
+            (300_000_001, "300.000001"),
+            (3_600_000_000, "3600.000000"),
+        ] {
+            assert_eq!(duration_value(tick).to_string(), expected);
+            assert_eq!(decimal(&duration(tick)).to_string(), expected);
+        }
+    }
 }

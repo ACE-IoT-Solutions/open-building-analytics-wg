@@ -62,16 +62,11 @@ for (const slug of scheduleIds)
             editor.evaluate((el) => (el as HTMLTextAreaElement).selectionStart),
           )
           .toBe(0);
-        // Chromium on Linux can retain its native padding as scrollLeft after Home.
-        // The first character must remain visible; do not require an OS-specific origin.
-        const padding = await editor.evaluate((el) =>
-          parseFloat(getComputedStyle(el).paddingLeft),
-        );
         await expect
           .poll(() =>
             editor.evaluate((el) => (el as HTMLTextAreaElement).scrollLeft),
           )
-          .toBeLessThanOrEqual(padding);
+          .toBe(0);
         await expect(editor).toHaveValue(text);
         await page
           .getByRole("button", { name: "Evaluate in native WASM", exact: true })
