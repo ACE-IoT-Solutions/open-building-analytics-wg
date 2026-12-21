@@ -7,6 +7,7 @@ import subprocess
 import uuid
 
 from scripts.release.common import ROOT, run, sha, write, zip_files
+from scripts.r_runtime import runtime_image
 
 
 def r_artifacts(out: Path, image: str | None) -> list[Path]:
@@ -23,7 +24,7 @@ def r_artifacts(out: Path, image: str | None) -> list[Path]:
                 "--cpu-quota=200000",
                 "--memory=3g",
                 "--build-arg",
-                "R_IMAGE=" + lock["current"]["image"],
+                "R_IMAGE=" + runtime_image(lock, lock["current"]["version"]),
                 "-t",
                 image,
                 "-f",

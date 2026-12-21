@@ -5,9 +5,11 @@ oba_root="$(cd "$(dirname "$0")/../../.." && pwd)"
 oba_version="${1:-4.6.2}"
 oba_receipts="${2:-/tmp/oba-r-check-$oba_version}"
 oba_image="$(python3 - "$oba_root/packages/r/container/runtime-lock.json" "$oba_version" <<'PY'
-import json,sys
+import json,sys,runpy
+from pathlib import Path
 lock=json.load(open(sys.argv[1]))
-print(next(lock[k]['image'] for k in ['current','previous'] if lock[k]['version']==sys.argv[2]))
+selector=runpy.run_path(str(Path(sys.argv[1]).resolve().parents[3]/'scripts/r_runtime.py'))
+print(selector['runtime_image'](lock,sys.argv[2]))
 PY
 )"
 oba_task="oba-r-check-${oba_version//./-}-$$"

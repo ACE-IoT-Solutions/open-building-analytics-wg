@@ -9,9 +9,14 @@ on:
 permissions:
   contents: read
   pull-requests: read
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   changes:
-    runs-on: ubuntu-24.04
+    runs-on:
+      - hyperenv:${{ github.run_id }}
+      - hyperenv-config:instance=m7a.4xlarge,spot=true
     outputs:
       python: ${{ steps.paths.outputs.python }}
       rust: ${{ steps.paths.outputs.rust }}
@@ -93,7 +98,9 @@ jobs:
   python:
     needs: changes
     if: needs.changes.outputs.python == 'true' || github.event_name != 'pull_request'
-    runs-on: ubuntu-24.04
+    runs-on:
+      - hyperenv:${{ github.run_id }}
+      - hyperenv-config:instance=m7a.4xlarge,spot=true
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -111,7 +118,9 @@ jobs:
   rust:
     needs: changes
     if: needs.changes.outputs.rust == 'true' || github.event_name != 'pull_request'
-    runs-on: ubuntu-24.04
+    runs-on:
+      - hyperenv:${{ github.run_id }}
+      - hyperenv-config:instance=m7a.4xlarge,spot=true
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -122,7 +131,9 @@ jobs:
   r:
     needs: changes
     if: needs.changes.outputs.r == 'true' || github.event_name != 'pull_request'
-    runs-on: ubuntu-24.04-arm
+    runs-on:
+      - hyperenv:${{ github.run_id }}
+      - hyperenv-config:instance=m7a.4xlarge,spot=true
     strategy:
       fail-fast: false
       matrix:
@@ -133,7 +144,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install the container engine
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends podman
+        run: bash scripts/ci/setup-podman.sh
       - name: Check the native R package on the pinned runtime
         run: bash packages/r/container/check.sh '${{ matrix.version }}' "$RUNNER_TEMP/oba-r-receipts"
       - name: Name the current admission report
@@ -154,7 +165,9 @@ jobs:
   axon:
     needs: changes
     if: needs.changes.outputs.axon == 'true' || github.event_name != 'pull_request'
-    runs-on: ubuntu-24.04
+    runs-on:
+      - hyperenv:${{ github.run_id }}
+      - hyperenv-config:instance=m7a.4xlarge,spot=true
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -162,7 +175,7 @@ jobs:
         with: {enable-cache: true}
       - run: uv sync --locked
       - name: Install the container engine
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends podman
+        run: bash scripts/ci/setup-podman.sh
       - uses: actions/cache@v4
         with:
           path: |
@@ -191,7 +204,9 @@ jobs:
   cdl:
     needs: changes
     if: needs.changes.outputs.cdl == 'true' || github.event_name != 'pull_request'
-    runs-on: ubuntu-24.04
+    runs-on:
+      - hyperenv:${{ github.run_id }}
+      - hyperenv-config:instance=m7a.4xlarge,spot=true
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -240,7 +255,9 @@ jobs:
   sql:
     needs: changes
     if: needs.changes.outputs.sql == 'true' || github.event_name != 'pull_request'
-    runs-on: ubuntu-24.04
+    runs-on:
+      - hyperenv:${{ github.run_id }}
+      - hyperenv-config:instance=m7a.4xlarge,spot=true
     services:
       postgres:
         image: postgres:17
@@ -257,7 +274,9 @@ jobs:
       - run: uv run python scripts/check_sql_portability.py
         env: {OBA_POSTGRES_DSN: 'postgresql://oba:oba@localhost:5432/oba'}
   cards:
-    runs-on: ubuntu-24.04
+    runs-on:
+      - hyperenv:${{ github.run_id }}
+      - hyperenv-config:instance=m7a.4xlarge,spot=true
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -268,7 +287,9 @@ jobs:
   web:
     needs: changes
     if: needs.changes.outputs.web == 'true' || github.event_name != 'pull_request'
-    runs-on: ubuntu-24.04
+    runs-on:
+      - hyperenv:${{ github.run_id }}
+      - hyperenv-config:instance=m7a.4xlarge,spot=true
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -291,7 +312,9 @@ jobs:
   conformance:
     needs: [changes, r, axon, cdl]
     if: always() && needs.changes.result == 'success'
-    runs-on: ubuntu-24.04
+    runs-on:
+      - hyperenv:${{ github.run_id }}
+      - hyperenv-config:instance=m7a.4xlarge,spot=true
     services:
       postgres:
         image: postgres:17
