@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, shallowRef, watch, onUnmounted } from "vue";
+import ResetTrimCells from "./ResetTrimCells.vue";
 import { TextMetricCache } from "../lib/resetTrim/textMetrics";
 import { measureColumns } from "../lib/resetTrim/measureColumns";
 import type { ResetTrimEngine } from "../lib/resetTrim/runtime";
@@ -23,6 +24,7 @@ const timelineWidths = shallowRef<number[]>([]),
   summaryWidths = shallowRef<number[]>([]);
 const slots = shallowRef<number[]>([]),
   summarySlots = shallowRef<number[]>([]);
+const timelineCells = shallowRef<string[][]>([]);
 const timelineKeys = [
   "equipment_id",
   "timestamp_utc",
@@ -81,6 +83,7 @@ watch(
     const snapshot = props.snapshot;
     if (!snapshot) {
       if (!props.busy) {
+        timelineCells.value = [];
         metricCache.clear();
         timelineWidths.value = [];
         summaryWidths.value = [];
@@ -103,6 +106,7 @@ watch(
         rows = snapshot.timeline;
         summaries = snapshot.summary;
       } else {
+        timelineCells.value = [];
         [rows, summaries] = await Promise.all([
           read("timeline", index.value),
           read("source_summary", summaryIndex.value),
@@ -121,12 +125,24 @@ watch(
           summarySlots.value = summaries.rows.map(
             (_, offset) => summaries.start + offset,
           );
+        const rendered = rows.rows.map((row) =>
+          timelineKeys.map((key) => cell(row, key)),
+        );
+        const previous = timelineCells.value;
+        // Compare every freshly computed native display value. Reuse only identical
+        // presentation arrays so pending identity updates do not redraw those cells.
+        timelineCells.value = rendered.map((cells, i) =>
+          previous[i]?.length === cells.length &&
+          cells.every((text, column) => text === previous[i][column])
+            ? previous[i]
+            : cells,
+        );
         timelineWidths.value = measureColumns(
           timelineTable.value,
           ["Response index", ...timelineKeys],
-          rows.rows.map((row, offset) => [
+          rendered.map((cells, offset) => [
             String(rows.start + offset),
-            ...timelineKeys.map((key) => cell(row, key)),
+            ...cells,
           ]),
           metricCache,
         );
@@ -239,9 +255,7 @@ function cell(row: Page["rows"][number] | undefined, key: string): string {
             :data-native-row="snapshot && timeline ? original : undefined"
           >
             <td>{{ timeline ? original : "" }}</td>
-            <td v-for="key in timelineKeys" :key="key">
-              {{ cell(timeline?.rows[offset], key) }}
-            </td>
+            <ResetTrimCells :cells="timelineCells[offset] ?? []" />
           </tr>
         </tbody>
       </table>
