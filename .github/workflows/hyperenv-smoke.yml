@@ -1,0 +1,38 @@
+name: HyperEnv runner smoke
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  runner:
+    runs-on:
+      - hyperenv:${{ github.run_id }}
+      - hyperenv-config:instance=m7a.4xlarge,spot=true
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify ephemeral runner identity
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          test "$RUNNER_ENVIRONMENT" = self-hosted
+          test "$(uname -m)" = x86_64
+          printf 'runner=%s environment=%s arch=%s\n' "$RUNNER_NAME" "$RUNNER_ENVIRONMENT" "$(uname -m)"
+          cat /etc/os-release
+      - name: Prepare the qualified container engine
+        run: bash scripts/ci/setup-podman.sh
+      - name: Check both architecture-pinned native R runtimes
+        run: |
+          python3 - <<'PY' > "$RUNNER_TEMP/oba-r-images.txt"
+          import json
+          from scripts.r_runtime import runtime_image
+          lock=json.load(open('packages/r/container/runtime-lock.json'))
+          for key in ('current','previous'):
+              record=lock[key]
+              print(record['version'],runtime_image(lock,record['version']))
+          PY
+          while read -r version image; do
+            podman run --rm "$image" Rscript -e \
+              'stopifnot(as.character(getRversion()) == commandArgs(TRUE)[1]); cat(R.version.string, "\n")' "$version"
+            test "$(podman image inspect "$image" --format '{{.Architecture}}')" = amd64
+          done < "$RUNNER_TEMP/oba-r-images.txt"
