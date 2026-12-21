@@ -10,6 +10,9 @@ canonical vocabulary in the portal; point-based applicability and the graph expl
 - [Equipment discovery](equipment-discovery.md): canonical aliases and narrower
   equipment scopes drive the library filter and search, with JSON/RDF exports.
   Source card labels remain intact and no site eligibility is inferred.
+- [Equipment application profiles and point requirements](equipment-profiles.md):
+  S223/Brick class identities, executable SHACL constraints and Brick member classes
+  for all 17 AIRCx point cohorts; the shared point-class filter spans source families.
 - [Prior-art review](prior-art.md) and [scope](scope.md), with
   [owner decisions](../plans/README.md#knowledge-graph-decisions).
 - Complete unchanged, hash-pinned Brick 1.5.0 and its BSD license.

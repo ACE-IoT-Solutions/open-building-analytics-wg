@@ -58,8 +58,11 @@ test("library facets combine and reset using real catalog metadata", async ({
     .getByLabel("Category", { exact: true })
     .selectOption(first.category);
   await page
-    .getByLabel("Requires role", { exact: true })
-    .selectOption(first.requiredRoles[0]);
+    .getByLabel("Point requirement", { exact: true })
+    .selectOption(
+      first.pointRequirements.find((row) => row.role === first.requiredRoles[0])
+        ?.pointClass || first.requiredRoles[0],
+    );
   await page
     .getByLabel("Review status", { exact: true })
     .selectOption(first.status);

@@ -93,7 +93,8 @@
             "source": {"type": "string", "minLength": 1},
             "description": {"type": "string", "minLength": 1},
             "requiresExplicitBinding": {"const": true},
-            "completeMembershipRequired": {"const": true}
+            "completeMembershipRequired": {"const": true},
+            "member": {"$ref": "#/$defs/memberPoint"}
           }
         },
         "equipmentAnyOf": {
@@ -109,7 +110,7 @@
           "items": {"type": "string", "minLength": 1}
         },
         "locationClass": {"$ref": "#/$defs/scopeTerm"},
-        "semantic": {"$ref": "#/$defs/semantic"},
+    "semantic": {"$ref": "#/$defs/semantic"},
         "representation": {"$ref": "#/$defs/representation"},
         "sourceBinding": {"$ref": "#/$defs/sourceBinding"}
       },
@@ -171,6 +172,7 @@
       ],
       "dependentRequired": {"equipmentAnyOf": ["equipmentClass"]}
     },
+    "memberPoint": {"type":"object","additionalProperties":false,"required":["pointClass","equipmentClass","equipmentPath","source"],"properties":{"pointClass":{"$ref":"#/$defs/term"},"equipmentClass":{"$ref":"#/$defs/scopeTerm"},"equipmentPath":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["relation","class"],"properties":{"relation":{"enum":["brick:hasPart","brick:isFedBy","brick:feeds"]},"class":{"$ref":"#/$defs/scopeTerm"}}}},"source":{"type":"string","minLength":1}}},
     "semantic": {
       "type": "object",
       "additionalProperties": false,

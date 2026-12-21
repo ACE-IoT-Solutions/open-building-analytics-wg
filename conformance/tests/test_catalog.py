@@ -34,10 +34,15 @@ def catalog_root(tmp_path):
         "spec/schemas/equipment-discovery.schema.json",
         "spec/ontologies/brick-1.5.0.ttl",
         "spec/ontologies/lock.json",
+        "spec/ontologies/s223-equipment-terms.ttl",
+        "spec/ontologies/s223-equipment-lock.json",
+        "spec/ontology/equipment-profiles.ttl",
     ]:
         target = tmp_path / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / name, target)
+    shutil.copytree(ROOT / "spec/ontology", tmp_path / "spec/ontology", dirs_exist_ok=True)
+    shutil.copytree(ROOT / "spec/schemas", tmp_path / "spec/schemas", dirs_exist_ok=True)
     for source in (ROOT / "spec").glob("*.schema.json"):
         shutil.copy2(source, tmp_path / "spec" / source.name)
     for name in ["semantics.md", "operating-state.md"]:
@@ -52,6 +57,20 @@ def catalog_root(tmp_path):
         if language != "python":
             impl["path"] = None
     folder = tmp_path / "rules/g36.mzvav/fc01"
+    from scripts.kb.role_map import read_mapping
+
+    mapping = read_mapping(ROOT)
+    names = {role["name"] for roles in card["roles"].values() for role in roles}
+    mapping["mappingFiles"] = []
+    mapping["mappings"] = [row for row in mapping["mappings"] if row["currentName"] in names]
+    # This metadata fixture has no source-family runtime or scientific evidence.
+    # Keep its semantic source local instead of copying other real cards into rules/.
+    for row in mapping["mappings"]:
+        row.pop("sourceBinding", None)
+        for field in ("semantic", "representation", "derivation", "configuration", "observation"):
+            if field in row:
+                row[field]["source"] = "spec/semantics.md"
+    (tmp_path / "spec/ontology/role-map.yaml").write_text(json.dumps(mapping))
     vector = folder / "vectors/one"
     vector.mkdir(parents=True)
     (folder / "card.yaml").write_text(json.dumps(card))

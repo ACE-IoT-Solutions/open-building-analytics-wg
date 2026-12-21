@@ -67,6 +67,24 @@ def validate_map(root: Path, body: dict[str, Any], graph: Graph) -> dict[str, An
             if row["inputKind"] in {"supplied-observation", "observation-collection"}:
                 if not (root / row["observation"]["source"]).is_file():
                     errors.append(f"{name}: missing observation contract")
+                member = row["observation"].get("member")
+                if member:
+                    if row["inputKind"] != "observation-collection":
+                        errors.append(f"{name}: member point requires a collection")
+                    if class_kind(graph, expand(member["pointClass"], namespace)) is None:
+                        errors.append(f"{name}: member must name a Brick point class")
+                    owner = expand(member["equipmentClass"], namespace)
+                    ancestors = set(graph.transitive_objects(owner, RDFS.subClassOf))
+                    if not ancestors & {BRICK.Equipment, BRICK.Collection}:
+                        errors.append(f"{name}: unknown member equipment class")
+                    for step in member["equipmentPath"]:
+                        target = expand(step["class"], namespace)
+                        if not any(
+                            (target, RDF.type, kind) in graph for kind in (OWL.Class, RDFS.Class)
+                        ):
+                            errors.append(f"{name}: unknown member path class")
+                    if not (root / member["source"]).is_file():
+                        errors.append(f"{name}: missing member source")
             if row["inputKind"] == "configuration-value":
                 configuration = row["configuration"]
                 term = expand(configuration["property"], namespace)

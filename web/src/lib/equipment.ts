@@ -7,6 +7,8 @@ export interface EquipmentConcept {
   broader: string[];
   ontologyAliases?: string[];
   basis: string;
+  equipmentClass?: string;
+  shape?: string;
 }
 export interface EquipmentVocabulary {
   scope: "discovery-only";

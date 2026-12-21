@@ -61,6 +61,10 @@ requirements. Different canonical names may not describe an identical binding. N
 have no `pointClass`: their derivation/configuration must be declared separately. A documented
 derivation is not an implemented or automatically available derivation. In particular, the
 zone-group timestamp still needs complete histories for all served groups.
+Observation collections can declare an `observation.member` point class, equipment owner
+and path. This types each member without treating the collection as one sensor. All 17
+AIRCx point cohorts have such draft member mappings; complete ordered membership and
+commissioning evidence remain required. See [equipment and input profiles](../../docs/kb/equipment-profiles.md).
 
 `sourceBinding` links a requirement to a hash-pinned source-contract record using a JSON
 Pointer, source role, source unit and declared conversion where available. The validator

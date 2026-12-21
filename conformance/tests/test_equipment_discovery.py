@@ -13,6 +13,8 @@ from scripts.kb.equipment_discovery import EquipmentDiscovery, SCHEMA, SOURCE
 ROOT = Path(__file__).resolve().parents[2]
 B = "https://brickschema.org/schema/Brick#"
 N = "urn:oba:ontology:draft:equipment:"
+G = "http://data.ashrae.org/standard223/1.0/extensions/g36#"
+S = "http://data.ashrae.org/standard223#"
 
 
 @pytest.fixture(scope="module")
@@ -26,7 +28,7 @@ def test_aliases_share_canonical_identity_without_merging_narrower_scopes(vocabu
         == vocabulary.aliases["air-handling-unit"]
         == B + "Air_Handling_Unit"
     )
-    assert vocabulary.aliases["heatpump"] == vocabulary.aliases["heat-pump"] == N + "heat_pump"
+    assert vocabulary.aliases["heatpump"] == vocabulary.aliases["heat-pump"] == S + "HeatPump"
     assert (
         vocabulary.aliases["multi-zone-vav-ahu"]
         != vocabulary.aliases["single-zone-vav-air-handling-unit"]
@@ -36,11 +38,13 @@ def test_aliases_share_canonical_identity_without_merging_narrower_scopes(vocabu
 
 def test_broader_and_narrower_navigation_excludes_siblings(vocabulary):
     parent = vocabulary.rule_metadata(["ahu"])["equipmentFilterIds"]
-    assert {B + "Air_Handling_Unit", N + "multi_zone_vav_ahu", N + "single_zone_vav_ahu"} <= set(
-        parent
-    )
+    assert {
+        B + "Air_Handling_Unit",
+        G + "MultipleZoneVAVAirHandlingUnit",
+        G + "SingleZoneVAVAirHandlingUnit",
+    } <= set(parent)
     narrow = vocabulary.rule_metadata(["multi-zone-vav-ahu"])["equipmentFilterIds"]
-    assert set(narrow) == {B + "Air_Handling_Unit", N + "multi_zone_vav_ahu"}
+    assert set(narrow) == {B + "Air_Handling_Unit", G + "MultipleZoneVAVAirHandlingUnit"}
     assert B + "Terminal_Unit" not in parent
     # This edge is imported from Brick, not declared in our source map.
     assert B + "Terminal_Unit" in vocabulary.ancestors[B + "Baseboard_Radiator"]
@@ -77,7 +81,7 @@ def test_rdf_exposes_aliases_and_hierarchy_without_inventing_equipment_classes(v
     assert (ahu, SKOS.altLabel, Literal("ahu")) in graph
     assert (ahu, SKOS.altLabel, Literal("air-handling-unit")) in graph
     assert (ahu, SKOS.exactMatch, URIRef(B + "AHU")) in graph
-    assert (URIRef(N + "multi_zone_vav_ahu"), SKOS.broader, ahu) in graph
+    assert (URIRef(G + "MultipleZoneVAVAirHandlingUnit"), SKOS.broader, ahu) in graph
     assert vocabulary.turtle() == EquipmentDiscovery(ROOT).turtle()
     assert "Air Handler Unit" in vocabulary.rule_metadata(["ahu"])["equipmentSearchTerms"]
 
@@ -113,11 +117,20 @@ def test_graph_connects_cards_to_declared_scopes_without_asserting_applicability
         "deprecated",
         "point",
         "wrong-kind",
+        "local-wrong-kind",
         "false-alias",
     ],
 )
 def test_invalid_vocabulary_is_rejected(tmp_path, mutation):
-    for name in [SOURCE, SCHEMA, "spec/ontologies/brick-1.5.0.ttl", "spec/ontologies/lock.json"]:
+    for name in [
+        SOURCE,
+        SCHEMA,
+        "spec/ontologies/brick-1.5.0.ttl",
+        "spec/ontologies/lock.json",
+        "spec/ontologies/s223-equipment-terms.ttl",
+        "spec/ontologies/s223-equipment-lock.json",
+        "spec/ontology/equipment-profiles.ttl",
+    ]:
         target = tmp_path / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / name, target)
@@ -129,13 +142,15 @@ def test_invalid_vocabulary_is_rejected(tmp_path, mutation):
     elif mutation == "alias":
         body["concepts"][1]["aliases"].append("ahu")
     elif mutation == "cycle":
-        row["broader"] = [N + "multi_zone_vav_ahu"]
+        row["broader"] = [G + "MultipleZoneVAVAirHandlingUnit"]
     elif mutation == "unknown-parent":
         row["broader"] = [N + "missing"]
     elif mutation == "false-alias":
         row["ontologyAliases"] = [B + "Boiler"]
     elif mutation == "wrong-kind":
         row["kind"] = "location"
+    elif mutation == "local-wrong-kind":
+        body["concepts"][3]["kind"] = "location"
     else:
         row["id"] = (
             B

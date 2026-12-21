@@ -15,8 +15,9 @@ The compiler checks the unchanged, hash-pinned Brick 1.5.0 release offline.
   `AHU` and `Air_Handler_Unit` aliases are retained in the semantic search metadata.
 - `heatpump` and `heat-pump` share a generic heat-pump concept. An exact packaged
   heat-pump or condensing-unit class is not inferred.
-- Multi-zone VAV, single-zone VAV and single-duct hydronic AHUs remain distinct
-  narrower scopes. Their local URNs describe discovery concepts, not new Brick classes.
+- Multi-zone and single-zone VAV AHUs use the pinned S223 G36 class identities.
+  Single-duct hydronic construction remains a separate local subclass. Physical
+  classes have executable [SHACL application profiles](equipment-profiles.md).
 - Represented Brick subclass relationships are imported, including FCU, VAV and
   baseboard equipment beneath terminal units.
 - Equipment, systems/loops, locations and broad source scopes are distinguished.
@@ -71,6 +72,8 @@ are not renamed or reinterpreted.
 and links card documents to their declared concepts with `dcterms:subject`.
 This relation describes the document's subject, not qualified site applicability.
 The local draft URNs are not an upstream ontology publication or domain sign-off.
+S223 class identities and original application profiles now ground equipment scope;
+the profiles validate a declared subset, not the complete normative S223 shapes.
 
 The column checklist still compares literal role names. Selecting AHU neither
 supplies a missing column nor resolves its equipment association. KG1 review,

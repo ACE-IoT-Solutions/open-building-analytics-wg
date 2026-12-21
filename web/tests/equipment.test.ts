@@ -8,7 +8,8 @@ const catalog = JSON.parse(
   readFileSync(new URL("../public/rules.json", import.meta.url), "utf8"),
 ) as Catalog;
 const B = "https://brickschema.org/schema/Brick#";
-const N = "urn:oba:ontology:draft:equipment:";
+const G = "http://data.ashrae.org/standard223/1.0/extensions/g36#";
+const S = "http://data.ashrae.org/standard223#";
 const selected = (id: string) =>
   filterRules(catalog.rules, { ...emptyFilters(), equipment: id }, new Set());
 
@@ -40,7 +41,9 @@ test("one AHU choice covers original aliases and narrower types", () => {
 });
 
 test("specific AHU discovery includes generic cards but excludes sibling types", () => {
-  const ids = new Set(selected(N + "single_zone_vav_ahu").map((row) => row.id));
+  const ids = new Set(
+    selected(G + "SingleZoneVAVAirHandlingUnit").map((row) => row.id),
+  );
   assert.ok(ids.has("g36.szvav.fc02"));
   assert.ok(ids.has("openfdd.sched-1"));
   assert.ok(!ids.has("g36.mzvav.fc01"));
@@ -59,7 +62,7 @@ test("search recognizes canonical equipment labels and ontology aliases", () => 
     assert.ok(ids.has("openfdd.sched-1"));
     assert.ok(ids.has("g36.mzvav.fc01"));
   }
-  const heat = selected(N + "heat_pump");
+  const heat = selected(S + "HeatPump");
   assert.ok(heat.some((row) => row.equipment.includes("heatpump")));
   assert.ok(heat.some((row) => row.equipment.includes("heat-pump")));
 });

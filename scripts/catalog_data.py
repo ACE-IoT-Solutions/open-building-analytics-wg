@@ -13,6 +13,7 @@ from scripts.utility_si_presentation import case_record as utility_case
 from scripts.vpacc_fixture import input_filename
 from scripts.reset_trim_presentation import catalog_case
 from scripts.kb.equipment_discovery import EquipmentDiscovery
+from scripts.kb.point_requirements import PointRequirements
 
 
 def encoded(value: Any) -> bytes:
@@ -53,6 +54,7 @@ def source_record(root: Path, path: Path, site: dict[str, Any]) -> dict[str, Any
 def build_catalog(root: Path, matrix: dict[str, Any] | None = None):
     site = json.loads((root / "web/site.json").read_text())
     equipment = EquipmentDiscovery(root)
+    points = PointRequirements(root, equipment.graph)
     if matrix is None:
         matrix = build_matrix(
             load_reports(sorted((root / "conformance/results").glob("*.json")), root=root),
@@ -155,6 +157,9 @@ def build_catalog(root: Path, matrix: dict[str, Any] | None = None):
         }
         entry.update(
             **equipment.rule_metadata(card["equipment"]),
+            pointRequirements=points.for_roles(
+                [*required, *[role["name"] for role in card["roles"]["optional"]]]
+            ),
             requiredRoles=required,
             optionalRoles=[role["name"] for role in card["roles"]["optional"]],
             **(
@@ -265,6 +270,8 @@ def build_catalog(root: Path, matrix: dict[str, Any] | None = None):
             "provenance": "./catalog-provenance.json",
             "equipment": "./equipment.json",
             "equipmentGraph": "./equipment.ttl",
+            "inputShapes": "./input-requirements.ttl",
+            "equipmentShapes": "./equipment-profiles.ttl",
         },
         "provenance": {
             key: matrix[key]
@@ -285,9 +292,12 @@ def build_catalog(root: Path, matrix: dict[str, Any] | None = None):
         "sources": [s for s in source_registry if s["id"] in used_sources],
         "rules": entries,
         "equipmentVocabulary": equipment.vocabulary(),
+        "pointVocabulary": points.vocabulary(),
     }
     assets["equipment.json"] = encoded(catalog["equipmentVocabulary"])
     assets["equipment.ttl"] = equipment.turtle(entries, site["canonicalUrl"]).encode()
+    assets["equipment-profiles.ttl"] = (root / "spec/ontology/equipment-profiles.ttl").read_bytes()
+    assets["input-requirements.ttl"] = points.turtle().encode()
     assets["rules.json"] = encoded(catalog)
     assets["conformance.json"] = encoded(matrix)
     assets["roles.json"] = (root / "spec/roles/oba-roles.json").read_bytes()

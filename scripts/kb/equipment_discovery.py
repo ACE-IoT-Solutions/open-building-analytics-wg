@@ -8,9 +8,10 @@ from urllib.parse import urljoin
 
 from jsonschema import FormatChecker, validate
 from rdflib import Graph, Literal, URIRef
-from rdflib.namespace import DCTERMS, OWL, RDF, RDFS, SKOS
+from rdflib.namespace import DCTERMS, OWL, RDF, RDFS, SH, SKOS
 
 from scripts.kb.role_audit import BRICK, load_brick
+from scripts.kb.equipment_ontology import S223, load_equipment_ontology
 
 SOURCE = "spec/ontology/equipment-discovery.json"
 SCHEMA = "spec/schemas/equipment-discovery.schema.json"
@@ -25,6 +26,7 @@ class EquipmentDiscovery:
         self.graph = load_brick(
             root / "spec/ontologies/brick-1.5.0.ttl", root / "spec/ontologies/lock.json"
         )
+        self.graph, profile_provenance = load_equipment_ontology(root, self.graph)
         self.concepts: dict[str, dict[str, Any]] = {}
         self.aliases: dict[str, str] = {}
         labels = set()
@@ -37,7 +39,8 @@ class EquipmentDiscovery:
             term = URIRef(identifier)
             if not identifier.startswith(self.body["namespace"]):
                 if not any(
-                    (term, RDF.type, kind) in self.graph for kind in (OWL.Class, RDFS.Class)
+                    (term, RDF.type, kind) in self.graph
+                    for kind in (OWL.Class, RDFS.Class, S223.Class)
                 ):
                     raise ValueError(f"Unknown equipment/location class: {identifier}")
                 if (term, OWL.deprecated, Literal(True)) in self.graph or list(
@@ -48,13 +51,29 @@ class EquipmentDiscovery:
                     raise ValueError("A point class is not an equipment discovery concept")
                 lineage = set(self.graph.transitive_objects(term, RDFS.subClassOf))
                 roots = {
-                    "equipment": {BRICK.Equipment},
-                    "system": {BRICK.System, BRICK.Loop, BRICK.Plant},
+                    "equipment": {BRICK.Equipment, S223.Equipment},
+                    "system": {BRICK.System, BRICK.Loop, BRICK.Plant, S223.System},
                     "location": {URIRef("https://w3id.org/rec#Space")},
                     "source-scope": set(),
                 }
                 if not lineage & roots[row["kind"]]:
                     raise ValueError("Equipment discovery kind contradicts the ontology class")
+            if row["kind"] != "source-scope":
+                lineage = set(self.graph.transitive_objects(term, RDFS.subClassOf))
+                roots = {
+                    "equipment": {BRICK.Equipment, S223.Equipment},
+                    "system": {BRICK.System, BRICK.Loop, BRICK.Plant, S223.System},
+                    "location": {URIRef("https://w3id.org/rec#Space"), S223.Zone},
+                }
+                if not lineage & roots[row["kind"]]:
+                    raise ValueError("Equipment discovery kind contradicts the ontology class")
+                if row.get("equipmentClass") != identifier or not any(
+                    (term, RDF.type, kind) in self.graph
+                    for kind in (OWL.Class, RDFS.Class, S223.Class)
+                ):
+                    raise ValueError("Equipment discovery requires an ontology class")
+                if (URIRef(row.get("shape", "")), RDF.type, SH.NodeShape) not in self.graph:
+                    raise ValueError("Equipment discovery requires a SHACL application shape")
             for alias in row["aliases"]:
                 if alias in self.aliases:
                     raise ValueError(f"Ambiguous equipment alias: {alias}")
@@ -91,6 +110,7 @@ class EquipmentDiscovery:
         locked = json.loads((root / "spec/ontologies/lock.json").read_bytes())
         brick = next(entry for entry in locked["files"] if entry["name"].startswith("brick-"))
         self.provenance = {
+            **profile_provenance,
             "mapping": {
                 "path": SOURCE,
                 "sha256": hashlib.sha256((root / SOURCE).read_bytes()).hexdigest(),
@@ -172,6 +192,10 @@ class EquipmentDiscovery:
             graph.add((term, SKOS.inScheme, scheme))
             graph.add((term, SKOS.prefLabel, Literal(row["label"], lang="en")))
             graph.add((term, SKOS.scopeNote, Literal(row["basis"], lang="en")))
+            if "shape" in row:
+                graph.add(
+                    (term, URIRef("urn:oba:ontology:draft:applicationShape"), URIRef(row["shape"]))
+                )
             for alias in row["aliases"]:
                 graph.add((term, SKOS.altLabel, Literal(alias)))
             for parent in row["broader"]:

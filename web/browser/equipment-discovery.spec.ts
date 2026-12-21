@@ -5,6 +5,43 @@ import type { Catalog } from "../src/lib/catalog";
 
 const B = "https://brickschema.org/schema/Brick#";
 const N = "urn:oba:ontology:draft:equipment:";
+const G = "http://data.ashrae.org/standard223/1.0/extensions/g36#";
+const S = "http://data.ashrae.org/standard223#";
+
+test("Brick point classes join AIRCx cohorts with other families without renaming inputs", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/#rules");
+  const points = page.getByLabel("Point requirement", { exact: true });
+  await expect(
+    points.locator('option[value="aircx_supply_air_temperature_cohort"]'),
+  ).toHaveCount(0);
+  await points.selectOption(B + "Supply_Air_Temperature_Sensor");
+  await page
+    .getByText("About Supply Air Temperature Sensor", { exact: true })
+    .click();
+  await expect(page.locator(".point-scope code")).toHaveText(
+    B + "Supply_Air_Temperature_Sensor",
+  );
+  await expect(page.locator(".point-scope")).toContainText(
+    "aircx_supply_air_temperature_cohort",
+  );
+  for (const id of ["aircx.air.high-sat", "apar.r25", "g36.mzvav.fc05"])
+    await expect(
+      page
+        .locator(".catalog-cards article")
+        .filter({ has: page.locator(`code:text-is("${id}")`) }),
+    ).toBeVisible();
+  await expect(
+    page
+      .locator(".catalog-cards article")
+      .filter({ has: page.locator('code:text-is("vpacc.airflow")') }),
+  ).toHaveCount(0);
+  const graph = await request.get("/input-requirements.ttl");
+  expect(graph.ok()).toBe(true);
+  expect(await graph.text()).toContain("Supply_Air_Temperature_Sensor");
+});
 
 test("canonical AHU discovery joins aliases and types while preserving source definitions", async ({
   page,
@@ -58,7 +95,7 @@ test("specific equipment includes generic parents and excludes siblings", async 
   await page.goto("/#rules");
   await page
     .getByLabel("Equipment", { exact: true })
-    .selectOption(N + "single_zone_vav_ahu");
+    .selectOption(G + "SingleZoneVAVAirHandlingUnit");
   await expect(page.locator(".catalog-cards article")).toHaveCount(63);
   await expect(page.locator('[data-rule-id="g36.szvav.fc02"]')).toBeVisible();
   await expect(page.locator('[data-rule-id="openfdd.sched-1"]')).toBeVisible();
@@ -74,7 +111,7 @@ test("heat pump aliases combine while opaque zone scopes stay separate", async (
   expect(catalog.schemaVersion).toBe("1.1.0");
   await page.goto("/#rules");
   const equipment = page.getByLabel("Equipment", { exact: true });
-  await equipment.selectOption(N + "heat_pump");
+  await equipment.selectOption(S + "HeatPump");
   await expect(page.locator(".catalog-cards article")).toHaveCount(8);
   await expect(
     page.locator('[data-rule-id="openfdd.zone-co2-hi"]'),

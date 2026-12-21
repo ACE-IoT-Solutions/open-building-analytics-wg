@@ -3,30 +3,94 @@
   "title": "Equipment discovery vocabulary; not site applicability",
   "type": "object",
   "additionalProperties": false,
-  "required": ["version", "namespace", "scope", "concepts"],
+  "required": [
+    "version",
+    "namespace",
+    "scope",
+    "concepts"
+  ],
   "properties": {
-    "version": {"const": 1},
-    "namespace": {"const": "urn:oba:ontology:draft:equipment:"},
-    "scope": {"const": "discovery-only"},
+    "version": {
+      "const": 1
+    },
+    "namespace": {
+      "const": "urn:oba:ontology:draft:equipment:"
+    },
+    "scope": {
+      "const": "discovery-only"
+    },
     "concepts": {
-      "type": "array", "minItems": 1,
+      "type": "array",
+      "minItems": 1,
       "items": {
-        "type": "object", "additionalProperties": false,
-        "required": ["id", "label", "kind", "aliases", "broader", "basis"],
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label",
+          "kind",
+          "aliases",
+          "broader",
+          "basis"
+        ],
         "properties": {
-          "id": {"type": "string", "format": "uri"},
-          "label": {"type": "string", "minLength": 1},
-          "kind": {"enum": ["equipment", "system", "location", "source-scope"]},
-          "aliases": {"$ref": "#/$defs/strings"},
-          "broader": {"$ref": "#/$defs/uris"},
-          "ontologyAliases": {"$ref": "#/$defs/uris"},
-          "basis": {"type": "string", "minLength": 1}
+          "id": {
+            "type": "string",
+            "format": "uri"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "equipment",
+              "system",
+              "location",
+              "source-scope"
+            ]
+          },
+          "aliases": {
+            "$ref": "#/$defs/strings"
+          },
+          "broader": {
+            "$ref": "#/$defs/uris"
+          },
+          "ontologyAliases": {
+            "$ref": "#/$defs/uris"
+          },
+          "basis": {
+            "type": "string",
+            "minLength": 1
+          },
+          "equipmentClass": {
+            "type": "string",
+            "format": "uri"
+          },
+          "shape": {
+            "type": "string",
+            "format": "uri"
+          }
         }
       }
     }
   },
   "$defs": {
-    "strings": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
-    "uris": {"type": "array", "uniqueItems": true, "items": {"type": "string", "format": "uri"}}
+    "strings": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "uris": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "format": "uri"
+      }
+    }
   }
 }

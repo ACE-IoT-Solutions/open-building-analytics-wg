@@ -48,6 +48,26 @@ const equipmentById = computed(
 const equipmentScope = computed(() =>
   equipmentById.value.get(filters.equipment),
 );
+const pointScope = computed(() =>
+  catalog.value?.pointVocabulary.find((point) => point.id === filters.role),
+);
+const unmappedInputs = computed(() => {
+  const mapped = new Set(
+    catalog.value?.pointVocabulary.flatMap((point) => point.sourceRoles),
+  );
+  return catalog.value?.roles.filter((role) => !mapped.has(role.name)) || [];
+});
+function inputLabel(name: string) {
+  const point = catalog.value?.pointVocabulary.find((row) =>
+    row.sourceRoles.includes(name),
+  );
+  const requirement = catalog.value?.rules
+    .flatMap((rule) => rule.pointRequirements)
+    .find((row) => row.role === name);
+  return point
+    ? `${point.label}${requirement?.collection ? " — complete cohort" : ""}`
+    : name;
+}
 function reset() {
   Object.assign(filters, emptyFilters(), { family: props.fixedFamily || "" });
   selectedColumns.value = [];
@@ -144,18 +164,29 @@ onMounted(async () => {
           </select></label
         >
         <label
-          >Requires role<select
+          >Point requirement<select
             v-model="filters.role"
-            aria-label="Requires role"
+            aria-label="Point requirement"
           >
-            <option value="">Any declared role</option>
-            <option
-              v-for="role in catalog.roles"
-              :key="role.name"
-              :value="role.name"
-            >
-              {{ role.name }}
-            </option>
+            <option value="">Any declared point or input</option>
+            <optgroup label="Ontology point classes">
+              <option
+                v-for="point in catalog.pointVocabulary"
+                :key="point.id"
+                :value="point.id"
+              >
+                {{ point.label }}
+              </option>
+            </optgroup>
+            <optgroup label="Other source inputs — binding required">
+              <option
+                v-for="role in unmappedInputs"
+                :key="role.name"
+                :value="role.name"
+              >
+                {{ role.name }}
+              </option>
+            </optgroup>
           </select></label
         >
         <label
@@ -188,6 +219,11 @@ onMounted(async () => {
         >
         <button type="button" @click="reset">Reset filters and columns</button>
       </form>
+      <p class="catalog-note">
+        Point classes describe draft input requirements. A matching class still
+        needs qualified ownership, units and evidence; cohorts also require
+        every commissioned member.
+      </p>
       <p id="equipment-scope" class="catalog-note">
         Equipment discovery includes general and narrower scopes, not sibling
         types. Each card still needs its declared equipment bindings and
@@ -196,6 +232,10 @@ onMounted(async () => {
       <details v-if="equipmentScope" class="equipment-scope panel">
         <summary>About {{ equipmentScope.label }}</summary>
         <p>{{ equipmentScope.basis }}</p>
+        <p v-if="equipmentScope.equipmentClass" class="ontology-identity">
+          Ontology class: <code>{{ equipmentScope.equipmentClass }}</code> ·
+          <a href="./equipment-profiles.ttl">SHACL application profiles</a>
+        </p>
         <p v-if="equipmentScope.aliases.length">
           Source names: {{ equipmentScope.aliases.join(", ") }}.
         </p>
@@ -208,6 +248,20 @@ onMounted(async () => {
           }}.
         </p>
         <a href="./equipment.json">Equipment concepts and source mappings</a>
+      </details>
+      <details v-if="pointScope" class="point-scope panel">
+        <summary>About {{ pointScope.label }}</summary>
+        <p class="ontology-identity">
+          Ontology point class: <code>{{ pointScope.id }}</code>
+        </p>
+        <p class="ontology-identity">
+          Source inputs: {{ pointScope.sourceRoles.join(", ") }}.
+        </p>
+        <p>
+          These draft input bindings retain ownership and unit requirements. A
+          cohort needs every commissioned member of this class.
+        </p>
+        <a href="./input-requirements.ttl">SHACL input requirements</a>
       </details>
       <p class="catalog-note">
         Language availability uses fresh vector evidence from the conformance
@@ -232,6 +286,7 @@ onMounted(async () => {
               :value="role.name"
               :aria-describedby="'column-scope'"
             /><span
+              ><strong>{{ inputLabel(role.name) }}</strong
               ><code>{{ role.name }}</code>
               <small>({{ role.unit }})</small></span
             ></label
@@ -333,8 +388,15 @@ onMounted(async () => {
   margin-top: 0.35rem;
 }
 .point-option code,
+.point-option strong,
+.point-option span,
 .column-result {
   overflow-wrap: anywhere;
+}
+.point-option code,
+.point-option strong {
+  display: block;
+  white-space: normal;
 }
 .columns-only {
   margin-top: 1rem;

@@ -224,16 +224,17 @@ Risks: Brick's command, setpoint and status coverage is uneven, and equipment co
 which fan) matters more than class names. This package carries the most domain judgement; budget
 review time for it.
 
-## KGED — Equipment-discovery slice
+## KGED — Ontology-based equipment and point discovery
 
 Owner-requested first portal use of the KG, independent of point-role migration.
-Typed concepts cover all current equipment labels, retain aliases, and distinguish
-broader/narrower scopes from equivalence. The library filters canonical IDs and
-preserves exact source card definitions. JSON/RDF exports carry provenance.
-Acceptance covers AHU and heat-pump aliases, sibling isolation, unknown-label and
-invalid-class rejection, keyboard/mobile use and no inferred point eligibility.
+Brick/S223 equipment classes and original SHACL application profiles cover physical
+equipment scopes. Shared Brick point requirements include all 17 AIRCx point cohorts.
+The library filters canonical IDs and preserves source cards. JSON/RDF exports carry
+provenance. Acceptance includes structural cross-rejection, cohort-member ownership,
+alias/hierarchy isolation, keyboard/mobile use and no inferred point eligibility.
 This does not approve KG1 mappings, migrate roles or complete KG7/KG8 applicability.
 Implemented and locally verified; see the [verification report](../reports/2026-12-21-equipment-discovery.md).
+See [equipment and input profiles](../kb/equipment-profiles.md) for the subsequent SHACL slice.
 
 ## KG1R — Role migration
 

@@ -16,6 +16,16 @@ export interface CatalogRule {
   equipmentConceptIds: string[];
   equipmentFilterIds: string[];
   equipmentSearchTerms: string[];
+  pointRequirements: {
+    role: string;
+    pointClass: string;
+    label: string;
+    ownerClass: string;
+    collection: boolean;
+    completeMembershipRequired: boolean;
+    shape: string;
+    reviewState: string;
+  }[];
   summary: string;
   revision: number;
   status: string;
@@ -55,6 +65,7 @@ export interface Catalog {
   sources: { id: string; citation: string; url: string; status?: string }[];
   rules: CatalogRule[];
   equipmentVocabulary: EquipmentVocabulary;
+  pointVocabulary: { id: string; label: string; sourceRoles: string[] }[];
 }
 export interface CatalogFilters {
   search: string;
@@ -113,7 +124,13 @@ export function filterRules(
     )
       return false;
     if (filters.category && rule.category !== filters.category) return false;
-    if (filters.role && !declaredRoles(rule).includes(filters.role))
+    if (
+      filters.role &&
+      !declaredRoles(rule).includes(filters.role) &&
+      !rule.pointRequirements.some(
+        (requirement) => requirement.pointClass === filters.role,
+      )
+    )
       return false;
     if (filters.status && rule.status !== filters.status) return false;
     if (filters.language && !rule.verifiedLanguages.includes(filters.language))
@@ -135,6 +152,10 @@ export function filterRules(
         rule.category,
         ...rule.equipment,
         ...rule.equipmentSearchTerms,
+        ...rule.pointRequirements.flatMap((requirement) => [
+          requirement.label,
+          requirement.pointClass,
+        ]),
         ...declaredRoles(rule),
         ...rule.faultIdeas,
       ]
