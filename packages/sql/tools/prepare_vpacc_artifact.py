@@ -9,6 +9,8 @@ from pathlib import Path
 
 AUTHORITY = "923b51815bb84fdac71b290e789ca6ad213a9b4e"
 PRIMITIVES = "8dd295d5d9f4fd533820be28bebe149ce6a5123c"
+# Published immutable snapshot carrying the same six qualified primitive files.
+PRIMITIVE_WITNESS = "cf7b67e80938a7cc7fde54a1bb944213ca13bf97"
 NAMES = ("airflow", "zone-temperature", "reheat-differential")
 POLICY = "oba-vpacc-6964-corrected-60s-v1"
 PREFIX = "packages/sql/vpacc/"
@@ -135,6 +137,7 @@ def prepare(root, source, out, phase):
     ):
         raise ValueError("Current VPACC registry differs from qualified authority")
     primitive_files = []
+    witness = PRIMITIVE_WITNESS if phase == "production" else PRIMITIVES
     for name in (
         "duckdb.sql",
         "postgres-parts.sql",
@@ -144,7 +147,7 @@ def prepare(root, source, out, phase):
         "README.md",
     ):
         path = "packages/sql/unitary_fcu/primitives/" + name
-        content = raw(root, PRIMITIVES, path)
+        content = raw(root, witness, path)
         if phase == "production" and raw(root, source, path) != content:
             raise ValueError("Current primitive source differs from qualified primitive bytes")
         write(package / "_primitives" / name, content)
@@ -175,6 +178,7 @@ def prepare(root, source, out, phase):
             dict(
                 sourceCommit=source,
                 authorityCommit=AUTHORITY,
+                primitiveWitnessCommit=witness,
                 policyId=POLICY,
                 ids=sorted("vpacc." + name for name in NAMES),
                 sourceMembers=source_members,
@@ -203,6 +207,7 @@ def prepare(root, source, out, phase):
                 sourceCommit=source,
                 authorityCommit=AUTHORITY,
                 phase=phase,
+                primitiveWitnessCommit=witness,
                 payloadFiles=len(files) + 2,
                 sourceMembers=source_members,
                 primitiveMembers=primitive_files,

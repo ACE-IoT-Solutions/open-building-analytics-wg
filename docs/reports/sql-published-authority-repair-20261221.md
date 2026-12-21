@@ -1,0 +1,32 @@
+# Production SQL authority portability repair
+
+The Pages build stopped while preparing the VPACC wheel: the primitive origin commit
+`8dd295d5d9f4fd533820be28bebe149ce6a5123c` was available through the developer checkout's
+object database but was not part of published deployment history. Full checkout depth
+cannot retrieve an unpublished commit. The preceding APAR repair exposed the same issue
+with its original authority commit; local successful builds had hidden both dependencies.
+
+VPACC production now reads its six primitive files from the published immutable snapshot
+`cf7b67e80938a7cc7fde54a1bb944213ca13bf97`, already used by AIRCx. All six files were
+compared byte-for-byte against the original origin and current source, including both SQL
+engines and the primitive README. Their bytes and original origin labels are unchanged.
+The separate `primitiveWitnessCommit` records the retrieval snapshot and is required by
+the installed-artifact gate. Production still rejects any current/source primitive mismatch.
+The historical default/private artifact paths retain their original source selection.
+
+The four production builders were audited: APAR uses the committed, fully hash-pinned
+authority closure; VPACC uses its published registry/card authority and primitive witness;
+AIRCx uses its published authority; Source SQL uses the selected committed projection.
+No primitive, rule card, vector or expected value changes in this repair.
+
+Validation before hosted retry:
+
+- 19 artifact-production and VPACC metadata tests pass, including missing-local-origin
+  positive cases and altered authority/primitive negative cases.
+- Ruff, formatting and focused Python type checks pass.
+- An independent clone of the deployment candidate, with no alternates or hard links to
+  the original object database, is used to build/install all four production distributions.
+  The two local-only origin commits must be absent in that clone. Its actual build and
+  installed-runner results are retained alongside the release validation logs.
+
+The full lint/cards/tests/conformance/web/browser Pages gate remains required.
