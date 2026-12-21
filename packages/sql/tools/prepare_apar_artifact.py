@@ -134,7 +134,14 @@ def produce(root, ref, destination, positive, production=False):
         raise ValueError("Original APAR source identity differs")
     original_pins = {record["path"]: record for record in authority["files"]}
     for name, pin in original_pins.items():
-        raw = blob(root, ORIGINAL, name)
+        # Production carries the complete frozen authority in its committed source.
+        # Only the 28 admitted cards need the existing exact capability inverse.
+        # Verify every original byte pin without requiring an unpublished ancestor.
+        raw = blob(root, ref if production else ORIGINAL, name)
+        if guard is not None and name in {
+            f"rules/apar/r{number:02}/card.yaml" for number in range(1, 29)
+        }:
+            raw = guard["before_sql_bytes"](root, name, raw)
         if sha(raw) != pin["sha256"] or len(raw) != pin["bytes"]:
             raise ValueError("Original APAR authority differs: " + name)
     package = destination / "apar"
