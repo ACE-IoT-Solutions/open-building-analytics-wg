@@ -28,7 +28,9 @@ offline and runs through `make cards` in CI. The 169-role inventory identifies 1
 explicitly unresolved. See the [draft coverage](../kb/mapping-coverage.md).
 **KG1 remains incomplete:** 71 source-defined signals need reviewed matching strategies,
 three flow alternatives need distinct bindings, and all mappings need domain approval.
-No role migration has started. KG2–KG12 are not implemented by this change.
+No role migration has started. The equipment-discovery slice now consumes canonical
+concepts in the portal; KG2–KG12 remain otherwise incomplete.
+See [equipment discovery](../kb/equipment-discovery.md) for its separate navigation-only contract.
 See [the foundation guide](../kb/README.md) and [pilot review](../kb/role-map-review.md).
 
 ## Starting point (measured 2026-12-19)
@@ -138,6 +140,7 @@ score) and source authority.
 |---|---|---|---|---|
 | KG0 | Prior art, scope and owner decisions | — | S | K0 |
 | KG1 | Roles as Brick classes; `oawg` Brick extension | KG0 | L | K0 |
+| KGED | Equipment-discovery portal slice | KG0, pinned Brick | M | K0 navigation |
 | KG1R | Role migration across cards, vectors and six languages | KG1 | L | K0 pilot, K1 rest |
 | KG2 | `oawg` rule-model ontology and SHACL | KG0 | M | K1 |
 | KG3 | Concept, cause and method taxonomy | KG2 | M | K1 slice, K2 full |
@@ -220,6 +223,16 @@ with the pinned Brick.
 Risks: Brick's command, setpoint and status coverage is uneven, and equipment context (which coil,
 which fan) matters more than class names. This package carries the most domain judgement; budget
 review time for it.
+
+## KGED — Equipment-discovery slice
+
+Owner-requested first portal use of the KG, independent of point-role migration.
+Typed concepts cover all current equipment labels, retain aliases, and distinguish
+broader/narrower scopes from equivalence. The library filters canonical IDs and
+preserves exact source card definitions. JSON/RDF exports carry provenance.
+Acceptance covers AHU and heat-pump aliases, sibling isolation, unknown-label and
+invalid-class rejection, keyboard/mobile use and no inferred point eligibility.
+This does not approve KG1 mappings, migrate roles or complete KG7/KG8 applicability.
 
 ## KG1R — Role migration
 

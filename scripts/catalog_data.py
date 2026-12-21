@@ -12,6 +12,7 @@ from scripts.crosswalk_data import related_card_ids
 from scripts.utility_si_presentation import case_record as utility_case
 from scripts.vpacc_fixture import input_filename
 from scripts.reset_trim_presentation import catalog_case
+from scripts.kb.equipment_discovery import EquipmentDiscovery
 
 
 def encoded(value: Any) -> bytes:
@@ -51,6 +52,7 @@ def source_record(root: Path, path: Path, site: dict[str, Any]) -> dict[str, Any
 
 def build_catalog(root: Path, matrix: dict[str, Any] | None = None):
     site = json.loads((root / "web/site.json").read_text())
+    equipment = EquipmentDiscovery(root)
     if matrix is None:
         matrix = build_matrix(
             load_reports(sorted((root / "conformance/results").glob("*.json")), root=root),
@@ -152,6 +154,7 @@ def build_catalog(root: Path, matrix: dict[str, Any] | None = None):
             ]
         }
         entry.update(
+            **equipment.rule_metadata(card["equipment"]),
             requiredRoles=required,
             optionalRoles=[role["name"] for role in card["roles"]["optional"]],
             **(
@@ -247,7 +250,7 @@ def build_catalog(root: Path, matrix: dict[str, Any] | None = None):
     if used_sources - {source["id"] for source in source_registry}:
         raise ValueError("A family source is absent from the source register")
     catalog: dict[str, Any] = {
-        "schemaVersion": "1.0.0",
+        "schemaVersion": "1.1.0",
         "specVersion": matrix["specVersion"],
         "title": site["title"],
         "links": {
@@ -260,6 +263,8 @@ def build_catalog(root: Path, matrix: dict[str, Any] | None = None):
             "sources": "./sources.json",
             "roles": "./roles.json",
             "provenance": "./catalog-provenance.json",
+            "equipment": "./equipment.json",
+            "equipmentGraph": "./equipment.ttl",
         },
         "provenance": {
             key: matrix[key]
@@ -279,7 +284,10 @@ def build_catalog(root: Path, matrix: dict[str, Any] | None = None):
         ],
         "sources": [s for s in source_registry if s["id"] in used_sources],
         "rules": entries,
+        "equipmentVocabulary": equipment.vocabulary(),
     }
+    assets["equipment.json"] = encoded(catalog["equipmentVocabulary"])
+    assets["equipment.ttl"] = equipment.turtle(entries, site["canonicalUrl"]).encode()
     assets["rules.json"] = encoded(catalog)
     assets["conformance.json"] = encoded(matrix)
     assets["roles.json"] = (root / "spec/roles/oba-roles.json").read_bytes()

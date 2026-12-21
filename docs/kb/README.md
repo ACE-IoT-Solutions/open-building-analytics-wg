@@ -2,10 +2,14 @@
 
 The knowledge graph will connect equipment, point requirements, rules, fault concepts and
 sources, so a user can select and compare checks for their actual equipment. The first
-delivery establishes KG0 and the start of KG1. It does not yet add a portal selector or graph.
+delivery establishes KG0 and the start of KG1. Equipment discovery now uses the
+canonical vocabulary in the portal; point-based applicability and the graph explorer remain future work.
 
 ## Available now
 
+- [Equipment discovery](equipment-discovery.md): canonical aliases and narrower
+  equipment scopes drive the library filter and search, with JSON/RDF exports.
+  Source card labels remain intact and no site eligibility is inferred.
 - [Prior-art review](prior-art.md) and [scope](scope.md), with
   [owner decisions](../plans/README.md#knowledge-graph-decisions).
 - Complete unchanged, hash-pinned Brick 1.5.0 and its BSD license.

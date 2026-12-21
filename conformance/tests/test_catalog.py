@@ -30,6 +30,10 @@ def catalog_root(tmp_path):
         "spec/sources.json",
         "conformance/provenance.py",
         "conformance/results.schema.json",
+        "spec/ontology/equipment-discovery.json",
+        "spec/schemas/equipment-discovery.schema.json",
+        "spec/ontologies/brick-1.5.0.ttl",
+        "spec/ontologies/lock.json",
     ]:
         target = tmp_path / name
         target.parent.mkdir(parents=True, exist_ok=True)

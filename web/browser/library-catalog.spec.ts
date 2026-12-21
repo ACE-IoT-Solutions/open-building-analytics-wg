@@ -53,7 +53,7 @@ test("library facets combine and reset using real catalog metadata", async ({
   await page.getByLabel("Family", { exact: true }).selectOption(first.family);
   await page
     .getByLabel("Equipment", { exact: true })
-    .selectOption(first.equipment[0]);
+    .selectOption(first.equipmentConceptIds[0]);
   await page
     .getByLabel("Category", { exact: true })
     .selectOption(first.category);
@@ -186,7 +186,7 @@ test("200 synthetic catalog records filter and paint promptly", async ({
     id: `fixture.rule.${index}`,
     title: `Synthetic metadata ${index}`,
   }));
-  await page.route("**/rules.json", (route) =>
+  await page.route("**/rules.json*", (route) =>
     route.fulfill({ json: catalog }),
   );
   await page.goto("/#rules");

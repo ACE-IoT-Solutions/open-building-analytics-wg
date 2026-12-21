@@ -1,4 +1,5 @@
 /** Metadata-only catalog discovery. This module never evaluates observations. */
+import type { EquipmentVocabulary } from "./equipment";
 export interface VerificationCell {
   status: string;
   reason: string | null;
@@ -12,6 +13,9 @@ export interface CatalogRule {
   family: string;
   category: string;
   equipment: string[];
+  equipmentConceptIds: string[];
+  equipmentFilterIds: string[];
+  equipmentSearchTerms: string[];
   summary: string;
   revision: number;
   status: string;
@@ -50,6 +54,7 @@ export interface Catalog {
   roles: { name: string; unit: string; quantityKind: string }[];
   sources: { id: string; citation: string; url: string; status?: string }[];
   rules: CatalogRule[];
+  equipmentVocabulary: EquipmentVocabulary;
 }
 export interface CatalogFilters {
   search: string;
@@ -101,7 +106,11 @@ export function filterRules(
   const query = filters.search.trim().toLowerCase();
   return rules.filter((rule) => {
     if (filters.family && rule.family !== filters.family) return false;
-    if (filters.equipment && !rule.equipment.includes(filters.equipment))
+    if (
+      filters.equipment &&
+      !rule.equipmentFilterIds.includes(filters.equipment) &&
+      !rule.equipment.includes(filters.equipment)
+    )
       return false;
     if (filters.category && rule.category !== filters.category) return false;
     if (filters.role && !declaredRoles(rule).includes(filters.role))
@@ -124,6 +133,8 @@ export function filterRules(
         rule.summary,
         rule.family,
         rule.category,
+        ...rule.equipment,
+        ...rule.equipmentSearchTerms,
         ...declaredRoles(rule),
         ...rule.faultIdeas,
       ]
@@ -136,16 +147,24 @@ export function filterRules(
 let pending: Promise<Catalog> | undefined;
 export function loadCatalog(): Promise<Catalog> {
   if (!pending) {
-    pending = fetch(new URL("./rules.json", document.baseURI))
+    pending = fetch(new URL("./rules.json?schema=1.1.0", document.baseURI))
       .then(async (response) => {
         if (!response.ok)
           throw new Error("The rule catalog could not be loaded.");
         const value = await response.json();
         if (
-          value.schemaVersion !== "1.0.0" ||
+          value.schemaVersion !== "1.1.0" ||
           !Array.isArray(value.rules) ||
           !Array.isArray(value.roles) ||
-          !Array.isArray(value.families)
+          !Array.isArray(value.families) ||
+          value.equipmentVocabulary?.scope !== "discovery-only" ||
+          !Array.isArray(value.equipmentVocabulary?.concepts) ||
+          !value.rules.every(
+            (rule: CatalogRule) =>
+              Array.isArray(rule.equipmentFilterIds) &&
+              Array.isArray(rule.equipmentConceptIds) &&
+              Array.isArray(rule.equipmentSearchTerms),
+          )
         )
           throw new Error("The rule catalog format is unsupported.");
         return value as Catalog;

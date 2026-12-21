@@ -8,6 +8,7 @@ import {
   type Catalog,
 } from "../lib/catalog";
 import RuleStatusBadge from "./RuleStatusBadge.vue";
+import { equipmentOptions } from "../lib/equipment";
 const props = defineProps<{
   catalog?: Catalog;
   fixedFamily?: string;
@@ -27,12 +28,26 @@ const facets = computed(() => {
   const rules = catalog.value?.rules || [];
   const unique = (items: string[]) => [...new Set(items)].sort();
   return {
-    equipment: unique(rules.flatMap((r) => r.equipment)),
+    equipment: catalog.value
+      ? equipmentOptions(catalog.value.equipmentVocabulary, rules)
+      : [],
     categories: unique(rules.map((r) => r.category)),
     statuses: unique(rules.map((r) => r.status)),
     ideas: unique(rules.flatMap((r) => r.faultIdeas)),
   };
 });
+const equipmentById = computed(
+  () =>
+    new Map(
+      catalog.value?.equipmentVocabulary.concepts.map((concept) => [
+        concept.id,
+        concept,
+      ]) || [],
+    ),
+);
+const equipmentScope = computed(() =>
+  equipmentById.value.get(filters.equipment),
+);
 function reset() {
   Object.assign(filters, emptyFilters(), { family: props.fixedFamily || "" });
   selectedColumns.value = [];
@@ -99,11 +114,25 @@ onMounted(async () => {
           </select></label
         >
         <label
-          >Equipment<select v-model="filters.equipment" aria-label="Equipment">
-            <option value="">All equipment</option>
-            <option v-for="name in facets.equipment" :key="name">
-              {{ name }}
-            </option>
+          >Equipment and scope<select
+            v-model="filters.equipment"
+            aria-label="Equipment"
+            aria-describedby="equipment-scope"
+          >
+            <option value="">All equipment and scopes</option>
+            <optgroup
+              v-for="group in facets.equipment"
+              :key="group.kind"
+              :label="group.label"
+            >
+              <option
+                v-for="choice in group.choices"
+                :key="choice.id"
+                :value="choice.id"
+              >
+                {{ "\u00a0\u00a0".repeat(choice.depth) + choice.label }}
+              </option>
+            </optgroup>
           </select></label
         >
         <label
@@ -159,6 +188,27 @@ onMounted(async () => {
         >
         <button type="button" @click="reset">Reset filters and columns</button>
       </form>
+      <p id="equipment-scope" class="catalog-note">
+        Equipment discovery includes general and narrower scopes, not sibling
+        types. Each card still needs its declared equipment bindings and
+        qualified inputs.
+      </p>
+      <details v-if="equipmentScope" class="equipment-scope panel">
+        <summary>About {{ equipmentScope.label }}</summary>
+        <p>{{ equipmentScope.basis }}</p>
+        <p v-if="equipmentScope.aliases.length">
+          Source names: {{ equipmentScope.aliases.join(", ") }}.
+        </p>
+        <p v-if="equipmentScope.broader.length">
+          Broader scope:
+          {{
+            equipmentScope.broader
+              .map((id) => equipmentById.get(id)?.label)
+              .join(", ")
+          }}.
+        </p>
+        <a href="./equipment.json">Equipment concepts and source mappings</a>
+      </details>
       <p class="catalog-note">
         Language availability uses fresh vector evidence from the conformance
         matrix. Card review status and qualified building bindings are separate.
@@ -208,6 +258,13 @@ onMounted(async () => {
             ><a :href="rule.links.page">{{ rule.title }}</a></component
           ><code>{{ rule.id }}</code>
           <p>{{ rule.summary }}</p>
+          <p class="equipment-labels" aria-label="Equipment scope">
+            {{
+              rule.equipmentConceptIds
+                .map((id) => equipmentById.get(id)?.label)
+                .join(" · ")
+            }}
+          </p>
           <p class="catalog-languages">
             Fresh vector evidence:
             {{
