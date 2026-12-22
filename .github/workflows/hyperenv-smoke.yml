@@ -36,3 +36,17 @@ jobs:
               'stopifnot(as.character(getRversion()) == commandArgs(TRUE)[1]); cat(R.version.string, "\n")' "$version"
             test "$(podman image inspect "$image" --format '{{.Architecture}}')" = amd64
           done < "$RUNNER_TEMP/oba-r-images.txt"
+      - name: Check capped offline container lifecycle
+        run: |
+          read -r _ image < "$RUNNER_TEMP/oba-r-images.txt"
+          container="oba-lifecycle-$GITHUB_RUN_ID"
+          trap 'timeout 30 podman rm --force "$container"' EXIT
+          timeout 60 podman create --name "$container" --cpus=2 --memory=3g \
+            --pids-limit=256 --network=none "$image" sleep infinity
+          timeout 60 podman start "$container"
+          timeout 60 podman cp packages/r/DESCRIPTION "$container:/tmp/DESCRIPTION"
+          timeout 60 podman exec "$container" Rscript -e \
+            'stopifnot(file.exists("/tmp/DESCRIPTION")); cat(R.version.string, "\n")'
+          timeout 60 podman run --rm --cpus=1 --memory=768m --memory-swap=768m \
+            --pids-limit=128 --network=none --read-only --tmpfs /tmp:rw,size=128m \
+            "$image" Rscript -e 'cat(R.version.string, "\n")'
