@@ -336,3 +336,30 @@ def test_invalid_change_selection_cannot_silently_skip_verification(corpus, driv
     with pytest.raises(ValueError, match="Affected rules|Unknown affected"):
         run(corpus, driver, affected=affected)
     assert not (corpus / "executions.jsonl").exists()
+
+
+@pytest.mark.parametrize("force", ["0", "1"])
+def test_ci_scope_requires_an_explicit_flag_not_inherited_test_environment(
+    tmp_path, monkeypatch, force
+):
+    from conformance import incremental
+
+    scope = tmp_path / "plan.json"
+    scope.write_text(json.dumps({"rules": {"python": ["oba.first"]}}))
+    monkeypatch.setenv("OBA_CI_CHANGE_PLAN", str(scope))
+    monkeypatch.setenv("OBA_CONFORMANCE_FORCE", force)
+    observed = []
+
+    def observe(*args, **kwargs):
+        observed.append(kwargs["affected"])
+        return 0
+
+    monkeypatch.setattr(incremental, "run_global", observe)
+    arguments = ["incremental", "--language", "python", "--out", str(tmp_path / "result.json")]
+    command = ["--", "python", "fixture.py", "--rules", "{rule}", "--out", "{out}"]
+    monkeypatch.setattr(sys, "argv", arguments + command)
+    assert incremental.main() == 0
+    assert observed == [None]
+    monkeypatch.setattr(sys, "argv", arguments + ["--change-plan", str(scope)] + command)
+    assert incremental.main() == 0
+    assert observed == [None, None if force == "1" else ["oba.first"]]

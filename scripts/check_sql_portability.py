@@ -31,6 +31,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dsn", default=os.environ.get("OBA_POSTGRES_DSN"))
     parser.add_argument("--preflight-only", action="store_true")
+    parser.add_argument("--change-plan", type=Path)
     args = parser.parse_args()
     errors = []
     for path in (ROOT / "packages/sql").rglob("*.sql"):
@@ -67,6 +68,10 @@ def main() -> int:
         ]
         if engine == "postgres":
             command += ["--dsn", args.dsn]
+        if args.change_plan:
+            # Options for the evidence orchestrator precede its native argv boundary.
+            position = command.index("--")
+            command[position:position] = ["--change-plan", str(args.change_plan)]
         result = subprocess.run(command, cwd=ROOT)
         if result.returncode:
             return result.returncode

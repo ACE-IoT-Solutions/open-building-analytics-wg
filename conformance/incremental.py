@@ -331,12 +331,6 @@ def main():
     parser.add_argument("--artifact", action="append", default=[])
     parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args()
-    if (
-        not args.change_plan
-        and os.getenv("OBA_CI_CHANGE_PLAN")
-        and args.root.resolve() == ROOT.resolve()
-    ):
-        args.change_plan = Path(os.environ["OBA_CI_CHANGE_PLAN"])
     command = args.command[1:] if args.command[:1] == ["--"] else args.command
     if not command or not any("{out}" in c or "{workdir}" in c for c in command):
         parser.error("native argv must contain {out} or {workdir}")

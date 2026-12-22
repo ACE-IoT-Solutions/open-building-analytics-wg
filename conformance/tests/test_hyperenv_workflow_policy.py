@@ -32,3 +32,22 @@ def test_all_workflow_jobs_route_to_hyperenv_without_a_hosted_fallback():
             assert isinstance(job["runs-on"], list), (path.name, name)
             assert job["runs-on"][0] == "hyperenv:${{ github.run_id }}", (path.name, name)
             assert job["runs-on"][1] == "hyperenv-config:instance=m7a.4xlarge,spot=true"
+
+
+@pytest.mark.parametrize(
+    "filename,job,language", [("modelica.yml", "modelica", "cdl"), ("axon-pod.yml", "pod", "axon")]
+)
+def test_standalone_manufacturing_never_starts_when_its_dependencies_are_unchanged(
+    filename, job, language
+):
+    workflow = yaml.load(
+        (ROOT / ".github/workflows" / filename).read_text(), Loader=yaml.BaseLoader
+    )
+    assert "schedule" not in workflow["on"]
+    steps = workflow["jobs"][job]["steps"]
+    scope = next(i for i, step in enumerate(steps) if step.get("id") == "scope")
+    assert "scripts/ci/change_plan.py" in steps[scope]["run"]
+    assert "workflow_dispatch" in steps[scope]["env"]["OBA_FULL_AUDIT"]
+    assert steps[0]["with"]["fetch-depth"] == "0"
+    for step in steps[scope + 1 :]:
+        assert f"steps.scope.outputs.{language} == 'true'" in step["if"]

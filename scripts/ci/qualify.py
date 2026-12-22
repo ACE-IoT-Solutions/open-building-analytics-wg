@@ -78,6 +78,8 @@ def main():
                 language,
                 "--out",
                 f"conformance/results/{language}.json",
+                "--change-plan",
+                str(plan_path),
                 "--",
                 *native,
                 "--rules",

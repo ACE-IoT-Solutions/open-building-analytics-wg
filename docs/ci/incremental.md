@@ -34,6 +34,8 @@ boundaries when their scientific inputs change. Their package-level checks and
 batch producers have coupled installed-library/parity contracts; they are skipped
 entirely for portal-only changes. This change does not claim independent per-rule
 batch execution for those three packages.
+Standalone Modelica and Fantom workflows consult the same plan before installing
+compilers or containers. Explicit manual dispatch still runs their complete audit.
 
 ## UI-only publication
 
@@ -57,6 +59,8 @@ so skipped scientific ancestors do not accidentally suppress the UI build.
 
 The old daily full-replay cron was removed from `main` in
 [PR #63](https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/pull/63).
+The old weekly Modelica compilation was removed in
+[PR #64](https://github.com/ACE-IoT-Solutions/open-building-analytics-wg/pull/64).
 The new CI workflow has no automatic full replay. Use manual `full_audit: true`
 when a deliberate complete qualification is wanted. Ordinary UI publication does
 not backfill the entire historical scientific backlog.

@@ -306,7 +306,9 @@ jobs:
           --out "$RUNNER_TEMP/oba-native-sql"
           --env-out "$RUNNER_TEMP/oba-native-sql.env"
       - name: Qualify installed SQL distributions on both engines
-        run: uv run python scripts/prepare_sql_ci.py --verify-env "$RUNNER_TEMP/oba-native-sql.env"
+        run: >-
+          uv run python scripts/prepare_sql_ci.py --verify-env "$RUNNER_TEMP/oba-native-sql.env"
+          --change-plan "$OBA_CI_CHANGE_PLAN"
       - uses: actions/upload-artifact@v4
         with:
           name: sql-conformance
@@ -333,6 +335,8 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --locked
       - run: make cards
+        env:
+          OBA_CARD_CHANGE_PLAN: ${{ env.OBA_CI_CHANGE_PLAN }}
       - run: uv run python scripts/check_file_length.py
       - run: uv run python scripts/check_links.py
   tooling:

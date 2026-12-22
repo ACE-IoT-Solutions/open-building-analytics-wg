@@ -64,3 +64,18 @@ def test_incomplete_or_ambiguous_artifact_environment_is_not_executed(
     monkeypatch.setattr(prepare_sql_ci.subprocess, "run", forbidden)
     with pytest.raises(ValueError):
         prepare_sql_ci.verify(Path("/fixture/repository"), path)
+
+
+def test_rule_scope_is_explicitly_forwarded_only_to_the_qualification_child(
+    environment_file, monkeypatch
+):
+    path, _ = environment_file
+    calls = []
+    monkeypatch.setattr(prepare_sql_ci.subprocess, "run", lambda *a, **kw: calls.append((a, kw)))
+    prepare_sql_ci.verify(Path("/fixture/repository"), path, change_plan=Path("/fixture/plan.json"))
+    assert calls[0][0][0] == [
+        sys.executable,
+        "scripts/check_sql_portability.py",
+        "--change-plan",
+        "/fixture/plan.json",
+    ]

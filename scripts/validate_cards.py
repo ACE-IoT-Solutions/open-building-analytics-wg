@@ -445,8 +445,8 @@ def main():
 
     selected = None
     plan_path = args.change_plan or (
-        Path(os.environ["OBA_CI_CHANGE_PLAN"])
-        if os.getenv("OBA_CI_CHANGE_PLAN") and args.root.resolve() == ROOT.resolve()
+        Path(os.environ["OBA_CARD_CHANGE_PLAN"])
+        if os.getenv("OBA_CARD_CHANGE_PLAN") and args.root.resolve() == ROOT.resolve()
         else None
     )
     if plan_path:
