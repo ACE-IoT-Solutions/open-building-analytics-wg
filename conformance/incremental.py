@@ -128,7 +128,14 @@ def run_global(
     batch=False,
     work_dir=None,
     artifacts=(),
+    affected=None,
 ):
+    if affected is not None and batch:
+        raise ValueError("Scoped campaigns require a per-rule native command")
+    if affected is not None:
+        if isinstance(affected, str) or not all(isinstance(rule, str) for rule in affected):
+            raise ValueError("Affected rules must be a collection of rule IDs")
+        affected = set(affected)
     if artifacts:
         from conformance.evidence_artifacts import owned_output
 
@@ -139,8 +146,10 @@ def run_global(
     if language == "sql":
         sql_engine = command[command.index("--engine") + 1] if "--engine" in command else "duckdb"
     excluded = []
+    known = set()
     for path in sorted((root / "rules").rglob("card.yaml")):
         card = json.loads(path.read_bytes())
+        known.add(card["id"])
         impl = card["implementations"][language]
         if (
             fnmatch.fnmatchcase(card["id"], pattern)
@@ -158,6 +167,8 @@ def run_global(
             cards[card["id"]] = (path, card)
     if excluded:
         print(f"sql ({sql_engine}): {len(excluded)} PostgreSQL-only contracts excluded")
+    if affected is not None and affected - known:
+        raise ValueError(f"Unknown affected rules: {sorted(affected - known)}")
     if not cards:
         raise ValueError("Selector has no supported native implementation")
     if batch and pattern != "*":
@@ -168,6 +179,16 @@ def run_global(
     )
     cached = read_cache(out, root)
     reusable, rows = {}, {}
+    preserved_digests = {}
+    preserved_context = True
+    if affected is not None and cached:
+        # Keep unrelated receipts exactly as observed, including stale/failing rows.
+        # They must never acquire this campaign's new fingerprints or runtime identity.
+        for rule in cards.keys() - set(affected):
+            if rule in cached.get("ruleDigests", {}):
+                rows[rule] = [r for r in cached["results"] if r["ruleId"] == rule]
+                preserved_digests[rule] = cached["ruleDigests"][rule]
+                preserved_context &= cached.get("cacheContext") == context
     if cached and cached["language"] == language and cached.get("cacheContext") == context:
         for rule, (path, card) in cards.items():
             own = [r for r in cached["results"] if r["ruleId"] == rule]
@@ -180,6 +201,8 @@ def run_global(
                 reusable[rule] = before[rule]
                 rows[rule] = own
     pending = sorted(cards.keys() - reusable.keys())
+    if affected is not None:
+        pending = sorted(set(pending) & set(affected))
     if not pending and artifacts:
         from conformance.evidence_artifacts import restore
 
@@ -231,7 +254,7 @@ def run_global(
                     exit_code = 1
             exit_code |= native_exit
     # Never carry unexecuted legacy rows into a report with new fingerprints.
-    digests = {rule: before[rule] for rule in rows}
+    digests = {rule: preserved_digests.get(rule, before[rule]) for rule in rows}
     for rule, (path, _) in cards.items():
         if rule_digest(root, path, language) != before[rule]:
             raise ValueError("Evidence inputs changed before publication")
@@ -239,9 +262,10 @@ def run_global(
         language=language,
         corpusDigest=corpus_digest(root, language),
         ruleDigests=digests,
-        cacheContext=context,
         results=[r for rule in sorted(rows) for r in rows[rule]],
     )
+    if preserved_context:
+        report["cacheContext"] = context
     if engine:
         report["engine"] = engine
     if artifacts:
@@ -296,6 +320,7 @@ def main():
     )
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--rules", default="*")
+    parser.add_argument("--change-plan", type=Path)
     parser.add_argument("--profile")
     parser.add_argument(
         "--force", action="store_true", default=os.getenv("OBA_CONFORMANCE_FORCE") == "1"
@@ -336,6 +361,11 @@ def main():
         batch=args.batch,
         work_dir=args.work_dir,
         artifacts=args.artifact,
+        affected=(
+            json.loads(args.change_plan.read_bytes())["rules"][args.language]
+            if args.change_plan and not args.force and not args.batch
+            else None
+        ),
     )
 
 

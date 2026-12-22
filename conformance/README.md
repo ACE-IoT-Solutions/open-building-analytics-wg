@@ -68,8 +68,11 @@ and provenance helper. Passing a language additionally includes that package's m
 and relevant root manifests/locks (Python/SQL: pyproject+uv.lock; Rust: Cargo.toml+Cargo.lock).
 The canonical hash input is sorted relative paths and bytes, separated by NUL delimiters.
 Reports carry their language digest; the matrix carries both shared and per-language digests.
-An implementation-source change invalidates exactly its language's cached evidence; a semantic,
-card or vector change invalidates every language. Re-run affected runners after changes.
+Current scoped reports also carry per-rule fingerprints. Implementation changes invalidate
+their dependent rule/language scopes; card/vector changes affect their own rules, and shared
+semantics propagate to their dependents. Portal/display changes do not expire native evidence.
+See [changed-input CI](../docs/ci/incremental.md) for execution selection, preserved historical
+gaps and explicit full audits.
 The exact suffixes and excluded build directories are defined in `provenance.py`; generated matrix
 outputs are excluded to avoid hash cycles. Release gates regenerate reports from the same commit
 that packages are built from.

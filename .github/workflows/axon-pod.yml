@@ -17,8 +17,9 @@ on:
         default: false
 permissions:
   contents: read
+  pull-requests: read
 concurrency:
-  group: axon-pod-${{ github.ref }}
+  group: axon-pod-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 jobs:
   pod:
@@ -29,14 +30,27 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
+      - id: head
+        uses: ./.github/actions/current-source
       - uses: astral-sh/setup-uv@v6
+        if: steps.head.outputs.current == 'true'
       - run: uv sync --locked
+        if: steps.head.outputs.current == 'true'
+      - id: scope
+        if: steps.head.outputs.current == 'true'
+        name: Select changed implementation dependencies
+        env:
+          OBA_FULL_AUDIT: ${{ github.event_name == 'workflow_dispatch' && 'true' || 'false' }}
+        run: uv run python scripts/ci/change_plan.py --out "$RUNNER_TEMP/implementation-change-plan.json"
       - name: Install public container tooling
+        if: steps.scope.outputs.axon == 'true'
         run: bash scripts/ci/setup-podman.sh
       - uses: actions/cache@v4
+        if: steps.scope.outputs.axon == 'true'
         with:
           path: |
             packages/axon/build/runtime/haxall-4.0.7.zip
@@ -44,14 +58,18 @@ jobs:
             packages/axon/build/runtime/runtime-image.json
           key: oba-pod-haxall-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('packages/axon/container/Containerfile', 'packages/axon/container/runtime.json', 'packages/axon/container/build.py', 'packages/axon/container/cache.py') }}
       - name: Prepare pinned public runtime
+        if: steps.scope.outputs.axon == 'true'
         run: uv run python packages/axon/container/build.py --image-cache packages/axon/build/runtime/runtime-image.tar
       - name: Check metadata and compile the real Xeto archive
+        if: steps.scope.outputs.axon == 'true'
         run: |
           uv run python packages/axon/harness/generate_lib.py --check
           uv run python packages/axon/fantom/compile_library.py
       - name: Build actual Fantom pod and standalone archive
+        if: steps.scope.outputs.axon == 'true'
         run: uv run python packages/axon/fantom/build.py
       - name: Native typed boundary, 1005 independent cases and source guards
+        if: steps.scope.outputs.axon == 'true'
         run: |
           uv run python packages/axon/fantom/check.py
           uv run python packages/axon/fantom/parity.py
@@ -60,10 +78,10 @@ jobs:
           uv run ruff format --check packages/axon/fantom
           uv run pyrefly check packages/axon/fantom
       - name: Optional bounded annual profiles
-        if: github.event_name == 'workflow_dispatch' && inputs.yearHistory
+        if: steps.scope.outputs.axon == 'true' && (github.event_name == 'workflow_dispatch' && inputs.yearHistory)
         run: uv run python packages/axon/fantom/benchmark.py
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: steps.scope.outputs.axon == 'true' && (always())
         with:
           name: aceiotOba-fantom-pod
           path: packages/axon/build/fantom/

@@ -8,6 +8,7 @@ import json
 import math
 from pathlib import Path
 import re
+import runpy
 import sys
 from typing import Any, cast
 import zipfile
@@ -116,11 +117,19 @@ def main():
                     pass
                 else:
                     raise AssertionError("Unavailable economizer evaluated caller input")
+    # The utility hook replaces development metadata with a checked resource closure.
+    # Verify that whole closure against its source contracts, including its identity.
+    utility = runpy.run_path(
+        str(root / "packages/python/src/open_building_analytics/utility_si/build_resources.py")
+    )["assemble"](root / "packages/python", root, True)
+    generated = {"open_building_analytics/utility_si/" + name: raw for name, raw in utility.items()}
     with zipfile.ZipFile(args.wheel) as archive:
         for path in (root / "packages/python/src/open_building_analytics").rglob("*"):
             if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".pyc":
                 name = str(path.relative_to(root / "packages/python/src"))
-                assert archive.read(name) == path.read_bytes(), name
+                assert archive.read(name) == generated.get(name, path.read_bytes()), name
+        for name, raw in generated.items():
+            assert archive.read(name) == raw, name
         for name in ("LICENSE", "NOTICE"):
             entry = next(
                 n

@@ -293,3 +293,73 @@ def test_artifact_cache_cannot_replace_source_files(corpus, driver):
     with pytest.raises(ValueError, match="build directory"):
         run(corpus, driver, batch=True, artifacts=["packages/python/rules.py"])
     assert not (corpus / "executions.jsonl").exists()
+
+
+def test_changed_scope_does_not_execute_or_restamp_an_unrelated_stale_receipt(corpus, driver):
+    assert run(corpus, driver) == 0
+    original = json.loads((corpus / "result.json").read_bytes())
+    for slug in ("first", "second"):
+        edit(card(corpus, slug), lambda c: c.update(revision=c["revision"] + 1))
+    assert run(corpus, driver, affected={"oba.first"}) == 0
+    updated = json.loads((corpus / "result.json").read_bytes())
+    assert executions(corpus) == ["oba.first", "oba.second", "oba.first"]
+    assert updated["ruleDigests"]["oba.second"] == original["ruleDigests"]["oba.second"]
+    assert [r for r in updated["results"] if r["ruleId"] == "oba.second"] == [
+        r for r in original["results"] if r["ruleId"] == "oba.second"
+    ]
+    assert statuses(corpus, corpus / "result.json") == ["verified", "stale"]
+
+
+def test_no_changed_rules_preserves_receipt_bytes_without_native_execution(corpus, driver):
+    assert run(corpus, driver) == 0
+    before = (corpus / "result.json").read_bytes()
+    edit(card(corpus), lambda c: c.update(revision=c["revision"] + 1))
+    assert run(corpus, driver, affected=set()) == 0
+    assert (corpus / "result.json").read_bytes() == before
+    assert executions(corpus) == ["oba.first", "oba.second"]
+
+
+def test_partial_refresh_cannot_relabel_unrelated_rows_with_a_new_runtime(corpus, driver):
+    assert run(corpus, driver) == 0
+    old = json.loads((corpus / "result.json").read_bytes())
+    old["cacheContext"] = "f" * 64
+    (corpus / "result.json").write_text(json.dumps(old))
+    assert run(corpus, driver, affected={"oba.first"}) == 0
+    refreshed = json.loads((corpus / "result.json").read_bytes())
+    assert "cacheContext" not in refreshed
+    assert refreshed["ruleDigests"]["oba.second"] == old["ruleDigests"]["oba.second"]
+    assert executions(corpus) == ["oba.first", "oba.second", "oba.first"]
+
+
+@pytest.mark.parametrize("affected", ["oba.first", [None], {"oba.unknown"}])
+def test_invalid_change_selection_cannot_silently_skip_verification(corpus, driver, affected):
+    with pytest.raises(ValueError, match="Affected rules|Unknown affected"):
+        run(corpus, driver, affected=affected)
+    assert not (corpus / "executions.jsonl").exists()
+
+
+@pytest.mark.parametrize("force", ["0", "1"])
+def test_ci_scope_requires_an_explicit_flag_not_inherited_test_environment(
+    tmp_path, monkeypatch, force
+):
+    from conformance import incremental
+
+    scope = tmp_path / "plan.json"
+    scope.write_text(json.dumps({"rules": {"python": ["oba.first"]}}))
+    monkeypatch.setenv("OBA_CI_CHANGE_PLAN", str(scope))
+    monkeypatch.setenv("OBA_CONFORMANCE_FORCE", force)
+    observed = []
+
+    def observe(*args, **kwargs):
+        observed.append(kwargs["affected"])
+        return 0
+
+    monkeypatch.setattr(incremental, "run_global", observe)
+    arguments = ["incremental", "--language", "python", "--out", str(tmp_path / "result.json")]
+    command = ["--", "python", "fixture.py", "--rules", "{rule}", "--out", "{out}"]
+    monkeypatch.setattr(sys, "argv", arguments + command)
+    assert incremental.main() == 0
+    assert observed == [None]
+    monkeypatch.setattr(sys, "argv", arguments + ["--change-plan", str(scope)] + command)
+    assert incremental.main() == 0
+    assert observed == [None, None if force == "1" else ["oba.first"]]

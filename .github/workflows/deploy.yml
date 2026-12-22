@@ -1,131 +1,27 @@
-name: Deploy portal
+name: Deploy tested portal
 on:
   push:
     branches: [deploy]
   workflow_dispatch:
+    inputs:
+      ci_run_id:
+        description: 'Optional successful CI run to promote; must match this source tree'
+        type: string
+        default: ''
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
-  build:
-    runs-on:
-      - hyperenv:${{ github.run_id }}
-      - hyperenv-config:instance=m7a.4xlarge,spot=true
-    services:
-      postgres:
-        image: postgres:17.12
-        env:
-          POSTGRES_PASSWORD: oba
-          POSTGRES_USER: oba
-          POSTGRES_DB: oba
-          POSTGRES_INITDB_ARGS: --encoding=UTF8 --locale=C
-        ports: ['5432:5432']
-        options: >-
-          --health-cmd "pg_isready -U oba -d oba"
-          --health-interval 5s --health-retries 10
-    env:
-      OBA_POSTGRES_DSN: postgresql://oba:oba@localhost:5432/oba
-      OBA_SQL_FAILURE_DIR: /tmp/oba-sql-failures-${{ github.run_id }}-${{ github.run_attempt }}
-    steps:
-      - uses: actions/checkout@v4
-        with: {fetch-depth: 0}
-      - name: Restore content-validated conformance evidence
-        uses: actions/cache@v4
-        with:
-          path: |
-            conformance/results/python.json
-            conformance/results/rust.json
-            conformance/profile-results/szvav-python.json
-            conformance/profile-results/szvav-rust.json
-            conformance/profile-results/oa1-python.json
-            conformance/profile-results/oa1-rust.json
-            conformance/profile-results/chw1-python.json
-            conformance/profile-results/chw1-rust.json
-            conformance/profile-results/cw3-python.json
-            conformance/profile-results/cw3-rust.json
-          # Cache only reports refreshed by `make conformance`. Never replace the
-          # separately qualified SQL/R/Axon/CDL/installed-profile receipts.
-          key: ${{ runner.os }}-oba-evidence-v2-deploy-${{ github.sha }}
-          restore-keys: ${{ runner.os }}-oba-evidence-v2-deploy-
-      - uses: astral-sh/setup-uv@v6
-      - uses: dtolnay/rust-toolchain@stable
-        with: {targets: wasm32-unknown-unknown}
-      - uses: Swatinem/rust-cache@v2
-      - run: cargo install wasm-pack --version 0.15.1 --locked
-      - uses: actions/setup-node@v4
-        with: {node-version: '22', cache: npm, cache-dependency-path: web/package-lock.json}
-      - run: uv sync --locked
-      - run: cd web && npm ci && npx playwright install --with-deps chromium
-      - name: Validate source and cards
-        run: make lint cards
-      - name: Check PostgreSQL qualification runtime
-        run: uv run python scripts/check_sql_portability.py --preflight-only
-      - name: Verify editor and rendering regressions before SQL qualification
-        # Catch the previously failing browser paths before the long native gate.
-        # The complete portal build/browser suite still runs after conformance.
-        env:
-          OBA_PLAYWRIGHT_USE_DIST: '1'
-        run: |
-          make wasm
-          npm --prefix web run build
-          cd web
-          npx playwright test schedule-runtime-editor.spec.ts schedule-runtime-performance.spec.ts reset-trim-performance.spec.ts --workers=1
-      - name: Build and install production SQL distributions
-        run: >-
-          uv run python scripts/prepare_sql_ci.py
-          --out "$RUNNER_TEMP/oba-native-sql"
-          --env-out "$RUNNER_TEMP/oba-native-sql.env"
-      - name: Verify SQL portability with installed artifacts
-        # Keep artifact variables inside this subprocess so negative unit controls
-        # retain their original environment. The later full gate validates reuse.
-        run: >-
-          uv run python scripts/prepare_sql_ci.py
-          --verify-env "$RUNNER_TEMP/oba-native-sql.env"
-      - name: Test Python and Rust, including PostgreSQL
-        run: make test
-      - name: Activate installed SQL interpreters for conformance
-        # Missing-artifact tests run before these environment variables are exported.
-        run: cat "$RUNNER_TEMP/oba-native-sql.env" >> "$GITHUB_ENV"
-      - name: Verify native conformance
-        run: make conformance
-      - name: Build and test portal
-        run: make web
-      - name: Verify sample lab, ontology discovery, themes and accessibility
-        env:
-          OBA_PLAYWRIGHT_USE_DIST: '1'
-        run: cd web && npx playwright test sample-lab.spec.ts equipment-discovery.spec.ts --workers=1
-      - name: Identify the published source
-        run: |
-          python - <<'PY'
-          import json
-          import os
-          from pathlib import Path
-          Path('web/dist/release.json').write_text(json.dumps({
-              'commit': os.environ['GITHUB_SHA'],
-              'run': os.environ['GITHUB_RUN_ID'],
-          }) + '\n')
-          PY
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: sql-failure-diagnostics
-          path: ${{ env.OBA_SQL_FAILURE_DIR }}/
-          if-no-files-found: ignore
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: browser-test-results
-          path: web/test-results/
-          if-no-files-found: ignore
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with: {path: web/dist}
   deploy:
-    needs: build
+    if: >-
+      github.repository == 'ACE-IoT-Solutions/open-building-analytics-wg' &&
+      github.ref == 'refs/heads/deploy' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on:
       - hyperenv:${{ github.run_id }}
       - hyperenv-config:instance=m7a.4xlarge,spot=true
@@ -133,5 +29,85 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/deploy-pages@v4
+      - name: Select successful CI for this exact source tree
+        id: tested
+        uses: actions/github-script@v7
+        env:
+          REQUESTED_RUN: ${{ inputs.ci_run_id || '' }}
+        with:
+          script: |
+            const repo = context.repo;
+            const {data: target} = await github.rest.git.getCommit({...repo, commit_sha: context.sha});
+            const {data: workflow} = await github.rest.actions.getWorkflow({...repo, workflow_id: 'ci.yml'});
+            const requested = process.env.REQUESTED_RUN;
+            if (requested && !/^[1-9][0-9]*$/.test(requested)) throw Error('Invalid CI run ID');
+            const runs = requested
+              ? [(await github.rest.actions.getWorkflowRun({...repo, run_id: requested})).data]
+              : (await github.rest.actions.listWorkflowRuns({
+                  ...repo, workflow_id: workflow.id, status: 'success', per_page: 100,
+                })).data.workflow_runs;
+            const fullName = `${repo.owner}/${repo.repo}`;
+            for (const run of runs) {
+              if (run.workflow_id !== workflow.id || run.status !== 'completed' ||
+                  run.conclusion !== 'success' || run.repository.full_name !== fullName ||
+                  run.head_repository?.full_name !== fullName ||
+                  !['push', 'pull_request', 'workflow_dispatch'].includes(run.event)) continue;
+              const {data: tested} = await github.rest.git.getCommit({...repo, commit_sha: run.head_sha});
+              if (tested.tree.sha !== target.tree.sha) continue;
+              const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts,
+                {...repo, run_id: run.id, per_page: 100});
+              const pages = artifacts.filter(a => a.name === 'github-pages' && !a.expired);
+              if (pages.length !== 1) continue;
+              core.setOutput('run', String(run.id));
+              core.setOutput('head', run.head_sha);
+              core.setOutput('tree', target.tree.sha);
+              core.info(`Promoting tested artifact from CI ${run.id} for tree ${target.tree.sha}`);
+              return;
+            }
+            throw Error('No successful trusted CI run with a retained Pages artifact matches this source tree. Finish CI before publishing.');
+      - name: Download the tested artifact from the selected CI run
+        uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/tested-pages
+          run-id: ${{ steps.tested.outputs.run }}
+          github-token: ${{ github.token }}
+      - name: Verify the artifact's tested source and CI identity
+        env:
+          TESTED_RUN: ${{ steps.tested.outputs.run }}
+          TESTED_HEAD: ${{ steps.tested.outputs.head }}
+          TESTED_TREE: ${{ steps.tested.outputs.tree }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import tarfile
+          from pathlib import Path, PurePosixPath
+          artifact = Path(os.environ['RUNNER_TEMP']) / 'tested-pages/artifact.tar'
+          with tarfile.open(artifact) as archive:
+              markers = [m for m in archive.getmembers() if str(PurePosixPath(m.name)) == 'release.json']
+              if len(markers) != 1 or not markers[0].isfile() or markers[0].size > 65536:
+                  raise SystemExit('Require exactly one regular release marker')
+              marker = archive.extractfile(markers[0])
+              if marker is None:
+                  raise SystemExit('Unreadable release marker')
+              release = json.load(marker)
+          expected = {'run': os.environ['TESTED_RUN'], 'sourceHead': os.environ['TESTED_HEAD'],
+                      'sourceTree': os.environ['TESTED_TREE']}
+          if any(release.get(key) != value for key, value in expected.items()):
+              raise SystemExit('Artifact provenance does not match the selected tested source')
+          print(json.dumps(release))
+          PY
+      - name: Preserve the exact tested site archive for Pages
+        uses: actions/upload-artifact@v4
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/tested-pages/artifact.tar
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
+      - uses: actions/configure-pages@v5
+      - name: Deploy the tested artifact without rebuilding
+        uses: actions/deploy-pages@v4
         id: deployment
+        with: {artifact_name: github-pages}
