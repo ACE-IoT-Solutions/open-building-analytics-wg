@@ -53,7 +53,7 @@ def validator(name, root=ROOT):
     return cast(Any, validator_class)(schema, registry=registry)
 
 
-def validate(root=ROOT):
+def validate(root=ROOT, selected_rules=None):
     errors, ids = [], set()
     verified_claims = []
     vpacc_definitions = False
@@ -75,9 +75,16 @@ def validate(root=ROOT):
             errors.append(f"{label}:{location}: {error.message}")
 
     cards = sorted((root / "rules").glob("*/*/card.yaml"))
+    checked_cards = []
     for path in cards:
         card = read_card(path)
         label = str(path.relative_to(root))
+        if selected_rules is not None and card.get("id") not in selected_rules:
+            if card.get("id") in ids:
+                errors.append(f"{label}: duplicate rule id {card.get('id')}")
+            ids.add(card.get("id"))
+            continue
+        checked_cards.append(path)
         before = len(errors)
         schema_errors(card_validator, card, label)
         if len(errors) > before:
@@ -426,14 +433,27 @@ def validate(root=ROOT):
                     )
         except (ValueError, KeyError, OSError, jsonschema.ValidationError) as error:
             errors.append(f"Verified-card evidence invalid: {error}")
-    return cards, errors
+    return checked_cards, errors
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
+    parser.add_argument("--change-plan", type=Path)
     args = parser.parse_args()
-    cards, errors = validate(args.root)
+    import os
+
+    selected = None
+    plan_path = args.change_plan or (
+        Path(os.environ["OBA_CI_CHANGE_PLAN"])
+        if os.getenv("OBA_CI_CHANGE_PLAN") and args.root.resolve() == ROOT.resolve()
+        else None
+    )
+    if plan_path:
+        plan = json.loads(plan_path.read_bytes())
+        if not plan["full"]:
+            selected = set(plan["validationRules"])
+    cards, errors = validate(args.root, selected_rules=selected)
     print("\n".join(errors) if errors else f"{len(cards)} cards and all vector fixtures valid")
     raise SystemExit(bool(errors))
 

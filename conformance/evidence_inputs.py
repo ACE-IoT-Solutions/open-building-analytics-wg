@@ -191,7 +191,7 @@ def digest_inputs(root, paths, *, language, profile=None, cards=()):
     return digest.hexdigest()
 
 
-def rule_digest(root, card_path, language, profile=None):
+def rule_paths(root, card_path, language, profile=None):
     card = json.loads(card_path.read_bytes())
     paths = {
         card_path,
@@ -238,4 +238,15 @@ def rule_digest(root, card_path, language, profile=None):
         for parent in ("docs/evidence", "spec/profiles", "conformance/_generated"):
             for directory in (root / parent).glob(domain.replace("_", "-") + "*"):
                 paths.update(files(directory))
-    return digest_inputs(root, paths, language=language, profile=profile, cards=[card])
+    return paths
+
+
+def rule_digest(root, card_path, language, profile=None):
+    card = json.loads(card_path.read_bytes())
+    return digest_inputs(
+        root,
+        rule_paths(root, card_path, language, profile),
+        language=language,
+        profile=profile,
+        cards=[card],
+    )

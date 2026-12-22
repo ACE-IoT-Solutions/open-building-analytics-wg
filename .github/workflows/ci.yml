@@ -3,11 +3,16 @@ on:
   pull_request:
   push:
     branches: [main]
-  schedule:
-    - cron: '17 4 * * *'
   workflow_dispatch:
+    inputs:
+      full_audit:
+        description: Explicitly replay every native rule and named profile
+        type: boolean
+        default: false
 env:
-  OBA_CONFORMANCE_FORCE: ${{ github.event_name == 'schedule' && '1' || '0' }}
+  OBA_CONFORMANCE_FORCE: ${{ inputs.full_audit && '1' || '0' }}
+  OBA_FULL_AUDIT: ${{ inputs.full_audit && 'true' || 'false' }}
+  OBA_CI_CHANGE_PLAN: /tmp/oba-ci-plan-${{ github.run_id }}/plan.json
 permissions:
   contents: read
   pull-requests: read
@@ -23,99 +28,45 @@ jobs:
     outputs:
       python: ${{ steps.paths.outputs.python }}
       rust: ${{ steps.paths.outputs.rust }}
+      sql: ${{ steps.paths.outputs.sql }}
       r: ${{ steps.paths.outputs.r }}
       axon: ${{ steps.paths.outputs.axon }}
       cdl: ${{ steps.paths.outputs.cdl }}
-      sql: ${{ steps.paths.outputs.sql }}
       web: ${{ steps.paths.outputs.web }}
+      cards: ${{ steps.paths.outputs.cards }}
+      tooling: ${{ steps.paths.outputs.tooling }}
+      native: ${{ steps.paths.outputs.native }}
     steps:
       - uses: actions/checkout@v4
-      - uses: dorny/paths-filter@v3
-        id: paths
+        with: {fetch-depth: 0}
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - id: paths
+        run: uv run python scripts/ci/change_plan.py --out "$OBA_CI_CHANGE_PLAN"
+      - uses: actions/upload-artifact@v4
         with:
-          filters: |
-            python:
-              - 'packages/python/**'
-              - 'pyproject.toml'
-              - 'uv.lock'
-              - 'scripts/**'
-              - 'conformance/**'
-              - '.github/**'
-              - 'Makefile'
-              - 'spec/**'
-              - 'rules/**'
-              - 'classifiers/**'
-            rust:
-              - 'packages/rust/**'
-              - 'Cargo.*'
-              - '.github/**'
-              - 'Makefile'
-              - 'spec/**'
-              - 'rules/**'
-              - 'classifiers/**'
-            r:
-              - 'packages/r/**'
-              - 'spec/**'
-              - 'rules/**'
-              - 'classifiers/**'
-              - 'conformance/**'
-              - '.github/**'
-              - 'Makefile'
-            axon:
-              - 'packages/axon/**'
-              - 'spec/**'
-              - 'rules/**'
-              - 'classifiers/**'
-              - 'conformance/**'
-              - 'pyproject.toml'
-              - 'uv.lock'
-              - '.github/**'
-              - 'Makefile'
-            cdl:
-              - 'packages/cdl/**'
-              - 'spec/**'
-              - 'rules/**'
-              - 'classifiers/**'
-              - 'conformance/**'
-              - 'pyproject.toml'
-              - 'uv.lock'
-              - '.github/**'
-              - 'Makefile'
-            sql:
-              - 'packages/sql/**'
-              - '.github/**'
-              - 'Makefile'
-              - 'pyproject.toml'
-              - 'uv.lock'
-              - 'conformance/**'
-              - 'spec/**'
-              - 'rules/**'
-              - 'classifiers/**'
-            web:
-              - 'web/**'
-              - 'packages/rust/**'
-              - 'scripts/**'
-              - 'conformance/**'
-              - '.github/**'
-              - 'Makefile'
-              - 'rules/**'
-              - 'spec/**'
+          name: ci-change-plan
+          path: ${{ env.OBA_CI_CHANGE_PLAN }}
+          if-no-files-found: error
   python:
     needs: changes
-    if: needs.changes.outputs.python == 'true' || github.event_name != 'pull_request'
+    if: needs.changes.outputs.python == 'true'
     runs-on:
       - hyperenv:${{ github.run_id }}
       - hyperenv-config:instance=m7a.4xlarge,spot=true
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 0}
+      - uses: actions/download-artifact@v4
+        with:
+          name: ci-change-plan
+          path: /tmp/oba-ci-plan-${{ github.run_id }}
       - uses: astral-sh/setup-uv@v6
         with: {enable-cache: true}
       - run: uv sync --locked
       - name: Validate source with the shared project lint policy
         run: make lint
       - run: make python
-      - run: uv run pytest conformance/tests
       - name: Reject stale or unsafe release inputs
         run: uv run pytest scripts/release -q
       - name: Verify Python wheel rebuilt from sdist outside checkout
@@ -130,12 +81,16 @@ jobs:
           if-no-files-found: ignore
   rust:
     needs: changes
-    if: needs.changes.outputs.rust == 'true' || github.event_name != 'pull_request'
+    if: needs.changes.outputs.rust == 'true'
     runs-on:
       - hyperenv:${{ github.run_id }}
       - hyperenv-config:instance=m7a.4xlarge,spot=true
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: ci-change-plan
+          path: /tmp/oba-ci-plan-${{ github.run_id }}
       - uses: dtolnay/rust-toolchain@stable
         with: {targets: wasm32-unknown-unknown, components: 'rustfmt, clippy'}
       - uses: Swatinem/rust-cache@v2
@@ -143,7 +98,7 @@ jobs:
       - run: cargo build -p oba-wasm --target wasm32-unknown-unknown
   r:
     needs: changes
-    if: needs.changes.outputs.r == 'true' || github.event_name != 'pull_request'
+    if: needs.changes.outputs.r == 'true'
     runs-on:
       - hyperenv:${{ github.run_id }}
       - hyperenv-config:instance=m7a.4xlarge,spot=true
@@ -166,13 +121,17 @@ jobs:
           restore-keys: ${{ runner.os }}-oba-evidence-v1-r-${{ matrix.version }}-
       - name: Install the container engine
         run: bash scripts/ci/setup-podman.sh
+      - uses: actions/download-artifact@v4
+        with:
+          name: ci-change-plan
+          path: /tmp/oba-ci-plan-${{ github.run_id }}
       - uses: astral-sh/setup-uv@v6
         with: {enable-cache: true}
       - run: uv sync --locked
       - name: Check or reuse the complete native R campaign on the pinned runtime
         run: >-
           uv run python -m conformance.incremental --language r --batch
-          --runtime-key 'R-${{ matrix.version }}-${{ hashFiles('packages/r/tests/**', 'packages/r/tools/**', '.github/workflows/ci.yml') }}'
+          --runtime-key 'R-${{ matrix.version }}-${{ hashFiles('packages/r/tests/**', 'packages/r/tools/**') }}'
           --work-dir "$RUNNER_TEMP/oba-r-receipts" --out conformance/results/r.json
           -- bash packages/r/container/check.sh '${{ matrix.version }}' '{workdir}'
       - uses: actions/upload-artifact@v4
@@ -189,7 +148,7 @@ jobs:
           if-no-files-found: ignore
   axon:
     needs: changes
-    if: needs.changes.outputs.axon == 'true' || github.event_name != 'pull_request'
+    if: needs.changes.outputs.axon == 'true'
     runs-on:
       - hyperenv:${{ github.run_id }}
       - hyperenv-config:instance=m7a.4xlarge,spot=true
@@ -204,6 +163,10 @@ jobs:
             .conformance-artifacts/axon
           key: ${{ runner.os }}-oba-evidence-v1-axon-${{ github.sha }}
           restore-keys: ${{ runner.os }}-oba-evidence-v1-axon-
+      - uses: actions/download-artifact@v4
+        with:
+          name: ci-change-plan
+          path: /tmp/oba-ci-plan-${{ github.run_id }}
       - uses: astral-sh/setup-uv@v6
         with: {enable-cache: true}
       - run: uv sync --locked
@@ -236,7 +199,7 @@ jobs:
 
   cdl:
     needs: changes
-    if: needs.changes.outputs.cdl == 'true' || github.event_name != 'pull_request'
+    if: needs.changes.outputs.cdl == 'true'
     runs-on:
       - hyperenv:${{ github.run_id }}
       - hyperenv-config:instance=m7a.4xlarge,spot=true
@@ -251,6 +214,10 @@ jobs:
             .conformance-artifacts/cdl
           key: ${{ runner.os }}-oba-evidence-v1-cdl-${{ github.sha }}
           restore-keys: ${{ runner.os }}-oba-evidence-v1-cdl-
+      - uses: actions/download-artifact@v4
+        with:
+          name: ci-change-plan
+          path: /tmp/oba-ci-plan-${{ github.run_id }}
       - uses: astral-sh/setup-uv@v6
         with: {enable-cache: true}
       - uses: dtolnay/rust-toolchain@stable
@@ -295,7 +262,7 @@ jobs:
 
   sql:
     needs: changes
-    if: needs.changes.outputs.sql == 'true' || github.event_name != 'pull_request'
+    if: needs.changes.outputs.sql == 'true'
     runs-on:
       - hyperenv:${{ github.run_id }}
       - hyperenv-config:instance=m7a.4xlarge,spot=true
@@ -322,6 +289,10 @@ jobs:
             conformance/results/sql-*.json
           key: ${{ runner.os }}-oba-evidence-v1-sql-${{ github.sha }}
           restore-keys: ${{ runner.os }}-oba-evidence-v1-sql-
+      - uses: actions/download-artifact@v4
+        with:
+          name: ci-change-plan
+          path: /tmp/oba-ci-plan-${{ github.run_id }}
       - uses: astral-sh/setup-uv@v6
         with: {enable-cache: true}
       - run: uv sync --locked
@@ -348,20 +319,44 @@ jobs:
           path: ${{ env.OBA_SQL_FAILURE_DIR }}/
           if-no-files-found: ignore
   cards:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    needs: changes
+    if: needs.changes.outputs.cards == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on:
       - hyperenv:${{ github.run_id }}
       - hyperenv-config:instance=m7a.4xlarge,spot=true
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: ci-change-plan
+          path: /tmp/oba-ci-plan-${{ github.run_id }}
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --locked
       - run: make cards
       - run: uv run python scripts/check_file_length.py
       - run: uv run python scripts/check_links.py
+  tooling:
+    needs: changes
+    if: needs.changes.outputs.tooling == 'true'
+    runs-on:
+      - hyperenv:${{ github.run_id }}
+      - hyperenv-config:instance=m7a.4xlarge,spot=true
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/download-artifact@v4
+        with:
+          name: ci-change-plan
+          path: /tmp/oba-ci-plan-${{ github.run_id }}
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - run: make lint
+      - run: uv run pytest conformance/tests scripts/release -q
   web:
     needs: [changes, conformance]
-    if: needs.changes.outputs.web == 'true' || github.base_ref == 'deploy' || github.event_name != 'pull_request'
+    if: >-
+      always() && needs.changes.result == 'success' && needs.conformance.result == 'success' &&
+      (needs.changes.outputs.web == 'true' || github.base_ref == 'deploy' || github.event_name != 'pull_request')
     runs-on:
       - hyperenv:${{ github.run_id }}
       - hyperenv-config:instance=m7a.4xlarge,spot=true
@@ -413,14 +408,14 @@ jobs:
             web/runner-context.txt
           if-no-files-found: ignore
   conformance:
-    needs: [changes, cards, python, rust, sql, r, axon, cdl]
+    needs: [changes, cards, tooling, python, rust, sql, r, axon, cdl]
     if: always() && needs.changes.result == 'success'
     runs-on:
       - hyperenv:${{ github.run_id }}
       - hyperenv-config:instance=m7a.4xlarge,spot=true
     services:
       postgres:
-        image: postgres:17.12
+        image: ${{ needs.changes.outputs.native == 'true' && needs.changes.outputs.sql == 'true' && 'postgres:17.12' || '' }}
         env:
           POSTGRES_PASSWORD: oba
           POSTGRES_USER: oba
@@ -445,16 +440,22 @@ jobs:
         run: python3 scripts/check_ci_dependencies.py
         env:
           OBA_CI_NEEDS: ${{ toJSON(needs) }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: ci-change-plan
+          path: /tmp/oba-ci-plan-${{ github.run_id }}
       - uses: astral-sh/setup-uv@v6
         with: {enable-cache: true}
       - uses: dtolnay/rust-toolchain@stable
+        if: needs.changes.outputs.native == 'true' && needs.changes.outputs.rust == 'true'
       - run: uv sync --locked
       - uses: actions/download-artifact@v4
         if: needs.sql.result == 'success'
         with:
           name: sql-conformance
           path: conformance/results
-      - name: Prepare installed SQL interpreters for content-validated reuse
+      - name: Prepare installed SQL interpreters for an explicit full audit
+        if: inputs.full_audit
         run: >-
           uv run python scripts/prepare_sql_ci.py
           --out "$RUNNER_TEMP/oba-native-sql"
@@ -474,7 +475,8 @@ jobs:
         with:
           name: cdl-conformance
           path: conformance/results
-      - run: make conformance
+      - name: Verify changed scopes and assemble current evidence metadata
+        run: uv run python scripts/ci/qualify.py
       - uses: actions/upload-artifact@v4
         with:
           name: conformance

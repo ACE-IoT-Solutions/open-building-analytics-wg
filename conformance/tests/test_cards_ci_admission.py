@@ -62,3 +62,17 @@ def test_missing_one_minimum_vector_kind_fails(corpus: Path, kind: str) -> None:
     result = card_command(corpus)
     assert result.returncode == 1, result.stdout + result.stderr
     assert f"missing vector kinds ['{kind}']" in result.stdout
+
+
+def test_scoped_validation_checks_only_the_changed_rules_vectors(corpus: Path) -> None:
+    sibling = corpus / "rules/g36.mzvav/fc02"
+    shutil.copytree(ROOT / "rules/g36.mzvav/fc02", sibling)
+    shutil.rmtree(sibling / "vectors")
+    checked, errors = validate(corpus, selected_rules={"g36.mzvav.fc01"})
+    assert [p.parent.name for p in checked] == ["fc01"]
+    assert errors == []
+    _, full_errors = validate(corpus)
+    assert any("fc02" in error and "missing vector kinds" in error for error in full_errors)
+    shutil.rmtree(corpus / "rules/g36.mzvav/fc01/vectors")
+    _, selected_errors = validate(corpus, selected_rules={"g36.mzvav.fc01"})
+    assert any("fc01" in error and "missing vector kinds" in error for error in selected_errors)

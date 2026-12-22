@@ -23,7 +23,7 @@ TRUSTED_PR = (
 )
 def test_independent_pr_entry_jobs_require_a_same_repository_head(filename, job):
     workflow = yaml.safe_load((ROOT / ".github/workflows" / filename).read_text())
-    assert workflow["jobs"][job]["if"] == TRUSTED_PR
+    assert TRUSTED_PR in workflow["jobs"][job]["if"]
 
 
 def test_all_workflow_jobs_route_to_hyperenv_without_a_hosted_fallback():

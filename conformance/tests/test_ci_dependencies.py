@@ -16,7 +16,7 @@ def successful_context() -> dict[str, object]:
         **{name: {"result": "success"} for name in REQUIRED_JOBS},
         "changes": {
             "result": "success",
-            "outputs": {name: "true" for name in LANGUAGE_JOBS},
+            "outputs": {name: "true" for name in REQUIRED_JOBS if name != "changes"},
         },
     }
 
@@ -35,17 +35,17 @@ def test_required_job_failure_blocks_conformance(job: str, result: str | None) -
 
 
 @pytest.mark.parametrize("event", ["pull_request", "push", "schedule", "workflow_dispatch"])
-def test_unchanged_paths_only_allow_pull_request_skips(event: str) -> None:
+def test_explicit_unchanged_plan_allows_skips_on_every_event(event: str) -> None:
     needs = successful_context()
     needs["changes"] = {
         "result": "success",
-        "outputs": {name: "false" for name in LANGUAGE_JOBS},
+        "outputs": {name: "false" for name in REQUIRED_JOBS if name != "changes"},
     }
-    for name in LANGUAGE_JOBS:
+    for name in REQUIRED_JOBS[1:]:
         needs[name] = {"result": "skipped"}
-    assert bool(failures(needs, event)) == (event != "pull_request")
+    assert failures(needs, event) == []
     # An unchanged path cannot excuse a failed job.
-    for name in LANGUAGE_JOBS:
+    for name in REQUIRED_JOBS[1:]:
         broken = copy.deepcopy(needs)
         broken[name] = {"result": "failure"}
         assert failures(broken, event)
@@ -69,9 +69,11 @@ def test_workflow_wires_every_required_job_and_guard() -> None:
     assert guard["run"] == "python3 scripts/check_ci_dependencies.py"
     assert guard["env"]["OBA_CI_NEEDS"] == "${{ toJSON(needs) }}"
     assert gate["steps"].index(guard) < next(
-        i for i, step in enumerate(gate["steps"]) if step.get("run") == "make conformance"
+        i
+        for i, step in enumerate(gate["steps"])
+        if step.get("run") == "uv run python scripts/ci/qualify.py"
     )
-    filters = yaml.safe_load(jobs["changes"]["steps"][1]["with"]["filters"])
+    planner = next(s for s in jobs["changes"]["steps"] if s.get("id") == "paths")
+    assert "scripts/ci/change_plan.py" in planner["run"]
     for name in LANGUAGE_JOBS:
-        assert ".github/**" in filters[name]
-        assert "Makefile" in filters[name]
+        assert jobs[name]["if"] == f"needs.changes.outputs.{name} == 'true'"

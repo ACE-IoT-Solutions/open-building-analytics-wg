@@ -1,9 +1,10 @@
 # Test once, publish the tested artifact
 
-CI runs for pull requests, `main`, scheduled checks and manual dispatches. Python,
-Rust, SQL, R, Axon and CDL jobs run independently on HyperEnv. Native conformance
-waits for their required results and the source/card checks. The web job downloads
-that run's qualified reports, builds the portal and runs its complete unit,
+CI runs for pull requests, `main` and manual dispatches. A
+[changed-input plan](incremental.md) selects scientific and card-validation work.
+Required Python, Rust, SQL, R, Axon and CDL jobs run independently on HyperEnv.
+Evidence assembly checks required results and explicitly planned skips. The web job downloads
+that run's evidence snapshot, builds the portal and runs its complete unit,
 browser, mounted-path and accessibility checks against those assets.
 
 ```mermaid

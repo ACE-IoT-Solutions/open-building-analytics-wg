@@ -293,3 +293,46 @@ def test_artifact_cache_cannot_replace_source_files(corpus, driver):
     with pytest.raises(ValueError, match="build directory"):
         run(corpus, driver, batch=True, artifacts=["packages/python/rules.py"])
     assert not (corpus / "executions.jsonl").exists()
+
+
+def test_changed_scope_does_not_execute_or_restamp_an_unrelated_stale_receipt(corpus, driver):
+    assert run(corpus, driver) == 0
+    original = json.loads((corpus / "result.json").read_bytes())
+    for slug in ("first", "second"):
+        edit(card(corpus, slug), lambda c: c.update(revision=c["revision"] + 1))
+    assert run(corpus, driver, affected={"oba.first"}) == 0
+    updated = json.loads((corpus / "result.json").read_bytes())
+    assert executions(corpus) == ["oba.first", "oba.second", "oba.first"]
+    assert updated["ruleDigests"]["oba.second"] == original["ruleDigests"]["oba.second"]
+    assert [r for r in updated["results"] if r["ruleId"] == "oba.second"] == [
+        r for r in original["results"] if r["ruleId"] == "oba.second"
+    ]
+    assert statuses(corpus, corpus / "result.json") == ["verified", "stale"]
+
+
+def test_no_changed_rules_preserves_receipt_bytes_without_native_execution(corpus, driver):
+    assert run(corpus, driver) == 0
+    before = (corpus / "result.json").read_bytes()
+    edit(card(corpus), lambda c: c.update(revision=c["revision"] + 1))
+    assert run(corpus, driver, affected=set()) == 0
+    assert (corpus / "result.json").read_bytes() == before
+    assert executions(corpus) == ["oba.first", "oba.second"]
+
+
+def test_partial_refresh_cannot_relabel_unrelated_rows_with_a_new_runtime(corpus, driver):
+    assert run(corpus, driver) == 0
+    old = json.loads((corpus / "result.json").read_bytes())
+    old["cacheContext"] = "f" * 64
+    (corpus / "result.json").write_text(json.dumps(old))
+    assert run(corpus, driver, affected={"oba.first"}) == 0
+    refreshed = json.loads((corpus / "result.json").read_bytes())
+    assert "cacheContext" not in refreshed
+    assert refreshed["ruleDigests"]["oba.second"] == old["ruleDigests"]["oba.second"]
+    assert executions(corpus) == ["oba.first", "oba.second", "oba.first"]
+
+
+@pytest.mark.parametrize("affected", ["oba.first", [None], {"oba.unknown"}])
+def test_invalid_change_selection_cannot_silently_skip_verification(corpus, driver, affected):
+    with pytest.raises(ValueError, match="Affected rules|Unknown affected"):
+        run(corpus, driver, affected=affected)
+    assert not (corpus / "executions.jsonl").exists()

@@ -5,11 +5,11 @@ import os
 from collections.abc import Mapping
 
 LANGUAGE_JOBS = ("python", "rust", "sql", "r", "axon", "cdl")
-REQUIRED_JOBS = ("changes", "cards", *LANGUAGE_JOBS)
+REQUIRED_JOBS = ("changes", "cards", "tooling", *LANGUAGE_JOBS)
 
 
 def failures(needs: Mapping[str, object], event: str) -> list[str]:
-    """Only an unchanged pull-request path may excuse a skipped language job."""
+    """Only an explicit unchanged decision may excuse a skipped check, on any event."""
     changes = needs.get("changes")
     outputs = changes.get("outputs") if isinstance(changes, dict) else None
     errors: list[str] = []
@@ -17,7 +17,7 @@ def failures(needs: Mapping[str, object], event: str) -> list[str]:
         job = needs.get(name)
         result = job.get("result") if isinstance(job, dict) else None
         unchanged = isinstance(outputs, dict) and outputs.get(name) == "false"
-        allowed_skip = name in LANGUAGE_JOBS and event == "pull_request" and unchanged
+        allowed_skip = name != "changes" and unchanged
         if result != "success" and not (result == "skipped" and allowed_skip):
             errors.append(f"{name}: expected success, got {result!r}")
     return errors
