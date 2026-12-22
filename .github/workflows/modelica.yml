@@ -20,6 +20,10 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  pull-requests: read
+concurrency:
+  group: modelica-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: true
 jobs:
   modelica:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
@@ -30,10 +34,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 0}
+      - id: head
+        uses: ./.github/actions/current-source
       - uses: astral-sh/setup-uv@v6
+        if: steps.head.outputs.current == 'true'
         with: {enable-cache: true}
       - run: uv sync --locked
+        if: steps.head.outputs.current == 'true'
       - id: scope
+        if: steps.head.outputs.current == 'true'
         name: Select changed implementation dependencies
         env:
           OBA_FULL_AUDIT: ${{ github.event_name == 'workflow_dispatch' && 'true' || 'false' }}

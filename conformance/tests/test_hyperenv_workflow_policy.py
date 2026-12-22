@@ -51,3 +51,20 @@ def test_standalone_manufacturing_never_starts_when_its_dependencies_are_unchang
     assert steps[0]["with"]["fetch-depth"] == "0"
     for step in steps[scope + 1 :]:
         assert f"steps.scope.outputs.{language} == 'true'" in step["if"]
+
+
+def test_older_retries_cannot_preempt_newer_source_and_stale_heads_stop_before_planning():
+    for filename, job in [
+        ("ci.yml", "changes"),
+        ("axon-pod.yml", "pod"),
+        ("modelica.yml", "modelica"),
+    ]:
+        workflow = yaml.safe_load((ROOT / ".github/workflows" / filename).read_text())
+        assert workflow["concurrency"]["group"].endswith("-${{ github.sha }}")
+        steps = workflow["jobs"][job]["steps"]
+        head = next(i for i, step in enumerate(steps) if step.get("id") == "head")
+        assert steps[head]["uses"] == "./.github/actions/current-source"
+        planner = next(step for step in steps if step.get("id") in {"paths", "scope"})
+        assert planner["if"] == "steps.head.outputs.current == 'true'"
+    ci = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text())
+    assert "needs.changes.outputs.current == 'true'" in ci["jobs"]["conformance"]["if"]

@@ -17,7 +17,7 @@ permissions:
   contents: read
   pull-requests: read
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.ref }}
+  group: ci-${{ github.event.pull_request.number || github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 jobs:
   changes:
@@ -26,6 +26,7 @@ jobs:
       - hyperenv:${{ github.run_id }}
       - hyperenv-config:instance=m7a.4xlarge,spot=true
     outputs:
+      current: ${{ steps.head.outputs.current }}
       python: ${{ steps.paths.outputs.python }}
       rust: ${{ steps.paths.outputs.rust }}
       sql: ${{ steps.paths.outputs.sql }}
@@ -39,11 +40,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 0}
+      - id: head
+        uses: ./.github/actions/current-source
       - uses: astral-sh/setup-uv@v6
+        if: steps.head.outputs.current == 'true'
       - run: uv sync --locked
+        if: steps.head.outputs.current == 'true'
       - id: paths
+        if: steps.head.outputs.current == 'true'
         run: uv run python scripts/ci/change_plan.py --out "$OBA_CI_CHANGE_PLAN"
       - uses: actions/upload-artifact@v4
+        if: steps.head.outputs.current == 'true'
         with:
           name: ci-change-plan
           path: ${{ env.OBA_CI_CHANGE_PLAN }}
@@ -413,7 +420,7 @@ jobs:
           if-no-files-found: ignore
   conformance:
     needs: [changes, cards, tooling, python, rust, sql, r, axon, cdl]
-    if: always() && needs.changes.result == 'success'
+    if: always() && needs.changes.result == 'success' && needs.changes.outputs.current == 'true'
     runs-on:
       - hyperenv:${{ github.run_id }}
       - hyperenv-config:instance=m7a.4xlarge,spot=true

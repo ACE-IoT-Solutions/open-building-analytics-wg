@@ -76,3 +76,12 @@ all 18 global/profile receipt files byte-for-byte. Metadata regeneration took
 221.91 seconds locally; this is a metadata measurement, not an end-to-end browser
 or publication timing. The [recorded result](../reports/2026-12-22-rule-aware-ci.json)
 does not claim the legacy scientific gaps were newly qualified.
+
+## Superseded retries
+
+An observed HyperEnv retry of an older cancelled run preempted the newer CI run
+because they shared a PR-wide concurrency group. CI, Modelica and Fantom now key
+concurrency by source revision. A shared current-source guard checks the live PR
+or branch head before planning; superseded retries skip validation rather than
+cancelling themselves and potentially triggering another automatic retry. A stale
+run cannot produce a new tested Pages artifact.

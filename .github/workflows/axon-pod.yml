@@ -17,8 +17,9 @@ on:
         default: false
 permissions:
   contents: read
+  pull-requests: read
 concurrency:
-  group: axon-pod-${{ github.ref }}
+  group: axon-pod-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 jobs:
   pod:
@@ -33,9 +34,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
+      - id: head
+        uses: ./.github/actions/current-source
       - uses: astral-sh/setup-uv@v6
+        if: steps.head.outputs.current == 'true'
       - run: uv sync --locked
+        if: steps.head.outputs.current == 'true'
       - id: scope
+        if: steps.head.outputs.current == 'true'
         name: Select changed implementation dependencies
         env:
           OBA_FULL_AUDIT: ${{ github.event_name == 'workflow_dispatch' && 'true' || 'false' }}
