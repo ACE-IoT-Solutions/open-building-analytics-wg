@@ -13,6 +13,8 @@ Every job is routed explicitly, including metadata checks, release dry runs and 
 deployment. Superseded CI runs are cancelled. Release approvals, publication controls,
 source checks, numerical verification and browser timing budgets remain in force.
 There is no GitHub-hosted fallback.
+The [Pages artifact flow](pages.md) builds and tests in CI, then promotes the tested
+archive after a matching-source merge without repeating the verification pipeline.
 Independent PR entry jobs require a head from this same repository; fork PR source
 is not executed on ACE's AWS role. With owner approval, the shared Default runner
 group now permits public repositories. Its existing `visibility: all` policy remains.

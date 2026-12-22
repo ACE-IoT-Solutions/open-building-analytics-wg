@@ -120,6 +120,14 @@ jobs:
         run: uv run pytest scripts/release -q
       - name: Verify Python wheel rebuilt from sdist outside checkout
         run: uv run python scripts/python_package/acceptance.py --out "$RUNNER_TEMP/oba-python-package"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: python-package-diagnostics
+          path: |
+            ${{ runner.temp }}/oba-python-package/*.log
+            ${{ runner.temp }}/oba-python-package/*receipt.json
+          if-no-files-found: ignore
   rust:
     needs: changes
     if: needs.changes.outputs.rust == 'true' || github.event_name != 'pull_request'
@@ -145,7 +153,8 @@ jobs:
         include:
           - {version: '4.6.2', role: current}
           - {version: '4.5.3', role: previous}
-    timeout-minutes: 30
+    # The complete cold campaign exceeded 30 minutes during native conformance.
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - name: Restore content-validated conformance evidence
@@ -292,10 +301,17 @@ jobs:
       - hyperenv-config:instance=m7a.4xlarge,spot=true
     services:
       postgres:
-        image: postgres:17
-        env: {POSTGRES_PASSWORD: oba, POSTGRES_USER: oba, POSTGRES_DB: oba}
+        image: postgres:17.12
+        env:
+          POSTGRES_PASSWORD: oba
+          POSTGRES_USER: oba
+          POSTGRES_DB: oba
+          POSTGRES_INITDB_ARGS: --encoding=UTF8 --locale=C
         ports: ['5432:5432']
-        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+        options: --health-cmd "pg_isready -U oba -d oba" --health-interval 5s --health-retries 10
+    env:
+      OBA_POSTGRES_DSN: postgresql://oba:oba@localhost:5432/oba
+      OBA_SQL_FAILURE_DIR: /tmp/oba-sql-failures-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 0}
@@ -309,10 +325,28 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with: {enable-cache: true}
       - run: uv sync --locked
-      - run: make sql
-        env: {OBA_POSTGRES_DSN: 'postgresql://oba:oba@localhost:5432/oba'}
-      - run: uv run python scripts/check_sql_portability.py
-        env: {OBA_POSTGRES_DSN: 'postgresql://oba:oba@localhost:5432/oba'}
+      - name: Verify PostgreSQL runtime before the campaign
+        run: uv run python scripts/check_sql_portability.py --preflight-only
+      - name: Test SQL including missing-artifact controls
+        run: uv run pytest packages/sql/tests packages/sql/openfdd_profile/tests
+      - name: Build and install production SQL distributions
+        run: >-
+          uv run python scripts/prepare_sql_ci.py
+          --out "$RUNNER_TEMP/oba-native-sql"
+          --env-out "$RUNNER_TEMP/oba-native-sql.env"
+      - name: Qualify installed SQL distributions on both engines
+        run: uv run python scripts/prepare_sql_ci.py --verify-env "$RUNNER_TEMP/oba-native-sql.env"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sql-conformance
+          path: conformance/results/sql-*.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sql-failure-diagnostics
+          path: ${{ env.OBA_SQL_FAILURE_DIR }}/
+          if-no-files-found: ignore
   cards:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on:
@@ -326,8 +360,8 @@ jobs:
       - run: uv run python scripts/check_file_length.py
       - run: uv run python scripts/check_links.py
   web:
-    needs: changes
-    if: needs.changes.outputs.web == 'true' || github.event_name != 'pull_request'
+    needs: [changes, conformance]
+    if: needs.changes.outputs.web == 'true' || github.base_ref == 'deploy' || github.event_name != 'pull_request'
     runs-on:
       - hyperenv:${{ github.run_id }}
       - hyperenv-config:instance=m7a.4xlarge,spot=true
@@ -336,6 +370,11 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with: {enable-cache: true}
       - run: uv sync --locked
+      - name: Use this run's qualified evidence in the tested portal
+        uses: actions/download-artifact@v4
+        with:
+          name: conformance
+          path: .
       - uses: actions/setup-node@v4
         with: {node-version: '22', cache: npm, cache-dependency-path: web/package-lock.json}
       - uses: dtolnay/rust-toolchain@stable
@@ -346,6 +385,25 @@ jobs:
       - name: Record browser benchmark runner context
         run: bash scripts/web-runner-context.sh | tee web/runner-context.txt
       - run: make web
+      - name: Identify the tested source
+        env:
+          SOURCE_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import subprocess
+          from pathlib import Path
+          Path('web/dist/release.json').write_text(json.dumps({
+              'commit': os.environ['GITHUB_SHA'],
+              'run': os.environ['GITHUB_RUN_ID'],
+              'sourceHead': os.environ['SOURCE_HEAD'],
+              'sourceTree': subprocess.check_output(['git', 'rev-parse', 'HEAD^{tree}'], text=True).strip(),
+          }) + '\n')
+          PY
+      - name: Preserve the tested Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with: {path: web/dist}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -355,17 +413,21 @@ jobs:
             web/runner-context.txt
           if-no-files-found: ignore
   conformance:
-    needs: [changes, cards, python, rust, sql, r, axon, cdl, web]
+    needs: [changes, cards, python, rust, sql, r, axon, cdl]
     if: always() && needs.changes.result == 'success'
     runs-on:
       - hyperenv:${{ github.run_id }}
       - hyperenv-config:instance=m7a.4xlarge,spot=true
     services:
       postgres:
-        image: postgres:17
-        env: {POSTGRES_PASSWORD: oba, POSTGRES_USER: oba, POSTGRES_DB: oba}
+        image: postgres:17.12
+        env:
+          POSTGRES_PASSWORD: oba
+          POSTGRES_USER: oba
+          POSTGRES_DB: oba
+          POSTGRES_INITDB_ARGS: --encoding=UTF8 --locale=C
         ports: ['5432:5432']
-        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+        options: --health-cmd "pg_isready -U oba -d oba" --health-interval 5s --health-retries 10
     env:
       OBA_POSTGRES_DSN: postgresql://oba:oba@localhost:5432/oba
     steps:
@@ -388,6 +450,16 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - run: uv sync --locked
       - uses: actions/download-artifact@v4
+        if: needs.sql.result == 'success'
+        with:
+          name: sql-conformance
+          path: conformance/results
+      - name: Prepare installed SQL interpreters for content-validated reuse
+        run: >-
+          uv run python scripts/prepare_sql_ci.py
+          --out "$RUNNER_TEMP/oba-native-sql"
+          --env-out "$GITHUB_ENV"
+      - uses: actions/download-artifact@v4
         if: needs.r.result == 'success'
         with:
           name: r-conformance-current
@@ -409,3 +481,4 @@ jobs:
           path: |
             conformance/results/*.json
             conformance/profile-results/*.json
+            web/public/conformance.json

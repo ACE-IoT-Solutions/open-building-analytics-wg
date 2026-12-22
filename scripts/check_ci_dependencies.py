@@ -4,7 +4,7 @@ import json
 import os
 from collections.abc import Mapping
 
-LANGUAGE_JOBS = ("python", "rust", "sql", "r", "axon", "cdl", "web")
+LANGUAGE_JOBS = ("python", "rust", "sql", "r", "axon", "cdl")
 REQUIRED_JOBS = ("changes", "cards", *LANGUAGE_JOBS)
 
 
