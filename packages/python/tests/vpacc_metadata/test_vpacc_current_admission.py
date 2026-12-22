@@ -105,7 +105,14 @@ def test_agent_policy_links_are_conditional_on_actual_family_assets(tmp_path):
     (tmp_path / "spec/apar/README.md").write_text("APAR fixture policy")
     for name in ("conformance/results.schema.json", "web/catalog.schema.json"):
         shutil.copyfile(ROOT / name, tmp_path / name)
-    catalog = {"specVersion": "0.4.0", "links": {}, "provenance": {}, "languages": [], "rules": []}
+    catalog = {
+        "schemaVersion": "1.1.0",
+        "specVersion": "0.4.0",
+        "links": {},
+        "provenance": {},
+        "languages": [],
+        "rules": [],
+    }
     site = {
         "title": "Fixture",
         "sourceRepository": "https://example.invalid/repo",
