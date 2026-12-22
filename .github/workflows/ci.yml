@@ -108,12 +108,12 @@ jobs:
       - hyperenv-config:instance=m7a.4xlarge,spot=true
     steps:
       - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
       - uses: astral-sh/setup-uv@v6
         with: {enable-cache: true}
       - run: uv sync --locked
-      - run: uv run ruff check packages/python packages/sql/harness packages/sql/tests packages/sql/openfdd_profile packages/axon packages/cdl scripts conformance
-      - run: uv run ruff format --check packages/python packages/sql/harness packages/sql/tests packages/sql/openfdd_profile packages/axon packages/cdl scripts conformance
-      - run: uv run python scripts/check_types.py
+      - name: Validate source with the shared project lint policy
+        run: make lint
       - run: make python
       - run: uv run pytest conformance/tests
       - name: Reject stale or unsafe release inputs
@@ -298,6 +298,7 @@ jobs:
         options: --health-cmd pg_isready --health-interval 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
       - name: Restore content-validated conformance evidence
         uses: actions/cache@v4
         with:
@@ -369,6 +370,7 @@ jobs:
       OBA_POSTGRES_DSN: postgresql://oba:oba@localhost:5432/oba
     steps:
       - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
       - name: Restore content-validated conformance evidence
         uses: actions/cache@v4
         with:
